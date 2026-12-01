@@ -3,7 +3,7 @@
 # newer stable version is published.
 
 [versions]
-agp = "9.5.1"
+agp = "9.5.3"
 
 # AndroidX
 activity = "1.13.0"
@@ -29,10 +29,10 @@ material = "1.14.0"
 # Other libraries
 bouncycastle = "1.87"
 dagger = "2.60.1"
-glide = "5.0.9"
+glide = "5.0.10"
 gson = "2.15.0"
 jsoup = "1.24.1"
-commonmark = "0.32.0"
+commonmark = "0.33.0"
 media3 = "1.11.1"
 # Retrofit 3.0.0 brings OkHttp 4.12; OkHttp 5 is binary compatible and is set explicitly
 okhttp = "5.5.1"
