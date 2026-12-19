@@ -345,6 +345,8 @@
     <string name="add_italic_text">Add italic text</string>
     <string name="add_a_link">Add a link</string>
     <string name="insert_code">Insert code</string>
+    <string name="add_collapsible_section">Add a collapsible section</string>
+    <string name="open_repository">Open the repository</string>
     <string name="insert_a_quote">Insert a quote</string>
     <string name="add_a_bulleted_list">Add a bulleted list</string>
     <string name="mention">Directly mention a user or team</string>

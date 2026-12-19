@@ -84,6 +84,17 @@
             app:toast_text="@string/insert_code"/>
 
         <com.thirtydegreesray.openhub.ui.widget.ToastAbleImageButton
+            android:id="@+id/add_details"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/ic_details_block"
+            android:scaleType="center"
+            android:background="?android:selectableItemBackgroundBorderless"
+            android:contentDescription="@string/add_collapsible_section"
+            app:toast_text="@string/add_collapsible_section"/>
+
+        <com.thirtydegreesray.openhub.ui.widget.ToastAbleImageButton
             android:id="@+id/add_link"
             android:layout_width="0dp"
             android:layout_height="match_parent"

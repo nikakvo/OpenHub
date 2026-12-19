@@ -20,6 +20,7 @@ import com.thirtydegreesray.openhub.ui.widget.AttachFlow;
 import com.thirtydegreesray.openhub.ui.widget.ToastAbleImageButton;
 import com.thirtydegreesray.openhub.util.Attachments;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.MarkdownDetails;
 import com.thirtydegreesray.openhub.util.StringUtils;
 
 import java.util.ArrayList;
@@ -108,6 +109,8 @@ public class MarkdownEditorFragment extends BaseFragment
             addKeyWord(">");
         } else if (viewId == R.id.insert_code) {
             addKeyWord("``", 1);
+        } else if (viewId == R.id.add_details) {
+            insertDetails();
         } else if (viewId == R.id.add_link) {
             addKeyWord("[](url)", 1);
         } else if (viewId == R.id.add_bulleted_list) {
@@ -193,6 +196,7 @@ public class MarkdownEditorFragment extends BaseFragment
         ViewUtils.setOnClick(root, R.id.add_italic, v -> onViewClicked(v));
         ViewUtils.setOnClick(root, R.id.add_quote, v -> onViewClicked(v));
         ViewUtils.setOnClick(root, R.id.insert_code, v -> onViewClicked(v));
+        ViewUtils.setOnClick(root, R.id.add_details, v -> onViewClicked(v));
         ViewUtils.setOnClick(root, R.id.add_link, v -> onViewClicked(v));
         ViewUtils.setOnClick(root, R.id.add_bulleted_list, v -> onViewClicked(v));
         ViewUtils.setOnClick(root, R.id.add_mention, v -> onViewClicked(v));
@@ -255,6 +259,15 @@ public class MarkdownEditorFragment extends BaseFragment
         int a = markdownEdit.getSelectionStart();
         int b = markdownEdit.getSelectionEnd();
         return Math.min(a, b) == 0 && Math.max(a, b) == markdownEdit.length();
+    }
+
+    /** A collapsible section around the selection (or an empty one at the cursor). */
+    private void insertDetails() {
+        Attachments.Insertion insertion = MarkdownDetails.insert(markdownEdit.getText().toString(),
+                markdownEdit.getSelectionStart(), markdownEdit.getSelectionEnd());
+        markdownEdit.setText(insertion.text);
+        markdownEdit.setSelection(Math.min(insertion.cursor, markdownEdit.length()));
+        markdownEdit.requestFocus();
     }
 
     /** Puts the Markdown of an attached file at the cursor, on a line of its own. */
