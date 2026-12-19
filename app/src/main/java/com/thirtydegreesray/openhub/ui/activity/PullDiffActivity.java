@@ -709,6 +709,7 @@ public class PullDiffActivity extends BaseActivity<IBaseContract.Presenter> {
             menu.getMenu().add(0, 2, 3, R.string.comment_delete);
         }
         menu.getMenu().add(0, 3, 4, R.string.copy_url);
+        if (!Json.str(comment, "body").trim().isEmpty()) menu.getMenu().add(0, 6, 5, R.string.copy_text);
         menu.setOnMenuItemClickListener(item -> {
             long id = longOf(comment, "id");
             if (item.getItemId() == 4) {
@@ -739,6 +740,8 @@ public class PullDiffActivity extends BaseActivity<IBaseContract.Presenter> {
                         }, getString(R.string.comment_deleted)))
                         .setNegativeButton(R.string.cancel, null)
                         .show();
+            } else if (item.getItemId() == 6) {
+                AppUtils.copyToClipboard(this, Json.str(comment, "body"));
             } else {
                 AppUtils.copyToClipboard(this, Json.str(comment, "html_url"));
             }

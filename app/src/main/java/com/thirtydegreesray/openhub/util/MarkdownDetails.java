@@ -2,17 +2,20 @@ package com.thirtydegreesray.openhub.util;
 
 /**
  * The "Collapsible section" button of the Markdown editor: a {@code <details>} block that
- * github.com shows closed, with only its summary line visible (handy for long logs).
+ * github.com shows closed, with only its summary line visible. It is meant for long logs, so the
+ * body is a code block: monospace, kept exactly as pasted, and with the copy button that code
+ * blocks get on github.com and in the app.
  * <p>
- * The selected text goes inside the block; without a selection the block is empty and the
- * cursor waits inside it. The block is a paragraph of its own (empty line before and after),
- * and the body has empty lines around it so Markdown in it (code blocks, lists) still works.
+ * The selected text goes inside the block (a selection that already holds a code fence is put in
+ * as it is); without a selection the block is empty and the cursor waits inside the code block.
+ * The block is a paragraph of its own (empty line before and after).
  */
 public final class MarkdownDetails {
 
     public static final String SUMMARY = "Details";
     static final String OPEN = "<details>\n<summary>" + SUMMARY + "</summary>\n\n";
     static final String CLOSE = "\n\n</details>";
+    static final String FENCE = "```";
 
     private MarkdownDetails() {
     }
@@ -33,6 +36,7 @@ public final class MarkdownDetails {
         String body = trimBreaks(current.substring(start, end));
         if (body.trim().isEmpty()) body = "";
         String after = current.substring(end);
+        boolean fenced = !body.contains(FENCE);
 
         StringBuilder middle = new StringBuilder();
         if (!before.isEmpty()) {
@@ -40,8 +44,11 @@ public final class MarkdownDetails {
             else if (!before.endsWith("\n\n")) middle.append('\n');
         }
         middle.append(OPEN);
+        if (fenced) middle.append(FENCE).append('\n');
         int bodyAt = before.length() + middle.length();
-        middle.append(body).append(CLOSE);
+        middle.append(body);
+        if (fenced) middle.append('\n').append(FENCE);
+        middle.append(CLOSE);
         int breaks = after.startsWith("\n\n") ? 2 : after.startsWith("\n") ? 1 : 0;
         for (int i = breaks; i < 2; i++) middle.append('\n');
         int cursor = body.isEmpty() ? bodyAt : before.length() + middle.length() + breaks;

@@ -164,6 +164,10 @@ public class IssueTimelineFragment extends ListFragment<IssueTimelinePresenter, 
         }
         labels.add(getString(R.string.share));
         ids.add(3);
+        if (!com.thirtydegreesray.openhub.util.StringUtils.isBlank(issueEvent.getBody())) {
+            labels.add(getString(R.string.copy_text));
+            ids.add(6);
+        }
         if(mPresenter.isEditAndDeleteEnable(position) && position != 0){
             labels.add(getString(R.string.edit));
             ids.add(4);
@@ -191,6 +195,9 @@ public class IssueTimelineFragment extends ListFragment<IssueTimelinePresenter, 
                                 break;
                             case 5:
                                 showDeleteCommentWarning(position, issueEvent.getId());
+                                break;
+                            case 6:
+                                com.thirtydegreesray.openhub.util.AppUtils.copyToClipboard(requireContext(), issueEvent.getBody());
                                 break;
                         }
                     }
