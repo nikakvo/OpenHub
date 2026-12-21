@@ -49,6 +49,7 @@ public final class ComposeDialog {
         @Nullable private CharSequence insertLabel;
         @Nullable private String insertText;
         private boolean noBody;
+        private boolean savedReplies = true;
         @Nullable private CharSequence checkLabel;
         private boolean checkDefault;
         @Nullable private boolean[] checkResult;
@@ -108,6 +109,12 @@ public final class ComposeDialog {
             return this;
         }
 
+        /** Without the button for saved replies (a saved reply itself is being written). */
+        public Builder noSavedReplies() {
+            this.savedReplies = false;
+            return this;
+        }
+
         /** No text editor: only the choice, the title (if any) and the check box. */
         public Builder noBody() {
             this.noBody = true;
@@ -135,6 +142,7 @@ public final class ComposeDialog {
                 editor.getEditText().setSelection(editor.getEditText().length());
             }
             if (attachFlow != null && !noBody) editor.enableAttach(attachFlow);
+            if (savedReplies && !noBody) editor.enableSavedReplies();
             boolean[] sent = {false};
             if (draftKey != null && !noBody) {
                 CommentDrafts.save(context, draftKey, bodyText); // a quote added to the draft counts too

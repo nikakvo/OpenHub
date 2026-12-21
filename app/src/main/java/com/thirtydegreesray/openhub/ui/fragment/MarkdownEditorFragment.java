@@ -10,6 +10,7 @@ import android.view.Menu;
 import android.view.View;
 import android.widget.EditText;
 
+import com.thirtydegreesray.openhub.ui.widget.SavedRepliesDialog;
 import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
 import com.thirtydegreesray.openhub.R;
@@ -200,6 +201,8 @@ public class MarkdownEditorFragment extends BaseFragment
         ViewUtils.setOnClick(root, R.id.add_link, v -> onViewClicked(v));
         ViewUtils.setOnClick(root, R.id.add_bulleted_list, v -> onViewClicked(v));
         ViewUtils.setOnClick(root, R.id.add_mention, v -> onViewClicked(v));
+        ViewUtils.setOnClick(root, R.id.add_saved_reply,
+                v -> SavedRepliesDialog.pick(v.getContext(), markdownEdit));
         setUpSelectButton(root);
         // "Attach image or video" only when the screen knows the repository
         View attach = root.findViewById(R.id.add_attachment);

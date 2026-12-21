@@ -2,6 +2,7 @@
 
 package com.thirtydegreesray.openhub.ui.fragment;
 
+import com.thirtydegreesray.openhub.ui.widget.SavedRepliesDialog;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.GitHubLinkOwner;
 import com.thirtydegreesray.openhub.util.ReleaseWatcher;
@@ -41,6 +42,7 @@ import com.thirtydegreesray.openhub.util.GitHubNotifier;
 import com.thirtydegreesray.openhub.util.InboxSurfaces;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.RepoActivityNotifier;
+import com.thirtydegreesray.openhub.util.SavedReplies;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -108,6 +110,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
         updateMenuHeaderSummary();
         findPreference(AppIcons.PREF).setOnPreferenceClickListener(this);
         updateAppIconSummary();
+        findPreference(SAVED_REPLIES).setOnPreferenceClickListener(this);
         findPreference(ADD_WIDGET).setOnPreferenceClickListener(this);
         findPreference(ADD_TILE).setOnPreferenceClickListener(this);
         findPreference(CLEAR_CACHE).setOnPreferenceClickListener(this);
@@ -223,6 +226,9 @@ public class SettingsFragment extends PreferenceFragmentCompat
                         RepoActivityNotifier.getIntervalMinutes(getContext()),
                         minutes -> RepoActivityNotifier.setIntervalMinutes(getContext(), minutes));
                 return true;
+            case SAVED_REPLIES:
+                if (getContext() != null) SavedRepliesDialog.manage(getContext(), this::updateSavedRepliesSummary);
+                return true;
             case ADD_WIDGET:
                 addWidget();
                 return true;
@@ -234,6 +240,16 @@ public class SettingsFragment extends PreferenceFragmentCompat
                 return true;
         }
         return false;
+    }
+
+    private static final String SAVED_REPLIES = "savedReplies";
+
+    private void updateSavedRepliesSummary() {
+        Preference pref = findPreference(SAVED_REPLIES);
+        if (pref == null || getContext() == null) return;
+        int count = SavedReplies.load(getContext()).size();
+        pref.setSummary(count == 0 ? getString(R.string.saved_replies_summary)
+                : getResources().getQuantityString(R.plurals.saved_replies_count, count, count));
     }
 
     private static final String ADD_WIDGET = "addWidget";
@@ -370,6 +386,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
         super.onResume();
         updateOpenLinksSummary();
         updateCacheSummary();
+        updateSavedRepliesSummary();
     }
 
     /**
@@ -601,6 +618,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
         icon(PrefUtils.START_PAGE, 0xFFE3B341, 0xFF9A6700);
         icon("customTabsEnable", 0xFF79C0FF, 0xFF0969DA);
         icon(OPEN_LINKS, 0xFF79C0FF, 0xFF0969DA);
+        icon(SAVED_REPLIES, 0xFFE3B341, 0xFF9A6700);
         icon("systemDownloader", 0xFF79C0FF, 0xFF0969DA);
         icon(WATCHED_RELEASES, 0xFF3FB950, 0xFF1A7F37);
         icon(RELEASE_CHECK_INTERVAL, 0xFF3FB950, 0xFF1A7F37);

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Saved replies: ready texts for comments -->
+<resources>
+    <string name="saved_replies">Saved replies</string>
+    <string name="saved_replies_summary">Ready texts for your comments</string>
+    <plurals name="saved_replies_count">
+        <item quantity="one">%d ready text on this phone</item>
+        <item quantity="other">%d ready texts on this phone</item>
+    </plurals>
+    <string name="saved_replies_new">New reply</string>
+    <string name="saved_replies_edit">Edit reply</string>
+    <string name="saved_replies_delete">Delete this reply?</string>
+    <string name="saved_replies_title_hint">Name in the list</string>
+    <string name="saved_replies_body_hint">Text</string>
+    <string name="saved_replies_phone">On this phone</string>
+    <string name="saved_replies_phone_none">None yet. Tap New reply to write one.</string>
+    <string name="saved_replies_github">From your GitHub account</string>
+    <string name="saved_replies_github_none">None. GitHub keeps them under Settings, Saved replies on github.com.</string>
+    <string name="saved_replies_loading">Asking GitHub…</string>
+    <string name="saved_replies_copy">Copy to this phone</string>
+    <string name="saved_replies_on_github">Edit on github.com</string>
+</resources>

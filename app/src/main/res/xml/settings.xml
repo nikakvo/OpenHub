@@ -56,6 +56,11 @@
             android:title="@string/open_links_title"
             android:key="openGitHubLinks"/>
 
+        <Preference
+            android:icon="@drawable/ic_saved_reply"
+            android:title="@string/saved_replies"
+            android:key="savedReplies"/>
+
         <SwitchPreference
             android:icon="@drawable/ic_download"
             android:title="@string/use_system_downloader"

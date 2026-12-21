@@ -226,6 +226,16 @@ public class MarkdownWritePreview {
         });
     }
 
+    /** Shows the button for saved replies in the tabs row; the chosen text goes to the cursor. */
+    public void enableSavedReplies() {
+        View button = tabsRow.findViewById(R.id.md_saved_reply);
+        button.setVisibility(View.VISIBLE);
+        button.setOnClickListener(v -> {
+            showWrite();
+            SavedRepliesDialog.pick(v.getContext(), edit);
+        });
+    }
+
     public void dispose() {
         if (rendering != null) rendering.dispose();
     }

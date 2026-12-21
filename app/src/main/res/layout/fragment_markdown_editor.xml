@@ -19,7 +19,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:src="@drawable/ic_head_large"
-            android:scaleType="center"
+            android:scaleType="centerInside"
             android:background="?android:selectableItemBackgroundBorderless"
             app:toast_text="@string/add_large_header"/>
 
@@ -29,7 +29,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:src="@drawable/ic_head_medium"
-            android:scaleType="center"
+            android:scaleType="centerInside"
             android:background="?android:selectableItemBackgroundBorderless"
             app:toast_text="@string/add_medium_header"/>
 
@@ -39,7 +39,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:src="@drawable/ic_head_small"
-            android:scaleType="center"
+            android:scaleType="centerInside"
             android:background="?android:selectableItemBackgroundBorderless"
             app:toast_text="@string/add_small_header"/>
 
@@ -49,7 +49,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:src="@drawable/ic_bold"
-            android:scaleType="center"
+            android:scaleType="centerInside"
             android:background="?android:selectableItemBackgroundBorderless"
             app:toast_text="@string/add_bold_text"/>
 
@@ -59,7 +59,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:src="@drawable/ic_italic"
-            android:scaleType="center"
+            android:scaleType="centerInside"
             android:background="?android:selectableItemBackgroundBorderless"
             app:toast_text="@string/add_italic_text"/>
 
@@ -69,7 +69,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:src="@drawable/ic_quote"
-            android:scaleType="center"
+            android:scaleType="centerInside"
             android:background="?android:selectableItemBackgroundBorderless"
             app:toast_text="@string/insert_a_quote"/>
 
@@ -79,7 +79,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:src="@drawable/ic_code"
-            android:scaleType="center"
+            android:scaleType="centerInside"
             android:background="?android:selectableItemBackgroundBorderless"
             app:toast_text="@string/insert_code"/>
 
@@ -89,7 +89,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:src="@drawable/ic_details_block"
-            android:scaleType="center"
+            android:scaleType="centerInside"
             android:background="?android:selectableItemBackgroundBorderless"
             android:contentDescription="@string/add_collapsible_section"
             app:toast_text="@string/add_collapsible_section"/>
@@ -100,7 +100,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:src="@drawable/ic_link"
-            android:scaleType="center"
+            android:scaleType="centerInside"
             android:background="?android:selectableItemBackgroundBorderless"
             app:toast_text="@string/add_a_link"/>
 
@@ -110,7 +110,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:src="@drawable/ic_bulleted_list"
-            android:scaleType="center"
+            android:scaleType="centerInside"
             android:background="?android:selectableItemBackgroundBorderless"
             app:toast_text="@string/add_a_bulleted_list"/>
 
@@ -120,9 +120,20 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:src="@drawable/ic_mention"
-            android:scaleType="center"
+            android:scaleType="centerInside"
             android:background="?android:selectableItemBackgroundBorderless"
             app:toast_text="@string/mention"/>
+
+        <com.thirtydegreesray.openhub.ui.widget.ToastAbleImageButton
+            android:id="@+id/add_saved_reply"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/ic_saved_reply"
+            android:scaleType="centerInside"
+            android:contentDescription="@string/saved_replies"
+            android:background="?android:selectableItemBackgroundBorderless"
+            app:toast_text="@string/saved_replies"/>
 
         <com.thirtydegreesray.openhub.ui.widget.ToastAbleImageButton
             android:id="@+id/select_all_text"
@@ -130,7 +141,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:src="@drawable/ic_select_all"
-            android:scaleType="center"
+            android:scaleType="centerInside"
             android:visibility="gone"
             android:contentDescription="@string/write_select_all"
             android:background="?android:selectableItemBackgroundBorderless"
@@ -142,7 +153,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:src="@drawable/ic_attach_file"
-            android:scaleType="center"
+            android:scaleType="centerInside"
             android:visibility="gone"
             android:contentDescription="@string/attach_file"
             android:background="?android:selectableItemBackgroundBorderless"
