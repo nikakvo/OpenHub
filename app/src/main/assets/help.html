@@ -502,6 +502,14 @@
     <li>The editor bar has <span class="ui">Add a collapsible section</span> (the two arrows): it puts a <code>&lt;details&gt;</code> block with a code block inside into the text. github.com shows it closed under its title, <em>Details</em>, until someone taps it; opened, the text is in a monospace font with a copy button, as it was pasted. Select a long log first and it goes inside; otherwise paste into the empty block, where the cursor waits. Change the word between <code>&lt;summary&gt;</code> and <code>&lt;/summary&gt;</code> to give it your own title.</li>
     <li>Manage labels in your own repositories.</li>
   </ul>
+  <h3 id="savedreplies">Saved replies</h3>
+  <p>A text you write often ("Please attach a log", "Fixed in the next version") can be kept as a <strong>saved reply</strong>. The speech bubble button, <span class="ui">Saved replies</span>, is in the bar above the Markdown editor and next to the <span class="ui">Write</span> and <span class="ui">Preview</span> tabs of the comment boxes.</p>
+  <ul>
+    <li><strong>Tap a reply</strong> and its text goes to the cursor. A reply of one line goes into your sentence, a longer one becomes a paragraph of its own. You can still change it before you send.</li>
+    <li><span class="ui">New reply</span> writes one: a name for the list and the text (Markdown works). <strong>Long-press</strong> a reply to edit or delete it. These replies stay on this phone and are the same for all your accounts.</li>
+    <li>Under <span class="ui">From your GitHub account</span> are the replies you saved on github.com. GitHub lets apps read them but not change them; long-press one for <span class="ui">Copy to this phone</span> or <span class="ui">Edit on github.com</span>.</li>
+    <li><strong>Settings → Saved replies</strong> opens the same list; there a tap edits.</li>
+  </ul>
   <h3>Templates</h3>
   <p>When a repository has issue templates (like <em>Bug report</em> or <em>Feature request</em>), a new issue starts with <span class="ui">Choose a template</span>. The template fills in the title, the text and, if you may set them, its labels and assignees. Issue forms become sections (<code>### Question</code>) to answer, checkboxes become a task list. <span class="ui">Blank issue</span> starts empty.</p>
   <h3>Pictures and videos</h3>
@@ -671,6 +679,15 @@
   </ul>
   <h3>On the phone</h3>
   <p>Turn on <strong>Settings → GitHub notifications</strong>: OpenHub checks your inbox in the background and shows new notifications, also when the app is closed. Each has <span class="ui">Mark as read</span>; tap it to open the thread. <strong>GitHub notifications check</strong> sets how often (15 minutes to 8 hours; 30 minutes by default). Only what arrives after you turned it on is shown.</p>
+  <h3 id="newissues">New issues and pull requests</h3>
+  <p>Turn on <strong>Settings → New issues and pull requests</strong> and OpenHub tells you when somebody opens an issue or a pull request in a repository you own: who, where, the title and the beginning of the text. Tap the notification to open it. It works for all your repositories, also for ones you do not watch on GitHub. <strong>New issues check</strong> sets how often (15 minutes to 8 hours; 30 minutes by default). Only what is opened after you turned it on is shown, your own issues are not, and GitHub may need a few minutes before a new one can be found.</p>
+  <p>Comments come with <strong>GitHub notifications</strong>. With both on, a new issue is shown once.</p>
+  <h3 id="widget">Widget and Quick Settings tile</h3>
+  <ul>
+    <li>The <strong>home screen widget</strong> lists your unread notifications, as many as fit; make it taller to see more. Tap one to open it (it becomes read), the title to open the inbox, the round arrow to ask GitHub again. It refreshes itself about every 30 minutes and says when GitHub last answered. It is light or dark like the theme of the app.</li>
+    <li>The <strong>GitHub inbox</strong> tile in the panel you pull down from the top shows how many are unread. It asks GitHub when you open the panel; tap it to open the inbox.</li>
+    <li>Add them with <strong>Settings → Home screen widget</strong> and <strong>Settings → Quick Settings tile</strong>, or as usual from the home screen and from the edit button of the panel.</li>
+  </ul>
   <div class="note"><b class="lbl">Who notifies whom</b>GitHub notifies you about what <em>other people</em> do: a comment on your issue, a review request, a mention. Your own actions never notify yourself.</div>
 </div>
 </div>
@@ -696,7 +713,7 @@
     <tr><td>Search</td><td>Repositories and users, with sorting. Your earlier searches appear under the search box: tap one to search again, <span class="ui">×</span> forgets that one, <span class="ui">Clear search history</span> at the end of the list forgets all of them. The history stays on this phone.</td></tr>
     <tr><td>Trending</td><td>Popular repositories for any language, today, this week or this month.</td></tr>
     <tr><td>Collections · Topics</td><td>Hand-picked lists and popular topics from GitHub Explore.</td></tr>
-    <tr><td>Profiles</td><td>Anyone's repositories, stars, gists, followers and activity; follow and unfollow. Organizations show their repositories, members and activity.</td></tr>
+    <tr><td>Profiles</td><td>Anyone's repositories, stars, gists, followers and activity; follow and unfollow. Organizations show their repositories, members and activity. The Info tab of a person has GitHub's <strong>contribution graph</strong>, the green squares: a column is a week, the darker or brighter the square, the more was done that day. Tap a square for its day, swipe to older weeks, and tap <span class="ui">Last 12 months</span> to choose a year.</td></tr>
     <tr><td>Bookmarks · Trace</td><td>Save repositories and users inside OpenHub; Trace remembers what you looked at.</td></tr>
   </table></div>
 </div>
@@ -748,6 +765,11 @@
     <tr><td>Release check interval</td><td>How often they are checked</td></tr>
     <tr><td>GitHub notifications</td><td><span class="pill p-grey">off</span> by default. On: your GitHub inbox on the phone (<a href="#notifications">14</a>)</td></tr>
     <tr><td>GitHub notifications check</td><td>How often the inbox is checked</td></tr>
+    <tr><td>New issues and pull requests</td><td><span class="pill p-grey">off</span> by default. On: a notification when somebody opens an issue or a pull request in your repositories (<a href="#newissues">14</a>)</td></tr>
+    <tr><td>New issues check</td><td>How often your repositories are checked</td></tr>
+    <tr><td>Home screen widget</td><td>Puts your unread notifications on the home screen (<a href="#widget">14</a>)</td></tr>
+    <tr><td>Quick Settings tile</td><td>Adds the number of unread notifications to the panel you pull down from the top (<a href="#widget">14</a>)</td></tr>
+    <tr><td>Saved replies</td><td>Your ready texts for comments (<a href="#savedreplies">10</a>)</td></tr>
     <tr><td>Cache Controller</td><td>Show saved data at once and refresh it in the background. Faster, and pages open offline</td></tr>
     <tr><td>Use built-in downloader</td><td>On: OpenHub downloads by itself over any network. Off: links go to another app</td></tr>
     <tr><td>Use Custom Tabs</td><td>On: web links and <span class="ui">Open in browser</span> open in a tab of your default browser inside the app (a browser without tabs opens the link itself). Off: one browser opens at once; with more, <span class="ui">Open with</span> lists every browser. Without any browser the app says so</td></tr>

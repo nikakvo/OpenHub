@@ -50,6 +50,10 @@ app goes to them; see [Credits](#credits).
   asks you to sign in again and keeps the account
 * GitHub notifications on the phone (optional): Mark as read, Mark as done, Unsubscribe,
   and why each notification came
+* **New issues and pull requests** in your own repositories (optional): a notification with
+  who opened what, where, and the beginning of the text
+* **Home screen widget** with your unread notifications, and a **Quick Settings tile** with
+  their number
 * **Releases** of all your starred repositories in one list, newest first, with New
   badges and download buttons; it can be the start page
 * Built-in updater with an on/off switch; GitHub links from other apps open in the app
@@ -197,12 +201,15 @@ app goes to them; see [Credits](#credits).
   `@mentions` and `#123` like github.com
 * **Unsent comments are kept**: a new comment on an issue, pull request, discussion or gist
   stays when you leave without sending it, also after closing the app
+* **Saved replies**: ready texts for comments, kept on the phone, and the ones of your GitHub
+  account
 * Manage labels in your own repositories
 * Your created, assigned and mentioned issues
 * Commit details, changed files and diffs
 
 ### Users and organizations
 * Profile, followers, following and organizations
+* **Contribution graph** of the last 12 months or any year; tap a square for its day
 * Public repositories, starred repositories, gists and activity
 * Follow and unfollow
 * Organization repositories, activity and members
