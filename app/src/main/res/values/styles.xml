@@ -9,7 +9,10 @@
         <item name="android:layout_width">match_parent</item>
     </style>
 
-    <style name="SplashTheme" parent="Theme.AppCompat.Light.NoActionBar">
+    <!-- Android 12 and newer add their own start screen: values-v31/styles_splash.xml. -->
+    <style name="SplashTheme" parent="BaseSplashTheme"/>
+
+    <style name="BaseSplashTheme" parent="Theme.AppCompat.Light.NoActionBar">
         <!-- Keep the classic layout on Android 15+ until the UI handles insets itself. -->
         <item name="android:statusBarColor">@color/transparent</item>
         <!--<item name="android:windowLightStatusBar" tools:targetApi="m">true</item>-->

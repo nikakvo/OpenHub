@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 and newer draw the start screen themselves: the icon the app was opened with
+         (Settings: App icon) on this color. SplashActivity keeps it until the app is ready, so
+         there is one start screen instead of two. -->
+    <style name="SplashTheme" parent="BaseSplashTheme">
+        <item name="android:windowSplashScreenBackground">@color/logo_background</item>
+    </style>
+</resources>

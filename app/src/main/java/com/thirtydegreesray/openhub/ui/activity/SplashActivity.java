@@ -4,8 +4,10 @@ package com.thirtydegreesray.openhub.ui.activity;
 
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
+import android.view.View;
+import android.view.ViewTreeObserver;
 import androidx.annotation.Nullable;
 
 import com.thirtydegreesray.openhub.R;
@@ -25,9 +27,40 @@ import com.thirtydegreesray.openhub.ui.widget.SignInPrompt;
  */
 public class SplashActivity extends BaseActivity<SplashPresenter> implements ISplashContract.View {
 
-    private final String TAG = "SplashActivity";
+    /** Kept shorter than the 3 s after which InterceptionNotice may show its dialog here. */
+    private static final long SYSTEM_SPLASH_MAX_MS = 2500;
 
-//    private final int REQUEST_ACCESS_TOKEN = 1;
+    /** False when this screen has something to show itself (a dialog). */
+    private boolean keepSystemSplash = true;
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) keepSystemSplash();
+    }
+
+    /**
+     * Android 12 and newer show their own start screen until this one draws. It draws only when
+     * it is needed: normally the next screen opens first and Android's start screen gives way
+     * to that. Without an answer for a while the picture of this screen takes over.
+     */
+    private void keepSystemSplash() {
+        View decor = getWindow().getDecorView();
+        decor.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                if (keepSystemSplash) return false;
+                decor.getViewTreeObserver().removeOnPreDrawListener(this);
+                return true;
+            }
+        });
+        decor.postDelayed(this::releaseSystemSplash, SYSTEM_SPLASH_MAX_MS);
+    }
+
+    private void releaseSystemSplash() {
+        keepSystemSplash = false;
+        getWindow().getDecorView().invalidate();
+    }
 
     @Override
     public void showMainPage() {
@@ -42,6 +75,7 @@ public class SplashActivity extends BaseActivity<SplashPresenter> implements ISp
 
     @Override
     public void showRetry(String message) {
+        releaseSystemSplash();
         new ScreenDialog.Builder(this)
                 .setTitle(R.string.splash_offline_title)
                 .setMessage(getString(R.string.splash_offline_message, message))
@@ -53,6 +87,7 @@ public class SplashActivity extends BaseActivity<SplashPresenter> implements ISp
 
     @Override
     public void showSignInAgain(@Nullable String login, boolean unreadable) {
+        releaseSystemSplash();
         // both buttons leave the start screen; after Close the account stays and is asked
         // about again at the next start
         SignInPrompt.show(this, login, unreadable, this::finish);
@@ -106,27 +141,4 @@ public class SplashActivity extends BaseActivity<SplashPresenter> implements ISp
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
     }
-
-    /**
-     * Dispatch incoming result to the correct fragment.
-     *
-     * @param requestCode
-     * @param resultCode
-     * @param data
-     */
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @NonNull Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-
-        switch (requestCode) {
-//            case REQUEST_ACCESS_TOKEN:
-//                if(resultCode == RESULT_OK){
-//                    showMainPage();
-//                }
-//                break;
-            default:
-                break;
-        }
-    }
-
 }
