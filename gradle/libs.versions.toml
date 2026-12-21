@@ -1,6 +1,6 @@
 # All library and tool versions of the app in one place.
-# Dependabot (.github/dependabot.yml) reads this file and opens a pull request when a
-# newer stable version is published.
+# Nothing updates this file by itself (Dependabot version updates are off): before a
+# release every entry is checked by hand against the newest stable version.
 
 [versions]
 agp = "9.5.3"
