@@ -1,6 +1,8 @@
 package com.thirtydegreesray.openhub.ui.widget;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -45,10 +47,27 @@ public final class SavedRepliesDialog {
     @Nullable private Disposable loading;
 
     private SavedRepliesDialog(@NonNull Context context, @Nullable EditText target, @NonNull Runnable changed) {
-        this.context = context;
+        this.context = screen(context);
         this.target = target;
         this.changed = changed;
         gitHubStatus = context.getString(R.string.saved_replies_loading);
+    }
+
+    /**
+     * The screen behind a context. The comment box of a pull request is itself a dialog: a
+     * dialog built on its themed context would take the default dialog colors, not the app's.
+     */
+    @NonNull
+    private static Context screen(@NonNull Context context) {
+        Context current = context;
+        for (int i = 0; i < 10; i++) {
+            if (current instanceof Activity) return current;
+            if (!(current instanceof ContextWrapper)) break;
+            Context base = ((ContextWrapper) current).getBaseContext();
+            if (base == null) break;
+            current = base;
+        }
+        return context;
     }
 
     /** In a comment: the chosen reply goes to the cursor. */
