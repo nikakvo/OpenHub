@@ -11,6 +11,7 @@
     <string name="inbox_tile_label">GitHub inbox</string>
 
     <!-- %1$s: a number, or 50+ -->
+    <string name="inbox_tile_count">GitHub: %1$s</string>
     <string name="inbox_unread">%1$s unread</string>
     <string name="inbox_unread_title">%1$s unread on GitHub</string>
     <string name="inbox_none">Nothing unread</string>

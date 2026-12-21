@@ -66,14 +66,16 @@ public class InboxTileService extends TileService {
         boolean unread = inbox.state == InboxStore.State.OK && inbox.unread > 0;
         tile.setState(unread ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         String text = text(inbox);
-        String label = getString(R.string.inbox_tile_label);
+        // some phones (HyperOS) hide the subtitle: the number is in the name too
+        String name = getString(R.string.inbox_tile_label);
+        String label = unread && !inbox.failed ? getString(R.string.inbox_tile_count, inbox.count()) : name;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.setLabel(label);
             tile.setSubtitle(text);
         } else {
             tile.setLabel(text);
         }
-        tile.setContentDescription(label + ", " + text);
+        tile.setContentDescription(name + ", " + text);
         tile.updateTile();
     }
 
