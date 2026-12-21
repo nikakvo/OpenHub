@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contribution graph of a profile, driven by ui/widget/ContributionsBox. The weekday names
+     line up with the rows of ContributionGraphView: 16dp of month names, then 15dp a row. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/contributions_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="?android:textColorPrimary"
+            android:textSize="@dimen/text_normal"/>
+
+        <TextView
+            android:id="@+id/contributions_period"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:gravity="center_vertical"
+            android:paddingStart="@dimen/spacing_small"
+            android:background="?android:selectableItemBackground"
+            android:textColor="?colorAccent"
+            android:textSize="@dimen/text_small"
+            app:drawableEndCompat="@drawable/ic_arrow_drop_down"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/contributions_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_mini"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:orientation="vertical"
+                android:paddingTop="31dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="12dp"
+                    android:layout_marginBottom="18dp"
+                    android:gravity="center_vertical"
+                    android:includeFontPadding="false"
+                    android:text="@string/contributions_mon"
+                    android:textColor="?android:textColorSecondary"
+                    android:textSize="10dp"
+                    tools:ignore="SpUsage"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="12dp"
+                    android:layout_marginBottom="18dp"
+                    android:gravity="center_vertical"
+                    android:includeFontPadding="false"
+                    android:text="@string/contributions_wed"
+                    android:textColor="?android:textColorSecondary"
+                    android:textSize="10dp"
+                    tools:ignore="SpUsage"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="12dp"
+                    android:layout_marginBottom="15dp"
+                    android:gravity="center_vertical"
+                    android:includeFontPadding="false"
+                    android:text="@string/contributions_fri"
+                    android:textColor="?android:textColorSecondary"
+                    android:textSize="10dp"
+                    tools:ignore="SpUsage"/>
+            </LinearLayout>
+
+            <com.thirtydegreesray.openhub.ui.widget.InnerHorizontalScrollView
+                android:id="@+id/contributions_scroll"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:scrollbars="none">
+
+                <com.thirtydegreesray.openhub.ui.widget.ContributionGraphView
+                    android:id="@+id/contributions_graph"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"/>
+            </com.thirtydegreesray.openhub.ui.widget.InnerHorizontalScrollView>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_mini"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/contributions_day"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="@dimen/spacing_small"
+                android:textColor="?android:textColorSecondary"
+                android:textSize="@dimen/text_mini"/>
+
+            <TextView
+                android:id="@+id/contributions_legend"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?android:textColorSecondary"
+                android:textSize="@dimen/text_mini"/>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

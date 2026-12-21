@@ -226,6 +226,24 @@
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView
+            android:id="@+id/contributions_lay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/card_view_vertical_margin"
+            android:layout_marginEnd="@dimen/card_view_horizontal_margin"
+            android:layout_marginStart="@dimen/card_view_horizontal_margin"
+            android:layout_marginTop="@dimen/card_view_vertical_margin"
+            android:background="?card_background"
+            android:visibility="gone"
+            app:cardBackgroundColor="?card_background"
+            app:cardCornerRadius="@dimen/card_view_corner_radius"
+            app:contentPadding="@dimen/spacing_normal">
+
+            <include layout="@layout/layout_contributions"/>
+
+        </androidx.cardview.widget.CardView>
+
+        <androidx.cardview.widget.CardView
             android:id="@+id/orgs_lay"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

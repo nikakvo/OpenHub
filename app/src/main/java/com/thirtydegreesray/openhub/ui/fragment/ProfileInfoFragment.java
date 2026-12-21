@@ -29,6 +29,7 @@ import com.thirtydegreesray.openhub.ui.activity.UserListActivity;
 import com.thirtydegreesray.openhub.ui.adapter.UsersAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
+import com.thirtydegreesray.openhub.ui.widget.ContributionsBox;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -64,6 +65,8 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
 
     CardView orgsLay;
     RecyclerView orgsRecyclerView;
+
+    private ContributionsBox contributions;
 
     @Inject UsersAdapter orgsAdapter;
 
@@ -143,6 +146,7 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
             gistsLay.setVisibility(View.GONE);
         }else {
             membersLay.setVisibility(View.GONE);
+            contributions.show(user.getLogin());
         }
 
         ViewUtils.setTextView(company, user.getCompany());
@@ -192,6 +196,13 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
     private void reloadFromPull() {
         if (getActivity() instanceof ProfileActivity) ((ProfileActivity) getActivity()).reloadProfile();
         if (mPresenter != null && mPresenter.getUser() != null) mPresenter.reloadOrgs();
+        if (contributions != null) contributions.reload();
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (contributions != null) contributions.dispose();
+        super.onDestroyView();
     }
 
     @Override
@@ -210,6 +221,7 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
         followingNumText = root.findViewById(R.id.following_num_text);
         reposNumText = root.findViewById(R.id.repos_num_text);
         gistsNumText = root.findViewById(R.id.gists_num_text);
+        contributions = new ContributionsBox(root.findViewById(R.id.contributions_lay));
         orgsLay = root.findViewById(R.id.orgs_lay);
         orgsRecyclerView = root.findViewById(R.id.orgs_recycler_view);
         ViewUtils.setOnClick(root, R.id.followers_lay, v -> onViewClicked(v));

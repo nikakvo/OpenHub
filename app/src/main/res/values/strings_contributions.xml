@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contribution graph on a profile -->
+<resources>
+    <plurals name="contributions_total">
+        <item quantity="one">%1$,d contribution</item>
+        <item quantity="other">%1$,d contributions</item>
+    </plurals>
+    <string name="contributions_last_year">Last 12 months</string>
+    <string name="contributions_tap">Tap a square to see its day</string>
+    <!-- %2$s, %1$s of the next one: a date -->
+    <plurals name="contributions_day">
+        <item quantity="one">%1$,d contribution on %2$s</item>
+        <item quantity="other">%1$,d contributions on %2$s</item>
+    </plurals>
+    <string name="contributions_day_none">No contributions on %1$s</string>
+    <string name="contributions_less">Less</string>
+    <string name="contributions_more">More</string>
+    <string name="contributions_failed">Contributions not loaded, tap to try again. %1$s</string>
+    <string name="contributions_mon">Mon</string>
+    <string name="contributions_wed">Wed</string>
+    <string name="contributions_fri">Fri</string>
+</resources>
