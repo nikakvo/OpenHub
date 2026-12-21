@@ -12,7 +12,6 @@
     <string name="file_path">Path and file name</string>
     <string name="file_path_hint">Type a / to create a folder, e.g. docs/notes.md</string>
     <string name="file_content_hint">File content</string>
-    <string name="file_on_branch">Branch: %1$s</string>
     <string name="file_name_required">Enter a file name</string>
     <string name="file_name_invalid">This is not a valid file path</string>
     <string name="file_no_changes">Nothing changed</string>

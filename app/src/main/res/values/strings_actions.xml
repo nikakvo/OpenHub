@@ -22,7 +22,6 @@
     <string name="run_no_jobs">Waiting for a runner…</string>
     <string name="run_job_waiting">Waiting for a runner…</string>
     <string name="run_now">%1$s · %2$s</string>
-    <string name="log_title">Log: %1$s</string>
     <string name="log_find">Find</string>
     <string name="log_find_next">Find next</string>
     <string name="log_find_hint">Text to find</string>

@@ -5,27 +5,8 @@
     <string name="navigation_drawer_close" translatable="false">navigation_drawer_close</string>
 
     <!-- colors -->
-    <string name="light_blue" translatable="false">Light Blue</string>
-    <string name="blue" translatable="false">Blue</string>
-    <string name="indigo" translatable="false">Indigo</string>
-    <string name="orange" translatable="false">Orange</string>
-    <string name="yellow" translatable="false">Yellow</string>
-    <string name="amber" translatable="false">Amber</string>
-    <string name="grey" translatable="false">Grey</string>
-    <string name="brown" translatable="false">Brown</string>
-
-    <string name="cyan" translatable="false">Cyan</string>
-    <string name="teal" translatable="false">Teal</string>
-    <string name="lime" translatable="false">Lime</string>
-    <string name="green" translatable="false">Green</string>
-    <string name="pink" translatable="false">Pink</string>
-    <string name="red" translatable="false">Red</string>
-    <string name="purple" translatable="false">Purple</string>
-    <string name="deep_purple" translatable="false">Deep Purple</string>
 
     <!-- onLoginClick -->
-    <string name="user_name">Username</string>
-    <string name="password">Password</string>
     <string name="login">Login</string>
     <string name="login_in_browser">LOGIN WITH BROWSER</string>
     <string name="oauth_tip">Sign in through GitHub in your browser (OAuth), or with a personal access token.</string>
@@ -71,7 +52,6 @@
     <string name="release_check_custom">Custom…</string>
     <string name="release_check_custom_hint">Minutes (15 to 10080)</string>
     <string name="release_check_interval_set">Releases are now checked every %1$s</string>
-    <string name="watched_releases_dialog_tip">Uncheck a repository to stop its notifications.</string>
     <string name="check_now">Check now</string>
     <string name="no_gists">No gists</string>
     <string name="gist_secret">Secret</string>
@@ -87,8 +67,6 @@
     <string name="create_token">Create token</string>
     <string name="token_empty">Paste a token first</string>
     <string name="token_rejected">GitHub rejected this token. Check that it is correct and not expired.</string>
-    <string name="user_name_warning">Invalid username!</string>
-    <string name="password_warning">Invalid password!</string>
 
     <!-- menu -->
     <string name="profile">Profile</string>
@@ -98,12 +76,9 @@
     <string name="issues">Issues</string>
 
     <string name="repositories">Repositories</string>
-    <string name="owned">Owned</string>
     <string name="starred">Starred</string>
     <string name="trending">Trending</string>
-    <string name="explore">Explore</string>
 
-    <string name="info_and_repositories">Info &#038; Preferences</string>
     <string name="settings">Settings</string>
     <string name="about">About</string>
 
@@ -118,10 +93,6 @@
     <string name="no_network_tip">Loading data from GitHub failed. Please check your network connection and retry.</string>
     <string name="load_timeout_tip">Loading data from GitHub timed out. Please check your network connection and retry.</string>
     <string name="tap_to_retry">Tap to retry</string>
-    <string name="no_data">No data</string>
-
-    <string name="title_activity_repository">OpenHub</string>
-    <string name="title_activity_settings">Settings</string>
 
     <!-- Strings related to Settings -->
 
@@ -137,7 +108,6 @@
     <string name="custom_tabs_desc">Open web links in a tab of your default browser on top of OpenHub; Back returns to the app</string>
     <string name="use_custom_tabs_tips">Opened in a Custom Tab. Turn it off in Settings.</string>
     <string name="web_render_gone">Android closed the page to free memory. Open it again.</string>
-    <string name="language">Language</string>
     <string name="logout">Logout</string>
 
     <!-- Repository -->
@@ -198,7 +168,6 @@
     <string name="url_invalid">Url is invalid</string>
     <string name="view_archive_file_error">Archive file is not supported, please download the file to view its content.</string>
     <string name="fork_warning_msg">Fork this repository?</string>
-    <string name="invalid_repo_url">Invalid repository url!</string>
     <string name="invalid_url">Invalid url!</string>
 
     <!-- Profile -->
@@ -210,8 +179,6 @@
     <string name="view">View</string>
     <string name="followers">Followers</string>
     <string name="following">Following</string>
-    <string name="repos">Repos</string>
-    <string name="stars">Stars</string>
     <string name="gists">Gists</string>
     <string name="joined_at">Joined on</string>
     <string name="main_menu">Main menu</string>
@@ -258,33 +225,13 @@
     <string name="no_repository">No repositories</string>
     <string name="no_file">No files</string>
     <string name="file_submodule">submodule</string>
-    <string name="developing">Developing</string>
     <string name="version" >Version</string>
-    <string name="source_code" >Source code</string>
-    <string name="source_code_wishes" >Star to support me</string>
-    <string name="rate_in_market" >Rate or comment in market</string>
-    <string name="author" >Author</string>
     <string name="author_name" translatable="false">30度的射线</string>
-    <string name="author_location" translatable="false">NanJing,China</string>
     <string name="author_login_id" translatable="false">ThirtyDegreesRay</string>
-    <string name="author_avatar_url" translatable="false">https://avatars1.githubusercontent.com/u/9625508?v=4</string>
-    <string name="app_copyright" translatable="false">© 2017 ThirtyDegreesRay</string>
-    <string name="follow_on_github" >Follow on GitHub</string>
-    <string name="email" >Email</string>
-    <string name="auth_email_address" translatable="false">rays.yuz@gmail.com</string>
     <string name="loading">loading</string>
 
-    <string name="upgrade">Upgrade</string>
     <string name="install">Install</string>
-    <string name="next_time">Next time</string>
-    <string name="upgrade_version">Version:</string>
-    <string name="upgrade_apk_size">Apk size:</string>
-    <string name="publish_time">Publish time:</string>
-    <string name="upgrade_info">Upgrade info:</string>
-    <string name="no_upgrade_tip">You have installed the latest version.</string>
     <string name="fork_failed">Fork failed</string>
-
-    <string name="filter">Filter</string>
 
     <string name="releases">Releases</string>
     <string name="no_releases">No releases</string>
@@ -302,7 +249,6 @@
     <string name="download_start">Download start</string>
     <string name="download_cancel">Download cancel</string>
     <string name="permission_storage_denied">Permission denied, please allow storage permission.</string>
-    <string name="enable_download_service_tip">Please enable download service first!</string>
 
     <string name="open">Open</string>
     <string name="closed">Closed</string>
@@ -321,7 +267,6 @@
     <string name="most_comments">Most comments</string>
     <string name="fewest_comments">Fewest comments</string>
 
-    <string name="comments">Comments</string>
     <string name="comment">Comment</string>
     <string name="no_description">No description provided.</string>
     <string name="no_comments">No comments.</string>
@@ -358,7 +303,6 @@
 
     <string name="created_at">Created at</string>
     <string name="forked_at">Forked at</string>
-    <string name="latest_update">Latest update</string>
     <string name="latest_commit">Latest commit</string>
     <string name="issue_title_null_tip">Issue title can not be null.</string>
     <string name="edit_issue">Edit issue</string>
@@ -369,16 +313,10 @@
     <string name="no_commits">No commits</string>
     <string name="committed">Committed</string>
     <string name="view_file">View file</string>
-    <string name="failed_to_recognize">Failed to recognize the GitHub URL, please open in browser after long press copied.</string>
-    <string name="failed_to_open_url">Failed to open the URL, please open in browser after long press copied.</string>
     <string name="compare">Compare view</string>
 
     <string name="unread">Unread</string>
     <string name="no_notifications_tip">No new notifications.</string>
-    <string name="feedback_and_share">Share &#038; Feedback</string>
-    <string name="share_to_friends">Share to your friends</string>
-    <string name="cookapk_download_url" translatable="false">https://www.coolapk.com/apk/com.thirtydegreesray.openhub</string>
-    <string name="feedback">Feedback</string>
 
     <string name="openhub_wishes">Wishes From OpenHub</string>
     <string name="star_wishes" formatted="false">
@@ -420,7 +358,6 @@
     <string name="release">Release</string>
     <string name="go_to">Go to</string>
 
-    <string name="tips">Tips</string>
     <string name="activity_click_tip">
         You can single click item to view default page, or long click item to view available pages.
     </string>
@@ -500,7 +437,6 @@
     <string name="mark_all_as_read">Mark all as read</string>
     <string name="mark_as_read">Mark as read</string>
 
-    <string name="topic">Topic</string>
     <string name="topics">Featured topics</string>
     <string name="topics_tip">Browse the top used topics on GitHub.</string>
     <string name="no_topics">No topics</string>
@@ -521,9 +457,7 @@
     <string name="name">Name</string>
     <string name="color">Color</string>
     <string name="more">More</string>
-    <string name="custom">Custom</string>
     <string name="done">Done</string>
-    <string name="presets">Presets</string>
     <string name="choose_color">Choose color</string>
     <string name="invalid_color">Invalid color</string>
     <string name="invalid_name">Invalid name</string>
@@ -549,23 +483,12 @@
 
     <string name="toggle_issue_warning">Confirm to %s this issue?</string>
 
-    <string name="new_year_wishes" formatted="false" translatable="false">
-        Hi %s！今天是您在OpenHub的第%d天，我会成为更适合您的GitHub app。
-        \n\n祝新年快乐，阖家欢乐，工作顺利！
-    </string>
-    <string name="new_year_wishes_with_star" formatted="false" translatable="false">
-        Hi %s！今天是您在OpenHub的第%d天，我会成为更适合您的GitHub app。
-        \n\n祝新年快乐，阖家欢乐，工作顺利！
-        \n\n最后还有一点小期望，如果可以星标来支持我，那就更棒了！
-    </string>
-
     <string name="add_account">Add account</string>
     <string name="delete_label_warning">Confirm to delete this label?</string>
 
     <!-- About -->
     <string name="about_build_by" translatable="false">Maintained by Tears Burn (nikakvo)</string>
     <string name="about_source_code">Source code</string>
-    <string name="about_source_code_url" translatable="false">https://github.com/nikakvo/OpenHub</string>
     <string name="about_license">License</string>
     <string name="about_license_name" translatable="false">GNU General Public License v3.0</string>
     <string name="about_license_url" translatable="false">https://www.gnu.org/licenses/gpl-3.0.html</string>

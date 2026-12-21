@@ -76,29 +76,6 @@
         <item name="listPopupWindowStyle">@style/OhListPopupWindow</item>
     </style>
 
-    <style name="AppbarThemeAmoledDark" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
-    </style>
-
-
-    <style name="PopupMenuAmoledDark" parent="Widget.AppCompat.PopupMenu">
-        <item name="android:popupBackground">@color/amoled_dark_color_window_background</item>
-        <item name="android:popupExitTransition">@android:transition/no_transition</item>
-    </style>
-
-    <style name="PopupThemeAmoledDark" parent="ThemeOverlay.AppCompat.Dark">
-        <item name="android:colorBackground">@color/amoled_dark_color_window_background</item>
-    </style>
-
-    <style name="ContextPopupThemeAmoledDark" parent="PopupThemeDark">
-        <item name="android:popupBackground">@color/amoled_dark_color_window_background</item>
-        <!--
-         ~  Context menu of a RecyclerView is displayed in the wrong location when setting
-         ~  a contextPopupMenuStyle on Android N, set bellow can fix it.
-        -->
-        <item name="android:overlapAnchor">true</item>
-        <item name="android:popupExitTransition">@android:transition/no_transition</item>
-    </style>
-
     <style name="ThemeAmoledDark.LightBlue" parent="ThemeAmoledDark">
         <item name="colorAccent">@color/material_light_blue_accent_700</item>
         <item name="alertDialogTheme">@style/DialogThemeAmoledDark.LightBlue</item>
@@ -195,7 +172,6 @@
         <item name="android:alertDialogTheme">@style/DialogThemeAmoledDark.DeepPurple</item>
     </style>
 
-
     <style name="DialogThemeAmoledDark.LightBlue" parent="DialogThemeAmoledDark">
         <item name="colorAccent">@color/material_light_blue_accent_700</item>
     </style>
@@ -259,6 +235,5 @@
     <style name="DialogThemeAmoledDark.DeepPurple" parent="DialogThemeAmoledDark">
         <item name="colorAccent">@color/material_deep_purple_accent_700</item>
     </style>
-
 
 </resources>

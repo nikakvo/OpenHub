@@ -25,7 +25,6 @@
     <string name="security_dismissed">Alert dismissed</string>
     <string name="security_resolved">Alert closed</string>
     <string name="security_comment">Comment (optional)</string>
-    <string name="security_state_open">Open</string>
     <string name="security_state_fixed">Fixed</string>
     <string name="security_state_dismissed">Dismissed</string>
     <string name="security_state_resolved">Closed</string>
