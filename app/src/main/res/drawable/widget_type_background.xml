@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind the icon of a row; InboxWidget gives it the color of the icon, almost transparent. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <size android:width="28dp" android:height="28dp"/>
+    <solid android:color="#FFFFFF"/>
+    <corners android:radius="8dp"/>
+</shape>

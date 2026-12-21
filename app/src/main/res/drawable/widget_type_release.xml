@@ -1,0 +1,16 @@
+<!-- A release in the home screen widget: fixed color, tinted by service/InboxWidget. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="24dp"
+        android:height="24dp"
+        android:viewportWidth="24"
+        android:viewportHeight="24">
+    <path
+        android:pathData="M3,11 V4 a1,1 0 0,1 1,-1 H11 L20.5,12.5 a1.5,1.5 0 0,1 0,2 L14.5,20.5 a1.5,1.5 0 0,1 -2,0 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M6.0,7.5 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0 Z"/>
+</vector>

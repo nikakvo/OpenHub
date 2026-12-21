@@ -27,6 +27,13 @@
     <string name="inbox_tile_no_access">No permission</string>
     <string name="inbox_refresh">Ask GitHub again</string>
 
+    <!-- read aloud for the icon of a row -->
+    <string name="inbox_type_pull">Pull request</string>
+    <string name="inbox_type_discussion">Discussion</string>
+    <string name="inbox_type_actions">Workflow run</string>
+    <string name="inbox_type_security">Security alert</string>
+    <string name="inbox_type_other">Notification</string>
+
     <string name="inbox_preview_header">2 unread on GitHub</string>
     <string name="inbox_preview_title">Crash when a file is renamed</string>
     <string name="inbox_preview_about">you/your-repository · mentioned you</string>

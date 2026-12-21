@@ -31,6 +31,46 @@ import java.time.Instant;
  */
 public class InboxWidget extends AppWidgetProvider {
 
+    /** What a notification is about, in the colors of the app. GitHub does not send its state. */
+    private enum Kind {
+        ISSUE(R.drawable.widget_type_issue, R.string.issue, 0xFF3FB950, 0xFF1A7F37),
+        PULL(R.drawable.widget_type_pull, R.string.inbox_type_pull, 0xFFA371F7, 0xFF8250DF),
+        RELEASE(R.drawable.widget_type_release, R.string.release, 0xFFE3B341, 0xFF9A6700),
+        DISCUSSION(R.drawable.widget_type_discussion, R.string.inbox_type_discussion, 0xFF79C0FF, 0xFF0969DA),
+        ACTIONS(R.drawable.widget_type_actions, R.string.inbox_type_actions, 0xFF56D4DD, 0xFF1B7C83),
+        COMMIT(R.drawable.widget_type_commit, R.string.commit, 0xFF8B949E, 0xFF57606A),
+        SECURITY(R.drawable.widget_type_security, R.string.inbox_type_security, 0xFFF85149, 0xFFCF222E),
+        OTHER(R.drawable.widget_type_other, R.string.inbox_type_other, 0xFFF0883E, 0xFFBC4C00);
+
+        final int icon;
+        final int label;
+        final int dark;
+        final int light;
+
+        Kind(int icon, int label, int dark, int light) {
+            this.icon = icon;
+            this.label = label;
+            this.dark = dark;
+            this.light = light;
+        }
+
+        @NonNull
+        static Kind of(@NonNull String type) {
+            switch (type) {
+                case "Issue": return ISSUE;
+                case "PullRequest": return PULL;
+                case "Release": return RELEASE;
+                case "Discussion": return DISCUSSION;
+                case "CheckSuite":
+                case "WorkflowRun": return ACTIONS;
+                case "Commit": return COMMIT;
+                case "RepositoryVulnerabilityAlert":
+                case "RepositoryDependabotAlertsThread": return SECURITY;
+                default: return OTHER;
+            }
+        }
+    }
+
     private static final String ACTION_REFRESH = "io.github.nikakvo.openhub.REFRESH_WIDGET";
     private static final long STALE_MS = 15 * 60_000L;
 
@@ -153,6 +193,13 @@ public class InboxWidget extends AppWidgetProvider {
         }
         for (InboxStore.Item item : inbox.items.subList(0, Math.min(rows, inbox.items.size()))) {
             RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_inbox_row);
+            Kind kind = Kind.of(item.type);
+            int color = night ? kind.dark : kind.light;
+            row.setImageViewResource(R.id.widget_row_icon, kind.icon);
+            row.setInt(R.id.widget_row_icon, "setColorFilter", color);
+            row.setContentDescription(R.id.widget_row_icon, texts.getString(kind.label));
+            row.setInt(R.id.widget_row_icon_background, "setColorFilter", color);
+            row.setInt(R.id.widget_row_icon_background, "setImageAlpha", night ? 46 : 31);
             row.setTextViewText(R.id.widget_row_title, item.title);
             row.setTextColor(R.id.widget_row_title, primary);
             String reason = NotificationLinks.reason(texts, item.reason);

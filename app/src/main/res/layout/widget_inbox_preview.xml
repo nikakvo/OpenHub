@@ -21,21 +21,57 @@
         android:textSize="15sp"
         android:textStyle="bold"/>
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="@string/inbox_preview_title"
-        android:textColor="#E6EDF3"
-        android:textSize="14sp"/>
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="@string/inbox_preview_about"
-        android:textColor="#9198A1"
-        android:textSize="11sp"/>
+        <FrameLayout
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginEnd="10dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:src="@drawable/widget_type_background"
+                android:tint="#3FB950"
+                android:alpha="0.18"/>
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:src="@drawable/widget_type_issue"
+                android:importantForAccessibility="no"
+                android:tint="#3FB950"/>
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/inbox_preview_title"
+                android:textColor="#E6EDF3"
+                android:textSize="14sp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/inbox_preview_about"
+                android:textColor="#9198A1"
+                android:textSize="11sp"/>
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

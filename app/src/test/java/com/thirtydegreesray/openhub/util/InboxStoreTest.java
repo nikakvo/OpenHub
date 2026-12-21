@@ -29,6 +29,7 @@ public class InboxStoreTest {
         assertEquals(5, inbox.time);
         InboxStore.Item item = inbox.items.get(1);
         assertEquals("1", item.id);
+        assertEquals("PullRequest", item.type);
         assertEquals("Crash", item.title);
         assertEquals("o/r", item.repo);
         assertEquals("mention", item.reason);

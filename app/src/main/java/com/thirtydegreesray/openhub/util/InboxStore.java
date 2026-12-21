@@ -42,14 +42,17 @@ public final class InboxStore {
 
     public static final class Item {
         public final String id;
+        /** GitHub's name of the subject: Issue, PullRequest, Release... */
+        public final String type;
         public final String title;
         public final String repo;
         public final String reason;
         public final String url;
         public final String updated;
 
-        Item(String id, String title, String repo, String reason, String url, String updated) {
+        Item(String id, String type, String title, String repo, String reason, String url, String updated) {
             this.id = id;
+            this.type = type;
             this.title = title;
             this.repo = repo;
             this.reason = reason;
@@ -136,6 +139,7 @@ public final class InboxStore {
             String repo = Json.str(thread, "repository.full_name");
             JsonObject item = new JsonObject();
             item.addProperty("id", Json.str(thread, "id"));
+            item.addProperty("type", Json.str(thread, "subject.type"));
             item.addProperty("title", Json.str(thread, "subject.title"));
             item.addProperty("repo", repo);
             item.addProperty("reason", Json.str(thread, "reason"));
@@ -168,7 +172,7 @@ public final class InboxStore {
         if (items != null && items.isJsonArray()) {
             for (JsonElement element : items.getAsJsonArray()) {
                 JsonObject item = element.getAsJsonObject();
-                snapshot.items.add(new Item(Json.str(item, "id"), Json.str(item, "title"),
+                snapshot.items.add(new Item(Json.str(item, "id"), Json.str(item, "type"), Json.str(item, "title"),
                         Json.str(item, "repo"), Json.str(item, "reason"), Json.str(item, "url"),
                         Json.str(item, "updated")));
             }
