@@ -105,6 +105,18 @@
             android:dependency="repoActivity"
             android:key="repoActivityInterval"/>
 
+        <Preference
+            android:icon="@drawable/ic_home"
+            android:title="@string/inbox_widget_name"
+            android:summary="@string/inbox_widget_summary"
+            android:key="addWidget"/>
+
+        <Preference
+            android:icon="@drawable/ic_pref_grid"
+            android:title="@string/inbox_tile_name"
+            android:summary="@string/inbox_tile_summary"
+            android:key="addTile"/>
+
     </PreferenceCategory>
 
     <PreferenceCategory

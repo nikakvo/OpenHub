@@ -66,6 +66,27 @@
         <receiver android:name=".service.ShareBroadcastReceiver" android:exported="false"/>
         <receiver android:name=".service.CopyBroadcastReceiver" android:exported="false"/>
         <receiver android:name=".service.NotificationActionReceiver" android:exported="false"/>
+        <receiver
+            android:name=".service.InboxWidget"
+            android:exported="false"
+            android:label="@string/inbox_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/inbox_widget"/>
+        </receiver>
+        <service
+            android:name=".service.InboxTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_notification_logo"
+            android:label="@string/inbox_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+        </service>
         <service
             android:name=".service.DownloadService"
             android:exported="false"
@@ -197,6 +218,14 @@
                     android:scheme="http"/>
             </intent-filter>
         </activity>
+
+        <!-- a row of the home screen widget -->
+        <activity
+            android:name=".ui.activity.InboxOpenActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay"/>
 
         <activity android:name=".ui.activity.MainActivity" android:launchMode="singleTask"/>
         <activity android:name=".ui.activity.SettingsActivity" android:label="@string/settings"/>

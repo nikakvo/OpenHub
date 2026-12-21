@@ -25,6 +25,8 @@ import com.thirtydegreesray.openhub.AppConfig;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.ui.activity.BrowserFilterActivity;
 import com.thirtydegreesray.openhub.util.GitHubNotifier;
+import com.thirtydegreesray.openhub.util.InboxStore;
+import com.thirtydegreesray.openhub.util.InboxSurfaces;
 import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.NotificationLinks;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -92,6 +94,11 @@ public class NotificationCheckWorker extends Worker {
                 return response.code() >= 500 ? Result.retry() : Result.success();
             }
             JsonArray threads = JsonParser.parseString(body.string()).getAsJsonArray();
+            // the widget and the tile show the same answer (unless the account changed meanwhile)
+            if (token.equals(ReleaseCheckWorker.loadToken())) {
+                InboxStore.saveThreads(context, threads);
+                InboxSurfaces.redraw(context);
+            }
             String lastSeen = GitHubNotifier.getLastSeen(context);
             String newest = lastSeen;
             List<JsonObject> fresh = new ArrayList<>();

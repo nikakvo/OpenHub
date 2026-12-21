@@ -10,6 +10,9 @@ import android.text.InputType;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 
+import android.app.StatusBarManager;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
@@ -22,8 +25,11 @@ import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceScreen;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.Icon;
 
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.service.InboxTileService;
+import com.thirtydegreesray.openhub.service.InboxWidget;
 import com.thirtydegreesray.openhub.ui.widget.colorChooser.ColorChooserPreference;
 import com.thirtydegreesray.openhub.util.AppUpdater;
 import com.thirtydegreesray.openhub.util.AppUtils;
@@ -32,6 +38,7 @@ import com.thirtydegreesray.openhub.util.AppIcons;
 import com.thirtydegreesray.openhub.util.DrawerHeader;
 import com.thirtydegreesray.openhub.util.DrawerIcons;
 import com.thirtydegreesray.openhub.util.GitHubNotifier;
+import com.thirtydegreesray.openhub.util.InboxSurfaces;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.RepoActivityNotifier;
 
@@ -101,6 +108,8 @@ public class SettingsFragment extends PreferenceFragmentCompat
         updateMenuHeaderSummary();
         findPreference(AppIcons.PREF).setOnPreferenceClickListener(this);
         updateAppIconSummary();
+        findPreference(ADD_WIDGET).setOnPreferenceClickListener(this);
+        findPreference(ADD_TILE).setOnPreferenceClickListener(this);
         findPreference(CLEAR_CACHE).setOnPreferenceClickListener(this);
         findPreference(GitHubNotifier.PREF_ENABLED).setOnPreferenceChangeListener(this);
         findPreference(GitHubNotifier.PREF_INTERVAL).setOnPreferenceClickListener(this);
@@ -214,11 +223,61 @@ public class SettingsFragment extends PreferenceFragmentCompat
                         RepoActivityNotifier.getIntervalMinutes(getContext()),
                         minutes -> RepoActivityNotifier.setIntervalMinutes(getContext(), minutes));
                 return true;
+            case ADD_WIDGET:
+                addWidget();
+                return true;
+            case ADD_TILE:
+                addTile();
+                return true;
             case CLEAR_CACHE:
                 confirmClearCache();
                 return true;
         }
         return false;
+    }
+
+    private static final String ADD_WIDGET = "addWidget";
+    private static final String ADD_TILE = "addTile";
+
+    /** The launcher asks where the widget goes; one that cannot be asked gets an explanation. */
+    private void addWidget() {
+        Context context = getContext();
+        if (context == null) return;
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        boolean asked = manager != null && manager.isRequestPinAppWidgetSupported()
+                && manager.requestPinAppWidget(new ComponentName(context, InboxWidget.class), null, null);
+        if (!asked) showHowTo(R.string.inbox_widget_name, R.string.inbox_widget_how);
+    }
+
+    /** Android 13 and newer add the tile after a question; before, it is done in the panel. */
+    private void addTile() {
+        Context context = getContext();
+        if (context == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            StatusBarManager manager = context.getSystemService(StatusBarManager.class);
+            if (manager != null) {
+                manager.requestAddTileService(new ComponentName(context, InboxTileService.class),
+                        getString(R.string.inbox_tile_label),
+                        Icon.createWithResource(context, R.drawable.ic_notification_logo),
+                        context.getMainExecutor(), result -> {
+                            if (!isAdded()) return;
+                            if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
+                                Toasts.info(context, getString(R.string.inbox_tile_already)).show();
+                            } else if (result != StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED
+                                    && result != StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED) {
+                                showHowTo(R.string.inbox_tile_name, R.string.inbox_tile_how);
+                            }
+                        });
+                return;
+            }
+        }
+        showHowTo(R.string.inbox_tile_name, R.string.inbox_tile_how);
+    }
+
+    private void showHowTo(@androidx.annotation.StringRes int title, @androidx.annotation.StringRes int text) {
+        if (getContext() == null) return;
+        new ScreenDialog.Builder(getContext()).setTitle(title).setMessage(text)
+                .setPositiveButton(R.string.ok, null).show();
     }
 
     private static final String CLEAR_CACHE = "clearCache";
@@ -549,6 +608,8 @@ public class SettingsFragment extends PreferenceFragmentCompat
         icon(GitHubNotifier.PREF_INTERVAL, 0xFFF0883E, 0xFFBC4C00);
         icon(RepoActivityNotifier.PREF_ENABLED, 0xFFA371F7, 0xFF8250DF);
         icon(RepoActivityNotifier.PREF_INTERVAL, 0xFFA371F7, 0xFF8250DF);
+        icon(ADD_WIDGET, 0xFF79C0FF, 0xFF0969DA);
+        icon(ADD_TILE, 0xFF79C0FF, 0xFF0969DA);
         icon("cacheFirstEnable", 0xFF56D4DD, 0xFF1B7C83);
         icon("disableLoadingImage", 0xFF56D4DD, 0xFF1B7C83);
         icon(CLEAR_CACHE, 0xFF56D4DD, 0xFF1B7C83);
@@ -597,6 +658,8 @@ public class SettingsFragment extends PreferenceFragmentCompat
     }
 
     private void recreateMain() {
+        // the widget is light or dark like the app
+        if (getContext() != null) InboxSurfaces.redraw(getContext());
         callBack.onRecreate();
     }
 

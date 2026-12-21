@@ -63,6 +63,7 @@ public class AppApplication extends Application {
         com.thirtydegreesray.openhub.util.GitHubNotifier.schedule(this);
         com.thirtydegreesray.openhub.util.ActionsWatcher.schedule(this);
         com.thirtydegreesray.openhub.util.RepoActivityNotifier.schedule(this);
+        com.thirtydegreesray.openhub.util.InboxSurfaces.schedule(this);
         // the shared HTTP cache of the web views has no small limit of its own
         com.thirtydegreesray.openhub.util.WebViewCache.trimInBackground(this);
         // links of fresh uploads -> the files on the phone (preview before the comment is sent)

@@ -160,6 +160,7 @@ public final class TokenRefresher {
                 // no notification to remove
             }
         }
+        InboxSurfaces.accountChanged();
     }
 
     /** The marks, read from the phone the first time they are needed. */

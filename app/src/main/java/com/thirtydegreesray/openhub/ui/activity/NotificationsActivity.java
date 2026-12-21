@@ -60,6 +60,13 @@ public class NotificationsActivity extends PagerActivity {
     }
 
     @Override
+    protected void onStop() {
+        super.onStop();
+        // threads were read or marked done here: the home screen widget shows it too
+        if (!isChangingConfigurations()) com.thirtydegreesray.openhub.util.InboxSurfaces.inboxChanged(this);
+    }
+
+    @Override
     protected int getContentView() {
         return R.layout.activity_view_pager;
     }

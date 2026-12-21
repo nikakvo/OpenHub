@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widget and Quick Settings tile with the unread GitHub notifications -->
+<resources>
+    <string name="inbox_widget_name">Home screen widget</string>
+    <string name="inbox_widget_summary">Your unread GitHub notifications on the home screen</string>
+    <string name="inbox_widget_how">Your home screen app cannot add it from here. Touch and hold an empty place on the home screen, open Widgets and drag the one of OpenHub.</string>
+    <string name="inbox_tile_name">Quick Settings tile</string>
+    <string name="inbox_tile_summary">The number of unread notifications in the panel you pull down from the top</string>
+    <string name="inbox_tile_how">Pull down the Quick Settings panel, tap its edit button (a pencil) and add the tile GitHub inbox of OpenHub.</string>
+    <string name="inbox_tile_already">The tile is already in the panel</string>
+    <string name="inbox_tile_label">GitHub inbox</string>
+
+    <!-- %1$s: a number, or 50+ -->
+    <string name="inbox_unread">%1$s unread</string>
+    <string name="inbox_unread_title">%1$s unread on GitHub</string>
+    <string name="inbox_none">Nothing unread</string>
+    <string name="inbox_nothing_unread">No unread notifications</string>
+    <string name="inbox_checking">Asking GitHub…</string>
+    <!-- %1$s: time or date -->
+    <string name="inbox_updated">Updated %1$s</string>
+    <string name="inbox_failed">GitHub not reached</string>
+    <string name="inbox_failed_since">GitHub not reached, as of %1$s</string>
+    <string name="inbox_not_loaded">Check your connection and tap the round arrow.</string>
+    <string name="inbox_signed_out">Sign in to OpenHub to see your notifications.</string>
+    <string name="inbox_no_access">Your token may not read notifications. Create one with the notifications permission, or sign in with the browser.</string>
+    <string name="inbox_tile_signed_out">Sign in first</string>
+    <string name="inbox_tile_no_access">No permission</string>
+    <string name="inbox_refresh">Ask GitHub again</string>
+
+    <string name="inbox_preview_header">2 unread on GitHub</string>
+    <string name="inbox_preview_title">Crash when a file is renamed</string>
+    <string name="inbox_preview_about">you/your-repository · mentioned you</string>
+</resources>

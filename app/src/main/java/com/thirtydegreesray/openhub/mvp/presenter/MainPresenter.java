@@ -61,6 +61,7 @@ public class MainPresenter extends BasePresenter<IMainContract.View>
     public void toggleAccount(@NonNull String loginId) {
         db.authUserDao().select(loginId);
         com.thirtydegreesray.openhub.http.core.AppRetrofit.INSTANCE.clearClients();
+        com.thirtydegreesray.openhub.util.InboxSurfaces.accountChanged();
         AppData.INSTANCE.setAuthUser(null);
         AppData.INSTANCE.setLoggedUser(null);
         mView.restartApp();

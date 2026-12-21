@@ -6,8 +6,11 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
+import androidx.annotation.NonNull;
+
 import com.thirtydegreesray.openhub.AppConfig;
 import com.thirtydegreesray.openhub.util.GitHubNotifier;
+import com.thirtydegreesray.openhub.util.InboxSurfaces;
 import com.thirtydegreesray.openhub.util.StringUtils;
 
 import java.util.concurrent.TimeUnit;
@@ -32,6 +35,12 @@ public class NotificationActionReceiver extends BroadcastReceiver {
     static final String EXTRA_URL = "url";
     static final String EXTRA_FILE_NAME = "file_name";
     static final String EXTRA_NOTIFICATION_ID = "notification_id";
+
+    /** Marks a thread read on GitHub, removes its Android notification and refreshes the widget. */
+    public static void markRead(@NonNull Context context, @NonNull String thread) {
+        context.sendBroadcast(new Intent(context, NotificationActionReceiver.class)
+                .setAction(ACTION_MARK_READ).putExtra(EXTRA_THREAD, thread));
+    }
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -77,6 +86,7 @@ public class NotificationActionReceiver extends BroadcastReceiver {
                 try (Response ignored = client.newCall(request).execute()) {
                     // 205 Reset Content on success; nothing else to do
                 }
+                InboxSurfaces.inboxChanged(context);
             } catch (Exception ignored) {
             } finally {
                 pending.finish();

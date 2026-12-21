@@ -1,0 +1,10 @@
+<!-- The picture in the widget list before Android 12 (later: layout/widget_inbox_preview). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="250dp"
+        android:height="110dp"
+        android:viewportWidth="250"
+        android:viewportHeight="110">
+    <path android:fillColor="#0D1117" android:pathData="M16,0H234a16,16 0,0 1,16 16V94a16,16 0,0 1,-16 16H16a16,16 0,0 1,-16 -16V16a16,16 0,0 1,16 -16Z"/>
+    <path android:fillColor="#E6EDF3" android:pathData="M16,18H110V26H16ZM16,48H200V54H16ZM16,80H170V86H16Z"/>
+    <path android:fillColor="#9198A1" android:pathData="M16,59H120V63H16ZM16,91H140V95H16ZM214,17h10v10h-10Z"/>
+</vector>

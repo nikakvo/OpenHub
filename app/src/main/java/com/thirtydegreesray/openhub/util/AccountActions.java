@@ -53,6 +53,7 @@ public final class AccountActions {
     public static void switchTo(@NonNull Activity activity, @NonNull String loginId) {
         dao().select(loginId);
         AppRetrofit.INSTANCE.clearClients();
+        InboxSurfaces.accountChanged();
         AppData.INSTANCE.setAuthUser(null);
         AppData.INSTANCE.setLoggedUser(null);
         restart(activity);
