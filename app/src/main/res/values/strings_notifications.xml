@@ -26,4 +26,17 @@
     <string name="github_notifications_pref_summary">Show new notifications from your GitHub inbox (mentions, reviews, replies) even when the app is closed</string>
     <string name="github_notifications_interval">GitHub notifications check</string>
     <string name="github_notifications_interval_summary">Every %1$s</string>
+
+    <!-- New issues and pull requests in the user's own repositories -->
+    <string name="repo_activity_pref">New issues and pull requests</string>
+    <string name="repo_activity_pref_summary">Show who opened an issue or a pull request in your repositories, even when the app is closed</string>
+    <string name="repo_activity_interval">New issues check</string>
+    <string name="repo_activity_opened_issue">%1$s opened an issue</string>
+    <string name="repo_activity_opened_pull">%1$s opened a pull request</string>
+    <!-- repository, number, title -->
+    <string name="repo_activity_text">%1$s #%2$s: %3$s</string>
+    <plurals name="repo_activity_new">
+        <item quantity="one">%d new in your repositories</item>
+        <item quantity="other">%d new in your repositories</item>
+    </plurals>
 </resources>

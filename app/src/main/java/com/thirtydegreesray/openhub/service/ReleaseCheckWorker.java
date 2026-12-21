@@ -102,13 +102,19 @@ public class ReleaseCheckWorker extends Worker {
     /** Token of the selected account, read from the database (the app may not be running). */
     @Nullable
     static String loadToken() {
+        AuthUser user = loadUser();
+        return user == null ? null : user.getAccessToken();
+    }
+
+    /** The selected account from the database; null when there is none GitHub still accepts. */
+    @Nullable
+    static AuthUser loadUser() {
         try {
             AuthUser user = AppApplication.get().getAppComponent().getDatabase()
                     .authUserDao().loadSelectedOrFirst();
             // GitHub refused this sign-in: background work runs without it (public data
             // only) instead of asking GitHub again and again with a dead token
-            if (user == null || TokenRefresher.isRefused(user.getLoginId())) return null;
-            return user.getAccessToken();
+            return user == null || TokenRefresher.isRefused(user.getLoginId()) ? null : user;
         } catch (Exception e) {
             return null;
         }

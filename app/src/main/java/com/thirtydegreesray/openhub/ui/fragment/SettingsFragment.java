@@ -33,6 +33,7 @@ import com.thirtydegreesray.openhub.util.DrawerHeader;
 import com.thirtydegreesray.openhub.util.DrawerIcons;
 import com.thirtydegreesray.openhub.util.GitHubNotifier;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.util.RepoActivityNotifier;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -103,7 +104,9 @@ public class SettingsFragment extends PreferenceFragmentCompat
         findPreference(CLEAR_CACHE).setOnPreferenceClickListener(this);
         findPreference(GitHubNotifier.PREF_ENABLED).setOnPreferenceChangeListener(this);
         findPreference(GitHubNotifier.PREF_INTERVAL).setOnPreferenceClickListener(this);
-        updateGitHubNotificationsSummary();
+        findPreference(RepoActivityNotifier.PREF_ENABLED).setOnPreferenceChangeListener(this);
+        findPreference(RepoActivityNotifier.PREF_INTERVAL).setOnPreferenceClickListener(this);
+        updateNotificationIntervals();
         findPreference(AppUpdater.PREF_CHECK_NOW).setSummary(
                 getString(R.string.update_check_now_summary, AppUpdater.currentVersion()));
         updateWatchedReleasesSummary();
@@ -114,12 +117,15 @@ public class SettingsFragment extends PreferenceFragmentCompat
 
     @Override
     public boolean onPreferenceChange(Preference preference, Object newValue) {
-        if (GitHubNotifier.PREF_ENABLED.equals(preference.getKey()) && getContext() != null) {
+        boolean inbox = GitHubNotifier.PREF_ENABLED.equals(preference.getKey());
+        boolean repoActivity = RepoActivityNotifier.PREF_ENABLED.equals(preference.getKey());
+        if ((inbox || repoActivity) && getContext() != null) {
             boolean enabled = Boolean.TRUE.equals(newValue);
             // the switch's value is saved after this returns; schedule once it is
             preference.getPreferenceManager().getSharedPreferences().edit()
-                    .putBoolean(GitHubNotifier.PREF_ENABLED, enabled).apply();
-            GitHubNotifier.onEnabledChanged(getContext(), enabled);
+                    .putBoolean(preference.getKey(), enabled).apply();
+            if (inbox) GitHubNotifier.onEnabledChanged(getContext(), enabled);
+            else RepoActivityNotifier.onEnabledChanged(getContext(), enabled);
             if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && getActivity() != null
                     && androidx.core.content.ContextCompat.checkSelfPermission(getContext(),
                     android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -130,18 +136,24 @@ public class SettingsFragment extends PreferenceFragmentCompat
         return true;
     }
 
-    private void updateGitHubNotificationsSummary() {
-        Preference interval = findPreference(GitHubNotifier.PREF_INTERVAL);
-        if (interval != null && getContext() != null) {
+    private void updateNotificationIntervals() {
+        if (getContext() == null) return;
+        updateInterval(GitHubNotifier.PREF_INTERVAL, GitHubNotifier.getIntervalMinutes(getContext()));
+        updateInterval(RepoActivityNotifier.PREF_INTERVAL, RepoActivityNotifier.getIntervalMinutes(getContext()));
+    }
+
+    private void updateInterval(String key, int minutes) {
+        Preference interval = findPreference(key);
+        if (interval != null) {
             interval.setSummary(getString(R.string.github_notifications_interval_summary,
-                    GitHubNotifier.formatInterval(GitHubNotifier.getIntervalMinutes(getContext()))));
+                    GitHubNotifier.formatInterval(minutes)));
         }
     }
 
-    private void showGitHubNotificationsIntervalChooser() {
+    private void showNotificationIntervalChooser(@androidx.annotation.StringRes int title, int current,
+                                                 java.util.function.IntConsumer save) {
         if (getContext() == null) return;
         int[] presets = GitHubNotifier.PRESET_MINUTES;
-        int current = GitHubNotifier.getIntervalMinutes(getContext());
         String[] items = new String[presets.length];
         int checked = -1;
         for (int i = 0; i < presets.length; i++) {
@@ -149,11 +161,11 @@ public class SettingsFragment extends PreferenceFragmentCompat
             if (presets[i] == current) checked = i;
         }
         new ScreenDialog.Builder(getContext())
-                .setTitle(R.string.github_notifications_interval)
+                .setTitle(title)
                 .setSingleChoiceItems(items, checked, (dialog, which) -> {
                     dialog.dismiss();
-                    GitHubNotifier.setIntervalMinutes(getContext(), presets[which]);
-                    updateGitHubNotificationsSummary();
+                    save.accept(presets[which]);
+                    updateNotificationIntervals();
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
@@ -193,7 +205,14 @@ public class SettingsFragment extends PreferenceFragmentCompat
                 showAppIconChooser();
                 return true;
             case GitHubNotifier.PREF_INTERVAL:
-                showGitHubNotificationsIntervalChooser();
+                showNotificationIntervalChooser(R.string.github_notifications_interval,
+                        GitHubNotifier.getIntervalMinutes(getContext()),
+                        minutes -> GitHubNotifier.setIntervalMinutes(getContext(), minutes));
+                return true;
+            case RepoActivityNotifier.PREF_INTERVAL:
+                showNotificationIntervalChooser(R.string.repo_activity_interval,
+                        RepoActivityNotifier.getIntervalMinutes(getContext()),
+                        minutes -> RepoActivityNotifier.setIntervalMinutes(getContext(), minutes));
                 return true;
             case CLEAR_CACHE:
                 confirmClearCache();
@@ -528,6 +547,8 @@ public class SettingsFragment extends PreferenceFragmentCompat
         icon(RELEASE_CHECK_INTERVAL, 0xFF3FB950, 0xFF1A7F37);
         icon(GitHubNotifier.PREF_ENABLED, 0xFFF0883E, 0xFFBC4C00);
         icon(GitHubNotifier.PREF_INTERVAL, 0xFFF0883E, 0xFFBC4C00);
+        icon(RepoActivityNotifier.PREF_ENABLED, 0xFFA371F7, 0xFF8250DF);
+        icon(RepoActivityNotifier.PREF_INTERVAL, 0xFFA371F7, 0xFF8250DF);
         icon("cacheFirstEnable", 0xFF56D4DD, 0xFF1B7C83);
         icon("disableLoadingImage", 0xFF56D4DD, 0xFF1B7C83);
         icon(CLEAR_CACHE, 0xFF56D4DD, 0xFF1B7C83);

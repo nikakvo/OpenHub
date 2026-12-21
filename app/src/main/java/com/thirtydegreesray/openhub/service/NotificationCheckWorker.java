@@ -62,6 +62,13 @@ public class NotificationCheckWorker extends Worker {
         String token = ReleaseCheckWorker.loadToken();
         if (StringUtils.isBlank(token)) return Result.success();
 
+        try {
+            // first, so a new issue announced there is not announced here again
+            RepoActivityWorker.check(context);
+        } catch (Exception ignored) {
+            // its own check tries again
+        }
+
         OkHttpClient client = new OkHttpClient.Builder()
                 // only GitHub's own certificates carry the sign-in (TlsGuard)
                 .addNetworkInterceptor(com.thirtydegreesray.openhub.util.TlsGuard.INSTANCE)
@@ -98,6 +105,7 @@ public class NotificationCheckWorker extends Worker {
             if (newest != null) GitHubNotifier.setLastSeen(context, newest);
             GitHubNotifier.setLastModified(context, response.header("Last-Modified"));
             if (lastSeen == null) return Result.success(); // first check: only the starting point
+            fresh.removeIf(thread -> RepoActivityWorker.announced(context, thread));
             post(context, fresh, threads.size());
             return Result.success();
         } catch (Exception e) {

@@ -92,6 +92,19 @@
             android:dependency="githubNotifications"
             android:key="githubNotificationsInterval"/>
 
+        <SwitchPreference
+            android:icon="@drawable/ic_issues"
+            android:title="@string/repo_activity_pref"
+            android:summary="@string/repo_activity_pref_summary"
+            android:key="repoActivity"
+            android:defaultValue="false"/>
+
+        <Preference
+            android:icon="@drawable/ic_pref_schedule"
+            android:title="@string/repo_activity_interval"
+            android:dependency="repoActivity"
+            android:key="repoActivityInterval"/>
+
     </PreferenceCategory>
 
     <PreferenceCategory
