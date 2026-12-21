@@ -43,11 +43,8 @@ public class IssueTimelinePresenter extends BasePresenter<IIssueTimelineContract
         loadTimeline(1, false);
     }
 
-
     @Override
     public void loadTimeline(int page, boolean isReload) {
-//        if(page == 1)
-//            loadEvents();
         loadComments(page, isReload);
     }
 
@@ -120,8 +117,6 @@ public class IssueTimelinePresenter extends BasePresenter<IIssueTimelineContract
         generalRxHttpExecute(new IObservableCreator<ArrayList<IssueEvent>>() {
             @Override
             public Observable<Response<ArrayList<IssueEvent>>> createObservable(boolean forceNetWork) {
-//                return getIssueService().getIssueComments(forceNetWork, issue.getRepoAuthorName(),
-//                        issue.getRepoName(), issue.getNumber(), page);
                 return getIssueService().getIssueTimeline(forceNetWork, issue.getRepoAuthorName(),
                         issue.getRepoName(), issue.getNumber(), page);
             }
@@ -200,6 +195,4 @@ public class IssueTimelinePresenter extends BasePresenter<IIssueTimelineContract
         }
         return users;
     }
-
-
 }

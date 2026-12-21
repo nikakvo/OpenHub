@@ -569,10 +569,4 @@ public final class RulesetForm {
         }
         return result;
     }
-
-    /** True for rule types the editor shows. */
-    public static boolean isKnown(@NonNull String type) {
-        for (String k : KNOWN) if (k.equals(type)) return true;
-        return false;
-    }
 }

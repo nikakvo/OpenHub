@@ -16,7 +16,6 @@ import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import android.view.View;
 
-
 /**
  * Created by ThirtyDegreesRay on 2017/11/9 12:50:41
  */
@@ -138,15 +137,10 @@ public abstract class BaseDrawerActivity<P extends IBaseContract.Presenter> exte
             if (drawerLayout.isDrawerOpen(GravityCompat.END))
                 drawerLayout.closeDrawer(GravityCompat.END);
         }
-
     }
 
     private NavigationView getNavigationView(boolean isStartDrawer) {
         return isStartDrawer ? navViewStart : navViewEnd;
-    }
-
-    protected void removeStartDrawer() {
-        removeDrawer(navViewStart);
     }
 
     protected void removeEndDrawer() {
@@ -182,7 +176,6 @@ public abstract class BaseDrawerActivity<P extends IBaseContract.Presenter> exte
     }
 
     protected void onNavItemSelected(@NonNull MenuItem item, boolean isStartDrawer) {
-
     }
 
     protected boolean isStartDrawerMultiSelect() {
@@ -196,7 +189,6 @@ public abstract class BaseDrawerActivity<P extends IBaseContract.Presenter> exte
     protected int getEndDrawerToggleMenuItemId() {
         return -1;
     }
-
 
     @Override
     protected void bindViews(View root) {

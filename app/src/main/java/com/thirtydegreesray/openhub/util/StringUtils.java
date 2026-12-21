@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.util;
 
 import android.content.Context;
@@ -9,7 +7,6 @@ import androidx.annotation.Nullable;
 import com.thirtydegreesray.openhub.R;
 
 import java.text.SimpleDateFormat;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -29,16 +26,6 @@ public class StringUtils {
 
     public static boolean isBlankList(@Nullable List list) {
         return list == null || list.size() == 0;
-    }
-
-    public static List<String> stringToList(@NonNull String str, @NonNull String separator){
-        List<String> list = null;
-        if(!str.contains(separator)){
-            return list;
-        }
-        String[] strs = str.split(separator);
-        list = Arrays.asList(strs);
-        return list;
     }
 
     public static String listToString(@NonNull List<String> list, @NonNull String separator){
@@ -126,5 +113,4 @@ public class StringUtils {
     @NonNull public static Date getTodayDate(){
         return getDateByTime(new Date());
     }
-
 }

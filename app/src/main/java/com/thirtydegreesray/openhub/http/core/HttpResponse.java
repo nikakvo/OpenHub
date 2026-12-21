@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.http.core;
 
 import androidx.annotation.Nullable;
@@ -26,10 +24,6 @@ public class HttpResponse <T extends Object> {
 
     public boolean isFromCache(){
         return  isResponseEnable(oriResponse.raw().cacheResponse());
-    }
-
-    public boolean isFromNetWork(){
-        return  isResponseEnable(oriResponse.raw().networkResponse());
     }
 
     private boolean isResponseEnable(@Nullable okhttp3.Response response){

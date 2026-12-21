@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.util;
 
 import android.os.Bundle;
@@ -144,24 +142,8 @@ public class BundleHelper {
         return this;
     }
 
-    //ArrayList
-    public  BundleHelper putStringList(@NonNull String key, @Nullable ArrayList<String> value){
-        bundle.putStringArrayList(key, value);
-        return this;
-    }
-
-    public  BundleHelper putIntegerList(@NonNull String key, @Nullable ArrayList<Integer> value){
-        bundle.putIntegerArrayList(key, value);
-        return this;
-    }
-
     public  BundleHelper putParcelableList(@NonNull String key, @Nullable ArrayList<? extends Parcelable> value){
         bundle.putParcelableArrayList(key, value);
-        return this;
-    }
-
-    public  BundleHelper putCharSequenceList(@NonNull String key, @Nullable ArrayList<CharSequence> value){
-        bundle.putCharSequenceArrayList(key, value);
         return this;
     }
 
@@ -199,5 +181,4 @@ public class BundleHelper {
         }
         return bundle;
     }
-
 }

@@ -1,10 +1,7 @@
-
-
 package com.thirtydegreesray.openhub;
 
 import com.thirtydegreesray.openhub.util.StringUtils;
 
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -26,8 +23,6 @@ public class AppConfig {
     public final static String GITHUB_API_VERSION = "2026-03-10";
     public final static String GITHUB_API_VERSION_HEADER = "X-GitHub-Api-Version";
 
-    public final static String GITHUB_CONTENT_BASE_URL = "https://raw.githubusercontent.com/";
-
     public final static int HTTP_TIME_OUT = 32 * 1000;
 
     public final static int HTTP_MAX_CACHE_SIZE = 32 * 1024 * 1024;
@@ -37,8 +32,6 @@ public class AppConfig {
     public final static int CACHE_MAX_AGE = 4 * 7 * 24 * 60 * 60;
 
     public final static String DB_NAME = "OpenHub.db";
-
-
 
     public final static String OPENHUB_CLIENT_ID = BuildConfig.OPENHUB_CLIENT_ID;
 
@@ -56,7 +49,6 @@ public class AppConfig {
      * everyone. It is not a real scope: no extra question on GitHub's page.
      */
     public final static String OAUTH2_EXPIRING_SCOPE = "offline_access";
-
 
     public final static String OAUTH2_URL = GITHUB_BASE_URL + "login/oauth/authorize";
 
@@ -80,5 +72,4 @@ public class AppConfig {
         }
         return false;
     }
-
 }

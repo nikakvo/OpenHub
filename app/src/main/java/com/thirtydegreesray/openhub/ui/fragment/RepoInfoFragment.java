@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.ui.fragment;
 
 import android.content.Context;
@@ -76,7 +74,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-
 /**
  * Created by ThirtyDegreesRay on 2017/8/11 11:35:39
  */
@@ -95,7 +92,6 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
     NestedScrollView nestedScrollView;
     TextView repoTitleText;
     TextView forkInfoText;
-//    @BindView(R2.id.repo_desc_text) TextView repoDescText;
     TextView repoCreatedInfoText;
     TextView issuesNumText;
     View issueLay;
@@ -154,7 +150,6 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
 
     @Override
     public void showRepoInfo(Repository repository) {
-//        repoDescText.setVisibility(View.GONE);
 
         issueLay.setVisibility(repository.isHasIssues() ? View.VISIBLE :View.GONE);
         // pull requests switched off in the repository settings: no Pulls tile, like github.com
@@ -171,12 +166,6 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         stargazersNumText.setText(String.valueOf(repository.getStargazersCount()));
         forksNumText.setText(String.valueOf(repository.getForksCount()));
         watchersNumText.setText(String.valueOf(repository.getSubscribersCount()));
-//        repoDescText.setText(repository.getDescription());
-
-//        String language = StringUtils.isBlank(repository.getLanguage()) ?
-//                getString(R.string.unknown) : repository.getLanguage();
-//        repoCreatedInfoText.setText(String.format(Locale.getDefault(), "Language %s, size %s",
-//                language, StringUtils.getSizeString(repository.getSize() * 1024)));
 
         String createStr = (repository.isFork() ? getString(R.string.forked_at)
                 : getString(R.string.created_at)) + " " + StringUtils.getDateStr(repository.getCreatedAt());
@@ -210,7 +199,6 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
 
             @Override
             public void updateDrawState(TextPaint ds) {
-
             }
         }, 0, fullName.indexOf("/"), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         repoTitleText.setMovementMethod(LinkMovementMethod.getInstance());
@@ -361,7 +349,6 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         } else if (viewId == R.id.issues_lay) {
             IssuesActivity.showForRepo(getActivity(), mPresenter.getRepository().getOwner().getLogin(),
                     mPresenter.getRepository().getName());
-//                showInfoToast(getString(R.string.developing));
         } else if (viewId == R.id.stargazers_lay) {
             if(mPresenter.getRepository().getStargazersCount() == 0) return;
             UserListActivity.show(getActivity(), UserListFragment.UserListType.STARGAZERS,
@@ -394,7 +381,6 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
 
     @Override
     public void onScrollChanged(boolean reachedTop, int scroll) {
-
     }
 
     @Override

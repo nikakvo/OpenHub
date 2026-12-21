@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.util;
 
 import android.content.Context;
@@ -168,23 +166,8 @@ public class ViewUtils {
     }
 
     @ColorInt
-    public static int getCardBackground(@NonNull Context context) {
-        return getColorAttr(context, R.attr.card_background);
-    }
-
-    @ColorInt
-    public static int getIconColor(@NonNull Context context) {
-        return getColorAttr(context, R.attr.icon_color);
-    }
-
-    @ColorInt
     public static int getTitleColor(@NonNull Context context) {
         return getColorAttr(context, R.attr.title_color);
-    }
-
-    @ColorInt
-    public static int getSubTitleColor(@NonNull Context context) {
-        return getColorAttr(context, R.attr.subtitle_color);
     }
 
     @ColorInt
@@ -200,7 +183,6 @@ public class ViewUtils {
         typedArray.recycle();
         return color;
     }
-
 
     private static Bitmap getBitmapFromResource(VectorDrawable vectorDrawable) {
         Bitmap bitmap = Bitmap.createBitmap(vectorDrawable.getIntrinsicWidth(),
@@ -278,5 +260,4 @@ public class ViewUtils {
         }
         return labelsText;
     }
-
 }

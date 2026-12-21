@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.ui.activity;
 
 import android.content.Context;
@@ -30,14 +28,6 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
 
     public enum ViewerType{
         RepoFile, MarkDown, DiffFile, Image, HtmlSource, Code
-    }
-
-    public static void showHtmlSource(@NonNull Context context, @NonNull String title,
-                                    @NonNull String htmlSource){
-        Intent intent = new Intent(context, ViewerActivity.class);
-        intent.putExtras(BundleHelper.builder().put("viewerType", ViewerType.HtmlSource)
-                .put("title", title).put("source", htmlSource).build());
-        context.startActivity(intent);
     }
 
     public static void showMdSource(@NonNull Context context, @NonNull String title,

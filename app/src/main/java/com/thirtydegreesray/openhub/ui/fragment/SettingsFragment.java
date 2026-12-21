@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.ui.fragment;
 
 import com.thirtydegreesray.openhub.ui.widget.SavedRepliesDialog;
@@ -15,12 +13,10 @@ import android.app.StatusBarManager;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
 import android.os.Build;
 import android.provider.Settings;
 import android.os.Bundle;
 import androidx.annotation.ColorInt;
-import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
@@ -98,7 +94,6 @@ public class SettingsFragment extends PreferenceFragmentCompat
         addPreferencesFromResource(R.xml.settings);
         styleScreen();
         findPreference(PrefUtils.THEME).setOnPreferenceClickListener(this);
-//        findPreference(PrefUtils.LOGOUT).setOnPreferenceClickListener(this);
         findPreference(PrefUtils.START_PAGE).setOnPreferenceClickListener(this);
         findPreference(WATCHED_RELEASES).setOnPreferenceClickListener(this);
         findPreference(RELEASE_CHECK_INTERVAL).setOnPreferenceClickListener(this);
@@ -713,5 +708,4 @@ public class SettingsFragment extends PreferenceFragmentCompat
         String startPage = PrefUtils.getStartPage();
         return idList.indexOf(startPage);
     }
-
 }

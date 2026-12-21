@@ -80,7 +80,6 @@ public class MarkdownEditorActivity extends PagerActivity implements MarkdownEdi
         activity.startActivityForResult(intent, requestCode);
     }
 
-
     @AutoAccess String text;
     @AutoAccess @StringRes int title;
     @AutoAccess ArrayList<String> mentionUsers;
@@ -94,11 +93,9 @@ public class MarkdownEditorActivity extends PagerActivity implements MarkdownEdi
         if (editorFragment != null) editorFragment.insertAttachment(markdown);
     });
     private MarkdownEditorCallback markdownEditorCallback;
-    private boolean isKeyBoardShow = true;
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
-
     }
 
     @Override
@@ -122,7 +119,6 @@ public class MarkdownEditorActivity extends PagerActivity implements MarkdownEdi
                 .createMarkdownEditorPagerList(getActivity(), text, getFragments(), mentionUsers));
         tabLayout.setVisibility(View.VISIBLE);
         setupPager();
-
     }
 
     @Override
@@ -192,7 +188,6 @@ public class MarkdownEditorActivity extends PagerActivity implements MarkdownEdi
         }
     }
 
-
     @Override
     public boolean canAttach() {
         return attachFlow.isAvailable();
@@ -224,5 +219,4 @@ public class MarkdownEditorActivity extends PagerActivity implements MarkdownEdi
         return StringUtils.isBlank(attachOwner) || StringUtils.isBlank(attachRepo)
                 ? null : attachOwner + "/" + attachRepo;
     }
-
 }

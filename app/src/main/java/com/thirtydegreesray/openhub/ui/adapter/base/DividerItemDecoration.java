@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.ui.adapter.base;
 
 import androidx.core.content.ContextCompat;
@@ -37,7 +35,6 @@ public class DividerItemDecoration extends RecyclerView.ItemDecoration {
 
     public DividerItemDecoration(@NonNull Context context, int orientation) {
         mDivider = ContextCompat.getDrawable(context, R.drawable.shape_line);
-//        a.recycle();
         setOrientation(orientation);
     }
 

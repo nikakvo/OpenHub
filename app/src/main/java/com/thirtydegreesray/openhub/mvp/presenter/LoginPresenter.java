@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.mvp.presenter;
 
 import com.thirtydegreesray.openhub.util.OAuthSession;
@@ -120,7 +118,6 @@ public class LoginPresenter extends BasePresenter<ILoginContract.View>
                         new HttpObserver<BasicToken>() {
                             @Override
                             public void onError(@NonNull Throwable error) {
-//                                mView.dismissProgressDialog();
                                 mView.onGetTokenError(getErrorTip(error));
                             }
 
@@ -132,12 +129,10 @@ public class LoginPresenter extends BasePresenter<ILoginContract.View>
                                 } else {
                                     mView.onGetTokenError(response.getOriResponse().message());
                                 }
-
                             }
                         }
                 );
         generalRxHttpExecute(observable, subscriber);
-//        mView.showProgressDialog(getLoadTip());
     }
 
     @Override
@@ -191,7 +186,6 @@ public class LoginPresenter extends BasePresenter<ILoginContract.View>
                 getPersonInfo(true);
         generalRxHttpExecute(observable, subscriber);
         mView.showProgressDialog(getLoadTip());
-
     }
 
     @Override
@@ -241,6 +235,4 @@ public class LoginPresenter extends BasePresenter<ILoginContract.View>
         AppData.INSTANCE.setAuthUser(authUser);
         AppData.INSTANCE.setLoggedUser(userInfo);
     }
-
-
 }

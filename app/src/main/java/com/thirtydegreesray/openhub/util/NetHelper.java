@@ -133,13 +133,6 @@ public enum NetHelper {
 		return mCurNetStatus != TYPE_DISCONNECT;
 	}
 
-	/** Metered network (mobile data, roaming...). */
-	@NonNull
-	public Boolean isMobileStatus() {
-		refreshIfNoCallback();
-		return mCurNetStatus == TYPE_MOBILE;
-	}
-
 	public int getNetStatus() {
 		refreshIfNoCallback();
 		return mCurNetStatus;

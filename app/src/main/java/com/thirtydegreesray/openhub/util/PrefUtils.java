@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.util;
 
 import android.content.Context;
@@ -55,15 +53,6 @@ public class PrefUtils {
     public final static String CODE_WRAP = "codeWrap";
     public final static String CUSTOM_TABS_ENABLE = "customTabsEnable";
 
-
-    public final static String POP_TIMES = "popTimes";
-    public final static String POP_VERSION_TIME = "popVersionTime";
-    public final static String LAST_POP_TIME = "lastPopTime";
-
-    public final static String NEW_YEAR_WISHES_TIP_ENABLE = "newYearWishesTipEnable";
-    public final static String STAR_WISHES_TIP_TIMES = "starWishesTipFlag";
-    public final static String LAST_STAR_WISHES_TIP_TIME = "lastStarWishesTipTime";
-
     public final static String DOUBLE_CLICK_TITLE_TIP_ABLE = "doubleClickTitleTipAble";
     public final static String ACTIVITY_LONG_CLICK_TIP_ABLE = "activityLongClickTipAble";
     public final static String RELEASES_LONG_CLICK_TIP_ABLE = "releasesLongClickTipAble";
@@ -73,7 +62,6 @@ public class PrefUtils {
     public final static String CUSTOM_TABS_TIPS_ENABLE = "customTabsTipsEnable";
     public final static String TOPICS_TIP_ABLE = "topicsTipAble";
     public final static String DISABLE_LOADING_IMAGE = "disableLoadingImage";
-
 
     public final static String SEARCH_RECORDS = "searchRecords";
 
@@ -102,10 +90,6 @@ public class PrefUtils {
             throw new IllegalArgumentException(String.format("Type of value unsupported key=%s, value=%s", key, value));
         }
         edit.apply();
-    }
-
-    public static void clearKey(@NonNull String key) {
-        getDefaultSp(AppApplication.get()).edit().remove(key).apply();
     }
 
     public static String getTheme(){
@@ -149,26 +133,6 @@ public class PrefUtils {
         return getDefaultSp(AppApplication.get()).getBoolean(LANGUAGES_EDITOR_TIP_ABLE, true);
     }
 
-    public static int getPopTimes(){
-        return getDefaultSp(AppApplication.get()).getInt(POP_TIMES, 0);
-    }
-
-    public static long getPopVersionTime(){
-        return getDefaultSp(AppApplication.get()).getLong(POP_VERSION_TIME, 1);
-    }
-
-    public static long getLastPopTime(){
-        return getDefaultSp(AppApplication.get()).getLong(LAST_POP_TIME, 0);
-    }
-
-    public static int getStarWishesTipTimes(){
-        return getDefaultSp(AppApplication.get()).getInt(STAR_WISHES_TIP_TIMES, 0);
-    }
-
-    public static long getLastStarWishesTipTime(){
-        return getDefaultSp(AppApplication.get()).getLong(LAST_STAR_WISHES_TIP_TIME, 0);
-    }
-
     public static boolean isSystemDownloader(){
         return getDefaultSp(AppApplication.get()).getBoolean(SYSTEM_DOWNLOADER, true);
     }
@@ -209,16 +173,7 @@ public class PrefUtils {
         return NetHelper.INSTANCE.getNetStatus() == NetHelper.TYPE_WIFI || !PrefUtils.isDisableLoadingImage();
     }
 
-    public static boolean isnewYearWishesTipEnable(){
-        return getDefaultSp(AppApplication.get()).getBoolean(NEW_YEAR_WISHES_TIP_ENABLE, true);
-    }
-
     public static SharedPreferences getDefaultSp(Context context){
         return androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
     }
-
-    public static SharedPreferences getSP(Context context, String spName){
-        return context.getSharedPreferences(spName, Context.MODE_PRIVATE);
-    }
-
 }

@@ -2,7 +2,6 @@ package com.thirtydegreesray.openhub.util;
 
 import androidx.browser.customtabs.CustomTabColorSchemeParams;
 import android.app.Activity;
-import android.app.ActivityManager;
 import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -48,7 +47,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-
 /**
  * Created by ThirtyDegreesRay on 2017/10/30 11:18:57
  */
@@ -87,8 +85,6 @@ public class AppOpener {
                     .setShowTitle(true)
                     .addMenuItem(context.getString(R.string.share), sharePendingIntent)
                     .addMenuItem(context.getString(R.string.copy_url), copyPendingIntent)
-//                    .setStartAnimations(context, R.anim.slide_in_right, R.anim.slide_out_left)
-//                    .setExitAnimations(context, android.R.anim.slide_in_left, android.R.anim.slide_out_right)
                     .build();
             customTabsIntent.intent.setPackage(customTabsPackageName);
             try {
@@ -107,7 +103,6 @@ public class AppOpener {
         } else {
             openInBrowser(context,url);
         }
-
     }
 
     public static void openInBrowser(@NonNull Context context, @NonNull String url){
@@ -226,18 +221,6 @@ public class AppOpener {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }catch (ActivityNotFoundException e){
             Toasts.warning(context, context.getString(R.string.no_email_clients)).show();
-        }
-    }
-
-    public static void openInMarket(@NonNull Context context){
-        Uri uri = Uri.parse("market://details?id=" + context.getPackageName());
-        Intent intent = new Intent(Intent.ACTION_VIEW,uri);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try{
-            context.startActivity(Intent.createChooser(intent, context.getString(R.string.open_in_market))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        }catch (ActivityNotFoundException e){
-            Toasts.warning(context, context.getString(R.string.no_market_clients)).show();
         }
     }
 
@@ -394,20 +377,6 @@ public class AppOpener {
         }
     }
 
-    public static boolean isAppAlive(Context context, String packageName){
-        ActivityManager activityManager =
-                (ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE);
-        List<ActivityManager.RunningAppProcessInfo> processInfos
-                = activityManager.getRunningAppProcesses();
-        for(int i = 0; i < processInfos.size(); i++){
-            if(processInfos.get(i).processName.equals(packageName)){
-                return true;
-            }
-        }
-        return false;
-    }
-
-
     @Nullable
     private static Intent createActivityChooserIntent(Context context, Intent intent,
                                                       Uri uri, List<String> ignorPackageList) {
@@ -530,5 +499,4 @@ public class AppOpener {
     private static final List<String> VIEW_IGNORE_PACKAGE = Arrays.asList(
             "com.gh4a", "com.fastaccess", "com.taobao.taobao"
     );
-
 }

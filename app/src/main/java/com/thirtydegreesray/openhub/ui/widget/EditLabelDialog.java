@@ -25,7 +25,6 @@ import com.thirtydegreesray.openhub.util.WindowUtil;
 
 import java.util.regex.Pattern;
 
-
 /**
  * Created by ThirtyDegreesRay on 2018/1/11 15:49:08
  */
@@ -55,7 +54,6 @@ public class EditLabelDialog implements DialogInterface.OnDismissListener,
     public EditLabelDialog(@NonNull Activity activity, @NonNull EditLabelListener editLabelListener) {
         this(activity, editLabelListener, null);
     }
-
 
     public EditLabelDialog(@NonNull Activity activity, @NonNull EditLabelListener editLabelListener,
                            @Nullable Label label) {
@@ -148,7 +146,6 @@ public class EditLabelDialog implements DialogInterface.OnDismissListener,
                 });
     }
 
-
     @Override
     public void onDismiss(DialogInterface dialog) {
     }
@@ -180,23 +177,12 @@ public class EditLabelDialog implements DialogInterface.OnDismissListener,
         return colorArray[(int)((colorArray.length - 1) * Math.random())];
     }
 
-    private boolean isColorInLocalArray(int color){
-        for (int aColorArray : colorArray) {
-            if (color == aColorArray) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     @Override
     public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
     }
 
     @Override
     public void onTextChanged(CharSequence s, int start, int before, int count) {
-
     }
 
     @Override
@@ -269,9 +255,7 @@ public class EditLabelDialog implements DialogInterface.OnDismissListener,
         void onCreateLabel(@NonNull Label label);
 
         void onDeleteLabel(@NonNull Label label);
-
     }
-
 
     private void bindViews(View root) {
         labelPreview = root.findViewById(R.id.label_preview);

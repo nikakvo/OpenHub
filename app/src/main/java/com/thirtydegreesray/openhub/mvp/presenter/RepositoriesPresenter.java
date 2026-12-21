@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.mvp.presenter;
 
 import androidx.annotation.NonNull;
@@ -182,7 +180,6 @@ public class RepositoriesPresenter extends BasePagerPresenter<IRepositoriesContr
                 return getObservable(forceNetWork, page);
             }
         }, httpObserver, readCacheFirst);
-
     }
 
     @Override
@@ -404,17 +401,6 @@ public class RepositoriesPresenter extends BasePagerPresenter<IRepositoriesContr
                     RepositoriesFilter.DEFAULT_STARRED_REPO : RepositoriesFilter.DEFAULT;
         }
         return filter;
-    }
-
-    private void showQueryRepos(ArrayList<Repository> queryRepos, int page){
-        if(repos == null || page == 1){
-            repos = queryRepos;
-        } else {
-            repos.addAll(queryRepos);
-        }
-
-        mView.showRepositories(repos);
-        mView.hideLoading();
     }
 
     public void setLanguage(TrendingLanguage language) {

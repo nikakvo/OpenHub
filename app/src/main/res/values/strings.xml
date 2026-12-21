@@ -162,9 +162,7 @@
     <string name="no_browser_clients">No app can open this link. Install a browser or set a default one.</string>
     <string name="no_download_clients">There are no download clients installed.</string>
     <string name="send_email">Send email</string>
-    <string name="open_in_market">Open in market</string>
     <string name="no_email_clients">There are no email clients installed.</string>
-    <string name="no_market_clients">There are no market clients installed.</string>
     <string name="url_invalid">Url is invalid</string>
     <string name="view_archive_file_error">Archive file is not supported, please download the file to view its content.</string>
     <string name="fork_warning_msg">Fork this repository?</string>
@@ -317,16 +315,6 @@
 
     <string name="unread">Unread</string>
     <string name="no_notifications_tip">No new notifications.</string>
-
-    <string name="openhub_wishes">Wishes From OpenHub</string>
-    <string name="star_wishes" formatted="false">
-        Hi %s, today is your %dth day at OpenHub,
-        thanks for your using, I will strive to become a more convenient GitHub app for you.
-        \n\nIf you can star to support me, it would be awesome!
-    </string>
-    <string name="star_thanks">Thank you for your support!</string>
-    <string name="star_me">Star me</string>
-    <string name="star_next_time">Keep moving</string>
 
     <string name="owner_repo">Owner</string>
     <string name="public_repo">Public</string>

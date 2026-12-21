@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.ui.activity;
 
 import android.Manifest;
@@ -21,7 +19,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -31,8 +28,6 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.appbar.CollapsingToolbarLayout;
-import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
@@ -55,12 +50,9 @@ import com.thirtydegreesray.openhub.util.GitHubLinks;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.PrefUtils;
-import com.thirtydegreesray.openhub.util.StarWishesHelper;
 import com.thirtydegreesray.openhub.util.StringUtils;
 
 import java.util.ArrayList;
-import java.util.Locale;
-
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/9 21:39:20
@@ -360,7 +352,6 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
 
     @Override
     public void showRepo(Repository repo) {
-//        setToolbarTitle(repo.getFullName(), repo.getDefaultBranch());
         repoName.setText(repo.getName());
         desc.setText(repo.getDescription());
         String language = StringUtils.isBlank(repo.getLanguage()) ?
@@ -433,38 +424,9 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
                 mPresenter.getRepository().setDefaultBranch(branch.getName());
                 mPresenter.setCurBranch(branch);
                 noticeBranchChanged(branch);
-//                showRepo(mPresenter.getRepository());
                 alertDialog.dismiss();
             }
         });
-
-    }
-
-    @Override
-    public void showStarWishes() {
-        String message = getString(R.string.star_wishes);
-        String user = AppData.INSTANCE.getLoggedUser().getName();
-        user = StringUtils.isBlank(user) ? AppData.INSTANCE.getLoggedUser().getLogin() : user;
-        message = String.format(message, user, StarWishesHelper.getInstalledDays());
-        new ScreenDialog.Builder(getActivity())
-                .setTitle(R.string.openhub_wishes)
-                .setMessage(message)
-                .setNegativeButton(R.string.star_next_time, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.dismiss();
-                    }
-                })
-                .setPositiveButton(R.string.star_me, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        starRepo(true);
-                        showSuccessToast(getString(R.string.star_thanks));
-                    }
-                })
-                .setCancelable(false)
-                .show();
-        StarWishesHelper.addStarWishesTipTimes();
     }
 
     private void forkRepo(){

@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub;
 
 import com.thirtydegreesray.openhub.util.ReleaseWatcher;
@@ -7,10 +5,7 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 import android.app.Application;
 import android.content.Context;
-import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
-import android.os.Build;
 
 import com.thirtydegreesray.openhub.util.AppLog;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
@@ -35,7 +30,6 @@ public class AppApplication extends Application {
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(com.thirtydegreesray.openhub.util.AppUtils.withAppLanguage(base));
-//        MultiDex.install(this);
     }
 
     @Override
@@ -70,8 +64,6 @@ public class AppApplication extends Application {
         com.thirtydegreesray.openhub.util.Attachments.loadLocalCopies(getFilesDir());
         startTime = System.currentTimeMillis();
         AppLog.i(TAG, "application ok:" + (System.currentTimeMillis() - startTime));
-
-
     }
 
     private void initNetwork(){
@@ -86,6 +78,4 @@ public class AppApplication extends Application {
     public AppComponent getAppComponent(){
         return mAppComponent;
     }
-
-
 }

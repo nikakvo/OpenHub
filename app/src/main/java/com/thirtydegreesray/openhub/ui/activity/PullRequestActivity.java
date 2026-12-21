@@ -5,13 +5,11 @@ import com.thirtydegreesray.openhub.util.CommentDrafts;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.PullLinks;
 import com.thirtydegreesray.openhub.util.PullRefresh;
-import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -32,7 +30,6 @@ import android.widget.TextView;
 import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.widget.NestedScrollView;
 
 import com.google.gson.JsonArray;
@@ -120,10 +117,6 @@ public class PullRequestActivity extends BaseActivity<IBaseContract.Presenter> {
         // .../pull/12/files opens the Files tab, .../pull/12/commits the Commits tab
         return createIntent(context, matcher.group(1), matcher.group(2), Integer.parseInt(matcher.group(3)))
                 .putExtra("tab", PullLinks.tab(url));
-    }
-
-    public static boolean isPullUrl(@NonNull String url) {
-        return WEB_URL.matcher(url).find() || API_URL.matcher(url).find();
     }
 
     @AutoAccess String owner;

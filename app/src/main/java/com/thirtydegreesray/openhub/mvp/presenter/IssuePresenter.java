@@ -56,7 +56,6 @@ public class IssuePresenter extends BasePagerPresenter<IIssuesContract.View>
         } else {
             loadUserIssues(page, isReload, readCacheFirst);
         }
-
     }
 
     @Override
@@ -67,21 +66,6 @@ public class IssuePresenter extends BasePagerPresenter<IIssuesContract.View>
     }
 
     private void loadUserIssues(final int page, final boolean isReload, final boolean readCacheFirst){
-
-//        HttpSubscriber<ResponseBody> subscriber = new HttpSubscriber<ResponseBody>(
-//                new HttpObserver<ResponseBody>() {
-//                    @Override
-//                    public void onError(Throwable error) {
-//                        error.toString();
-//                    }
-//
-//                    @Override
-//                    public void onSuccess(HttpResponse<ResponseBody> response) {
-//                        response.body();
-//                    }
-//                }
-//        );
-//        generalRxHttpExecute(getSearchService().searchIssues(false, "state:open", "created", "desc", page), subscriber);
 
         mView.showLoading();
         HttpObserver<SearchResult<Issue>> httpObserver =
@@ -241,5 +225,4 @@ public class IssuePresenter extends BasePagerPresenter<IIssuesContract.View>
                 + "+is:issue";
         return queryStr;
     }
-
 }

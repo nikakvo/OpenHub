@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.mvp.contract;
 
 import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
@@ -18,7 +16,6 @@ public interface IRepositoryContract {
         void showRepo(Repository repo);
         void showBranchesAndTags(ArrayList<Branch> list, Branch curBranch);
         void invalidateOptionsMenu();
-        void showStarWishes();
 
         /** GitHub confirmed the new star or watch state ({@code star}: the star, else watching). */
         void showStarOrWatchChanged(boolean star, boolean on);
@@ -39,5 +36,4 @@ public interface IRepositoryContract {
         /** Loads the repository again from GitHub (after a commit on another screen). */
         void refreshRepository();
     }
-
 }

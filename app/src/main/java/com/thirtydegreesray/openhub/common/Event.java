@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.common;
 
 import com.thirtydegreesray.openhub.mvp.model.Repository;
@@ -25,11 +23,6 @@ public class Event {
     }
 
     public static class ServerStatusChangedEvent{
-        public final static int SERVER_START = 0;
-
-        public final static int SERVER_STOP = 1;
-
-        public final static int SERVER_STARTED = 2;
 
         public int serverStatus;
 
@@ -53,5 +46,4 @@ public class Event {
             this.searchModel = searchModel;
         }
     }
-
 }

@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.mvp.presenter;
 
 import com.thirtydegreesray.openhub.R;
@@ -20,7 +18,6 @@ import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.common.Subscribe;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import javax.inject.Inject;
 
@@ -175,16 +172,4 @@ public class UserListPresenter extends BasePagerPresenter<IUserListContract.View
         return UserListFragment.UserListType.STARGAZERS.equals(type)
                 || UserListFragment.UserListType.WATCHERS.equals(type);
     }
-
-    private void showQueryUsers(ArrayList<User> queryUsers, int page){
-        if(users == null || page == 1){
-            users = queryUsers;
-        } else {
-            users.addAll(queryUsers);
-        }
-
-        mView.showUsers(users);
-        mView.hideLoading();
-    }
-
 }

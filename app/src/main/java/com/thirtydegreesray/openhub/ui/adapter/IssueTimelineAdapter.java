@@ -121,7 +121,6 @@ public class IssueTimelineAdapter extends BaseAdapter<BaseViewHolder, IssueEvent
                 ((EventViewHolder) holder).setData(model, position);
                 break;
         }
-
     }
 
     class HeadCommentViewHolder extends CommentViewHolder{
@@ -334,7 +333,6 @@ public class IssueTimelineAdapter extends BaseAdapter<BaseViewHolder, IssueEvent
                     text.append(info);
                     break;
                 default:
-//                    eventIcon.setBackgroundColor(ContextCompat.getColor(context, R.color.transparent));
                     break;
             }
 
@@ -449,7 +447,6 @@ public class IssueTimelineAdapter extends BaseAdapter<BaseViewHolder, IssueEvent
             eventIcon.setPadding(paddingInPx, paddingInPx, paddingInPx, paddingInPx);
         }
 
-
         @Override
         protected void bindViews(View root) {
             super.bindViews(root);
@@ -460,5 +457,4 @@ public class IssueTimelineAdapter extends BaseAdapter<BaseViewHolder, IssueEvent
             ViewUtils.setOnClick(root, R.id.user_avatar, v -> onUserClicked());
         }
     }
-
 }

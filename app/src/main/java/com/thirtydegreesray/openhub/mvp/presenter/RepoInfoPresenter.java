@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.mvp.presenter;
 
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
@@ -70,11 +68,6 @@ public class RepoInfoPresenter extends BasePagerPresenter<IRepoInfoContract.View
         final String baseUrl = AppConfig.GITHUB_BASE_URL + repository.getFullName()
                 + "/blob/" + branch  + "/" + "README.md";
 
-//        if(!StringUtils.isBlank(readmeSource)){
-//            mView.showReadMe(readmeSource, baseUrl);
-//            return;
-//        }
-
         mView.showReadMeLoader();
         readmeLoading = true;
         HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
@@ -105,7 +98,6 @@ public class RepoInfoPresenter extends BasePagerPresenter<IRepoInfoContract.View
                 return getRepoService().getFileAsHtmlStream(forceNetWork, readmeFileUrl);
             }
         }, httpObserver, readCacheFirst);
-
     }
 
     public Repository getRepository() {
@@ -115,15 +107,6 @@ public class RepoInfoPresenter extends BasePagerPresenter<IRepoInfoContract.View
     /** The branch the README is shown for. */
     public String getBranch() {
         return StringUtils.isBlank(curBranch) ? repository.getDefaultBranch() : curBranch;
-    }
-
-    /**
-     * check if the string size is too large to save
-     */
-    private void checkReadmeSourceSize(){
-        if(readmeSource != null && readmeSource.getBytes().length > 128 * 1024){
-            readmeSource = null;
-        }
     }
 
     public void setRepository(Repository repository) {

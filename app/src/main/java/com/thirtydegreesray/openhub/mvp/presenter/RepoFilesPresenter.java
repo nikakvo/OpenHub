@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.mvp.presenter;
 
 import androidx.annotation.NonNull;
@@ -148,10 +146,6 @@ public class RepoFilesPresenter extends BasePagerPresenter<IRepoFilesContract.Vi
 
     public void setCurPath(String curPath) {
         this.curPath = curPath;
-    }
-
-    public ArrayList<FilePath> getFilePath(){
-        return filePath;
     }
 
     private void updateFilePath(){

@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.ui.fragment.base;
 
 import com.thirtydegreesray.openhub.util.PullRefresh;
@@ -29,7 +27,6 @@ import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 
 import javax.inject.Inject;
-
 
 /**
  * Created on 2017/7/20.
@@ -104,8 +101,6 @@ public abstract class ListFragment <P extends IBaseContract.Presenter, A extends
                     itemCount -= getHeaderSize();
                     if(loadMoreEnable && autoJudgeCanLoadMoreEnable){
                         canLoadMore = itemCount % getPagerSize() == 0 ;
-//                        curPage = itemCount % getPagerSize() == 0 ?
-//                                itemCount / getPagerSize() : (itemCount / getPagerSize()) + 1;
                     }
                 }
             }
@@ -209,26 +204,12 @@ public abstract class ListFragment <P extends IBaseContract.Presenter, A extends
         recyclerView.smoothScrollToPosition(0);
     }
 
-    public int getVisibleItemCount(){
-        RecyclerView.LayoutManager layoutManager = recyclerView.getLayoutManager();
-        //only LinearLayoutManager can find last visible
-        if(layoutManager instanceof LinearLayoutManager){
-            LinearLayoutManager linearManager = (LinearLayoutManager) layoutManager;
-            int firstPosition = linearManager.findFirstVisibleItemPosition();
-            int lastPosition = linearManager.findLastVisibleItemPosition();
-            return lastPosition - firstPosition + 1;
-        }else {
-            throw new UnsupportedOperationException("only for Linear RecyclerView ");
-        }
-    }
-
     public int getItemCount(){
         return adapter.getItemCount();
     }
 
     @Override
     public void onItemClick(int position, @NonNull View view) {
-
     }
 
     @Override
@@ -418,7 +399,6 @@ public abstract class ListFragment <P extends IBaseContract.Presenter, A extends
 
         void onScrollDown();
     }
-
 
     @Override
     protected void bindViews(View root) {

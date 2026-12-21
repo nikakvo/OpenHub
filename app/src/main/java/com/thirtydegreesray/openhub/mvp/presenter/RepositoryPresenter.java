@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.mvp.presenter;
 
 import androidx.annotation.NonNull;
@@ -25,7 +23,6 @@ import com.thirtydegreesray.openhub.mvp.model.Branch;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
 import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
 import com.thirtydegreesray.openhub.ui.activity.RepositoryActivity;
-import com.thirtydegreesray.openhub.util.StarWishesHelper;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -254,7 +251,6 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
         checkWatched();
     }
 
-
     private void checkStarred() {
         checkStatus(
                 getRepoService().checkRepoStarred(owner, repoName),
@@ -337,21 +333,6 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
         return repository == null ? repoName : repository.getName();
     }
 
-    private void starWishes(){
-        if(!starred && getString(R.string.author_login_id).equals(owner)
-                && getString(R.string.app_name).equals(repoName)
-                && StarWishesHelper.isStarWishesTipable()){
-            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    if(!starred && mView != null){
-                        mView.showStarWishes();
-                    }
-                }
-            }, 3000);
-        }
-    }
-
     @Override
     public boolean isBookmarked() {
         if(!isBookmarkQueried && repository != null){
@@ -405,5 +386,4 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
         isTraceSaved = true;
         LocalChanges.markHistory();
     }
-
 }

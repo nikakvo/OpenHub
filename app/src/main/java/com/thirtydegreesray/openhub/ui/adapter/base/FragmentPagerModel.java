@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.ui.adapter.base;
 
 import android.content.Context;
@@ -167,9 +165,6 @@ public class FragmentPagerModel {
         Fragment fragment  = fragments.get(position);
         if(fragment == null){
             fragment = fragmentCreator.createFragment();
-//            Logger.d("create fragment " + fragment + (Math.random() * 1000 * 1000));
-        }else{
-//            Logger.d("reuse fragment" + fragment + (Math.random() * 1000 * 1000));
         }
         return (BaseFragment) fragment;
     }
@@ -177,5 +172,4 @@ public class FragmentPagerModel {
     interface FragmentCreator<F extends Fragment>{
         F createFragment();
     }
-
 }

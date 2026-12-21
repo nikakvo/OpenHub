@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.ui.activity;
 
 import android.app.Activity;
@@ -14,10 +12,8 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 
-import com.google.android.material.appbar.CollapsingToolbarLayout;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
@@ -37,7 +33,6 @@ import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
-
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/23 11:39:13
@@ -65,7 +60,6 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         } else {
             activity.startActivity(intent);
         }
-
     }
 
     public static Intent createIntent(@NonNull Activity activity, @NonNull String loginId) {
@@ -258,8 +252,6 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
     @Override
     protected void onResume() {
         super.onResume();
-        //TODO Don't know why loader showImage automatic when resume from other page, conflict with screen transition
-//        loader.setVisibility(View.GONE);
     }
 
     @Override
@@ -285,7 +277,6 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
                     mPresenter.getUserAvatar());
         }
     }
-
 
     @Override
     protected void bindViews(View root) {

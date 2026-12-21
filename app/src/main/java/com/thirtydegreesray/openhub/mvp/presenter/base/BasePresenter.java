@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.mvp.presenter.base;
 
 import com.thirtydegreesray.openhub.ui.widget.LoadingDialog;
@@ -39,8 +37,6 @@ import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.NetHelper;
 import com.thirtydegreesray.openhub.util.PrefUtils;
-import com.thirtydegreesray.openhub.util.StringUtils;
-
 
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
@@ -55,7 +51,6 @@ import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.schedulers.Schedulers;
-
 
 /**
  * BasePresenter
@@ -166,7 +161,6 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
         return getServices(SearchService.class);
     }
 
-
     protected IssueService getIssueService() {
         return getServices(IssueService.class);
     }
@@ -215,13 +209,11 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
      */
     @CallSuper
     protected void onViewAttached() {
-
     }
 
     protected interface IObservableCreator<T> {
         Observable<Response<T>> createObservable(boolean forceNetWork);
     }
-
 
     /**
      * 一般的rx http请求执行
@@ -298,12 +290,10 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
                 } else {
                     onError(new Error(response.getOriResponse().message()));
                 }
-
             }
         };
 
         boolean cacheFirstEnable = PrefUtils.isCacheFirstEnable();
-//        cacheFirstEnable = cacheFirstEnable || !NetHelper.INSTANCE.getNetEnabled();
         generalRxHttpExecute(observableCreator.createObservable(!cacheFirstEnable || !readCacheFirst),
                 getHttpSubscriber(tempObserver, progressDialog));
     }
@@ -321,15 +311,9 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
                 .subscribe(() -> { }, error -> AppLog.e(TAG, "rxDBExecute", error));
     }
 
-
     @NonNull
     protected String getLoadTip() {
         return getContext().getString(R.string.loading).concat("...");
-    }
-
-    protected boolean isLastResponse(@NonNull HttpResponse response) {
-        return response.isFromNetWork() ||
-                !NetHelper.INSTANCE.getNetEnabled();
     }
 
     @NonNull
@@ -352,7 +336,6 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
         }
         return errorTip;
     }
-
 
     @NonNull
     protected String getString(@StringRes int resId) {
@@ -405,6 +388,4 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
     protected interface CheckStatusCallback {
         void onChecked(boolean status);
     }
-
-
 }

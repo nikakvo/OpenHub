@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.http.core;
 
 import androidx.annotation.NonNull;
@@ -18,12 +16,8 @@ import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.TokenRefreshRules;
 
 import java.io.IOException;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Locale;
-import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.Cache;
@@ -247,15 +241,7 @@ public enum  AppRetrofit {
                         .build();
             }
 
-//            String serverCacheControl = originalResponse.header("Cache-Control");
             String requestCacheControl = request.cacheControl().toString();
-
-//            //若服务器端有缓存策略，则无需修改
-//            if (StringUtil.isBlank(serverCacheControl)) {
-//                return originalResponse;
-//            }
-//            //不设置缓存策略
-//            else
 
             //有forceNetWork时，强制更改缓存策略
             String forceNetWork = request.header("forceNetWork");
@@ -276,26 +262,14 @@ public enum  AppRetrofit {
             else {
                 Response res = originalResponse.newBuilder()
                         .header("Cache-Control", requestCacheControl)
-                        //纠正服务器时间，服务器时间出错时可能会导致缓存处理出错
-//                        .header("Date", getGMTTime())
                         .removeHeader("Pragma")
                         .build();
                 return res;
             }
-
         }
-    }
-
-    private static String getGMTTime(){
-        Date date = new Date();
-        DateFormat format = new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.ENGLISH);
-        format.setTimeZone(TimeZone.getTimeZone("GMT+8"));
-        String gmtTime = format.format(date);
-        return gmtTime;
     }
 
     public static String getCacheString(){
         return "public, max-age=" + AppConfig.CACHE_MAX_AGE;
     }
-
 }

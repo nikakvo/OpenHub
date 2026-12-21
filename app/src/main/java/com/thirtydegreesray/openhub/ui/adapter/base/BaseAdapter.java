@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.ui.adapter.base;
 
 import android.content.Context;
@@ -9,12 +7,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 
 import java.util.ArrayList;
-
 
 /**
  * 适配器基类
@@ -96,7 +92,6 @@ public abstract class BaseAdapter<VH extends BaseViewHolder, D extends Object>
         if(mOnItemLongClickListener != null){
             holder.setOnItemLongClickListener(this);
         }
-
     }
 
     @Override
@@ -119,12 +114,6 @@ public abstract class BaseAdapter<VH extends BaseViewHolder, D extends Object>
      */
     protected abstract VH getViewHolder(View itemView, int viewType);
 
-
-
-    protected void showShortToast(String msg){
-        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show();
-    }
-
     @Override
     public void onItemClick(int position, @NonNull View view) {
         mOnItemClickListener.onItemClick(position, view);
@@ -138,5 +127,4 @@ public abstract class BaseAdapter<VH extends BaseViewHolder, D extends Object>
     @NonNull protected String getString(@StringRes int resId){
         return context.getString(resId);
     }
-
 }

@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.util;
 
 import androidx.annotation.NonNull;
@@ -129,19 +127,4 @@ public class GitHubHelper {
     public static boolean isCompareUrl(@NonNull String url) {
         return COMPARE_PATTERN.matcher(url).matches();
     }
-
-    @Nullable
-    public static String getUserFromUrl(@NonNull String url){
-        if(!isUserUrl(url)) return null;
-        if(url.endsWith("/")) url = url.substring(0, url.length() - 1);
-        return url.substring(url.lastIndexOf("/") + 1);
-    }
-
-    @Nullable
-    public static String getRepoFullNameFromUrl(@NonNull String url){
-        if(!isRepoUrl(url)) return null;
-        if(url.endsWith("/")) url = url.substring(0, url.length() - 1);
-        return url.substring(url.indexOf("com/") + 4);
-    }
-
 }

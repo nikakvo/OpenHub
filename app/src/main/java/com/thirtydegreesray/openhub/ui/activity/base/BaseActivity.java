@@ -1,5 +1,3 @@
-
-
 package com.thirtydegreesray.openhub.ui.activity.base;
 
 import com.thirtydegreesray.openhub.ui.widget.LoadingDialog;
@@ -8,22 +6,16 @@ import android.os.Looper;
 import android.annotation.SuppressLint;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.graphics.Color;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.WindowManager;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.CallSuper;
-import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
@@ -70,7 +62,6 @@ BaseActivity<P extends IBaseContract.Presenter>
         // (AppCompat builds its own configuration from the base, so set it on top)
         applyOverrideConfiguration(com.thirtydegreesray.openhub.util.AppUtils.appLanguageConfiguration());
     }
-
 
     @Inject
     protected P mPresenter;
@@ -287,7 +278,6 @@ BaseActivity<P extends IBaseContract.Presenter>
      */
     @CallSuper
     protected void initActivity(){
-
     }
     /**
      * 初始化view
@@ -417,12 +407,10 @@ BaseActivity<P extends IBaseContract.Presenter>
 
     @Override
     public void showLoading() {
-
     }
 
     @Override
     public void hideLoading() {
-
     }
 
     @Override
@@ -509,19 +497,9 @@ BaseActivity<P extends IBaseContract.Presenter>
                 .show();
     }
 
-    protected void postDelayFinish(int time){
-        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                finish();
-            }
-        }, time);
-    }
-
     public static BaseActivity getCurActivity() {
         return curActivity;
     }
-
 
     @NonNull
     protected BaseActivity getActivity() {
@@ -537,22 +515,6 @@ BaseActivity<P extends IBaseContract.Presenter>
         return getAppApplication().getAppComponent();
     }
 
-    public void onRefreshWebPage(){
-
-    }
-
-    /**
-     * @param id  viewId
-     * @param <T> View
-     * @return View
-     * @Description: 优化activity的方法，添加类型自动转换
-     * @author: Yuyunhao
-     */
-    @Nullable
-    protected <T extends View> T findViewByViewId(@IdRes int id){
-        return findViewById(id);
-    }
-
     private void getScreenSize(){
         if(WindowUtil.screenHeight == 0 ||
                 WindowUtil.screenWidth == 0){
@@ -560,27 +522,6 @@ BaseActivity<P extends IBaseContract.Presenter>
             WindowUtil.screenWidth = metrics.widthPixels;
             WindowUtil.screenHeight = metrics.heightPixels;
         }
-    }
-
-    public String getAppVersionName() {
-        String versionName = "";
-        try {
-            versionName = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-        } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
-        }
-        return versionName;
-    }
-
-    /**
-     * 引用资源文件中的字符串
-     *
-     * @param strId
-     * @see [类、类#方法、类#成员]
-     */
-    @NonNull
-    protected String getResuceString(int strId) {
-        return getResources().getString(strId);
     }
 
     protected void delayFinish(){
@@ -611,7 +552,6 @@ BaseActivity<P extends IBaseContract.Presenter>
         layoutParams.setScrollFlags(flags);
         toolbar.setLayoutParams(layoutParams);
     }
-
 
     @Override
     public void showLoginPage() {

@@ -21,7 +21,6 @@ import com.thirtydegreesray.openhub.util.MarkdownHtml;
 import com.thirtydegreesray.openhub.util.Toasts;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 
-
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -178,10 +177,6 @@ public class MarkdownWritePreview {
     @NonNull
     public String getText() {
         return edit.getText() == null ? "" : edit.getText().toString();
-    }
-
-    public boolean isPreview() {
-        return preview;
     }
 
     public void showWrite() {
