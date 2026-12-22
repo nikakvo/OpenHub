@@ -9,7 +9,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -159,10 +158,10 @@ public class CompareActivity extends BaseActivity<IBaseContract.Presenter>
                     JsonObject repoJson = GitHubApi.call(GitHubApi.service(RepoSettingsService.class)
                             .getRepo(owner, repo));
                     RepoService service = GitHubApi.service(RepoService.class);
-                    List<Branch> branchList = GitHubApi.call(service.getBranches(owner, repo));
+                    List<Branch> branchList = GitHubApi.call(service.getBranches(owner, repo, 1));
                     List<Branch> tagList;
                     try {
-                        tagList = GitHubApi.call(service.getTags(owner, repo));
+                        tagList = GitHubApi.call(service.getTags(owner, repo, 1));
                     } catch (Exception e) {
                         tagList = new ArrayList<>();
                     }

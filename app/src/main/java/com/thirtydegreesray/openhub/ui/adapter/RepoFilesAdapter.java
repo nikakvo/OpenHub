@@ -3,10 +3,11 @@
 package com.thirtydegreesray.openhub.ui.adapter;
 
 import android.content.Context;
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.AppCompatImageView;
 import android.view.View;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatImageView;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
@@ -14,7 +15,6 @@ import com.thirtydegreesray.openhub.ui.adapter.base.BaseAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 import com.thirtydegreesray.openhub.util.StringUtils;
 
-import javax.inject.Inject;
 
 
 /**
@@ -23,7 +23,6 @@ import javax.inject.Inject;
 
 public class RepoFilesAdapter extends BaseAdapter<RepoFilesAdapter.ViewHolder, FileModel> {
 
-    @Inject
     public RepoFilesAdapter(Context context) {
         super(context);
     }

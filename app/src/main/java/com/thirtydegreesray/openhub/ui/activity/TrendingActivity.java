@@ -2,16 +2,17 @@
 
 package com.thirtydegreesray.openhub.ui.activity;
 
-import androidx.core.os.BundleCompat;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.os.BundleCompat;
+import androidx.fragment.app.Fragment;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
@@ -24,6 +25,7 @@ import com.thirtydegreesray.openhub.mvp.presenter.TrendingPresenter;
 import com.thirtydegreesray.openhub.ui.activity.base.PagerActivity;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentPagerModel;
 import com.thirtydegreesray.openhub.ui.fragment.RepositoriesFragment;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
 
@@ -40,7 +42,7 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
     }
 
     private final int SORT_LANGUAGE_REQUEST_CODE = 100;
-    private TrendingLanguage selectedLanguage ;
+    @AutoAccess TrendingLanguage selectedLanguage;
 
     @Override
     protected void initActivity() {

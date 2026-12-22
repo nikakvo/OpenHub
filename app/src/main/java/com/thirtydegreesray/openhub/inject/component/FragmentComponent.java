@@ -12,9 +12,6 @@ import com.thirtydegreesray.openhub.ui.fragment.CommitFilesFragment;
 import com.thirtydegreesray.openhub.ui.fragment.GistsFragment;
 import com.thirtydegreesray.openhub.ui.fragment.LanguagesEditorFragment;
 import com.thirtydegreesray.openhub.ui.fragment.ReleasesFragment;
-import com.thirtydegreesray.openhub.ui.fragment.RepoFilesFragment;
-import com.thirtydegreesray.openhub.ui.fragment.RepoInfoFragment;
-import com.thirtydegreesray.openhub.ui.fragment.RepositoriesFragment;
 import com.thirtydegreesray.openhub.ui.fragment.TopicsFragment;
 import com.thirtydegreesray.openhub.ui.fragment.TraceFragment;
 import com.thirtydegreesray.openhub.ui.fragment.ViewerFragment;
@@ -31,9 +28,6 @@ import dagger.Component;
 @FragmentScope
 @Component(modules = FragmentModule.class, dependencies = AppComponent.class)
 public interface FragmentComponent {
-    void inject(RepositoriesFragment fragment);
-    void inject(RepoInfoFragment fragment);
-    void inject(RepoFilesFragment fragment);
     void inject(ViewerFragment fragment);
     void inject(ActivityFragment fragment);
     void inject(ReleasesFragment fragment);

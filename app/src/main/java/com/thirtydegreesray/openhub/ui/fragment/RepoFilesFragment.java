@@ -2,60 +2,62 @@
 
 package com.thirtydegreesray.openhub.ui.fragment;
 
+import android.content.Intent;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.KeyEvent;
 import android.view.View;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.appcompat.widget.PopupMenu;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerFragmentComponent;
-import com.thirtydegreesray.openhub.inject.module.FragmentModule;
-import com.thirtydegreesray.openhub.mvp.contract.IRepoFilesContract;
+import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.mvp.model.Branch;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.mvp.model.FilePath;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
-import com.thirtydegreesray.openhub.mvp.presenter.RepoFilesPresenter;
+import com.thirtydegreesray.openhub.mvp.presenter.ReleaseInfoPresenter;
+import com.thirtydegreesray.openhub.ui.activity.BlameActivity;
+import com.thirtydegreesray.openhub.ui.activity.CommitsListActivity;
+import com.thirtydegreesray.openhub.ui.activity.EditFileActivity;
 import com.thirtydegreesray.openhub.ui.activity.RepositoryActivity;
 import com.thirtydegreesray.openhub.ui.activity.ViewerActivity;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.activity.base.PagerActivity;
 import com.thirtydegreesray.openhub.ui.adapter.FilePathAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.RepoFilesAdapter;
-import com.thirtydegreesray.openhub.ui.fragment.base.ListFragment;
-import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
-import com.thirtydegreesray.openhub.util.BundleHelper;
-
-import android.content.Intent;
-import androidx.appcompat.widget.PopupMenu;
-
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.thirtydegreesray.openhub.mvp.presenter.ReleaseInfoPresenter;
-import com.thirtydegreesray.openhub.ui.activity.BlameActivity;
-import com.thirtydegreesray.openhub.ui.activity.CommitsListActivity;
-import com.thirtydegreesray.openhub.ui.activity.EditFileActivity;
+import com.thirtydegreesray.openhub.ui.fragment.base.PagedListFragment;
 import com.thirtydegreesray.openhub.ui.widget.RepoFileActions;
+import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
 import com.thirtydegreesray.openhub.util.AppOpener;
+import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.ContentFiles;
+import com.thirtydegreesray.openhub.util.GitHubHelper;
 import com.thirtydegreesray.openhub.util.RepoChanges;
+import com.thirtydegreesray.openhub.util.RepoCommitter;
+import com.thirtydegreesray.openhub.util.StringUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
 
-import javax.inject.Inject;
+import io.reactivex.rxjava3.core.Observable;
+import retrofit2.Response;
 
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/14 16:13:20
  */
 
-public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFilesAdapter>
-        implements IRepoFilesContract.View, PagerActivity.IFragmentBackHandler,
+public class RepoFilesFragment extends PagedListFragment<FileModel, RepoFilesAdapter>
+        implements PagerActivity.IFragmentBackHandler,
         RepositoryActivity.RepositoryListener{
 
     public static RepoFilesFragment create(Repository repository) {
@@ -64,6 +66,10 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         return fragment;
     }
 
+    @AutoAccess Repository repo;
+    @AutoAccess String curPath = "";
+    @AutoAccess String curBranch = "";
+
     RecyclerView pathRecyclerView;
     FloatingActionButton addButton;
     private long loadedStamp = RepoChanges.stamp();
@@ -71,40 +77,75 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
     private final ActivityResultLauncher<Intent> uploadPicker = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() != android.app.Activity.RESULT_OK || getActivity() == null) return;
-                RepoFileActions.upload(getActivity(), owner(), repoName(), mPresenter.getBranch(),
-                        mPresenter.getCurPath(), ContentFiles.fromPickerResult(getActivity(), result.getData()),
-                        mPresenter.getShownNames(), this::reloadAfterChange);
+                RepoFileActions.upload(getActivity(), owner(), repoName(), branch(),
+                        curPath, ContentFiles.fromPickerResult(getActivity(), result.getData()),
+                        shownNames(), this::reloadAfterChange);
             });
-    @Inject FilePathAdapter filePathAdapter;
+    private FilePathAdapter filePathAdapter;
 
+    @NonNull
     @Override
-    public void showFiles(ArrayList<FileModel> files) {
-        adapter.setData(files);
-        postNotifyDataSetChanged();
+    protected RepoFilesAdapter createAdapter() {
+        return new RepoFilesAdapter(requireContext(), this);
     }
 
+    // ---- folder
+
     @Override
-    public void showFilePath(final ArrayList<FilePath> filePath) {
-        if (getActivity() instanceof BaseActivity) ((BaseActivity) getActivity()).invalidateBack();
-        filePathAdapter.setData(filePath);
+    protected boolean paged() {
+        return false;
+    }
+
+    @NonNull
+    @Override
+    protected Observable<Response<ArrayList<FileModel>>> request(boolean forceNetwork, int page) {
+        return GitHubApi.service(RepoService.class).getRepoFiles(forceNetwork, owner(), repoName(),
+                RepoCommitter.encode(curPath), branch());
+    }
+
+    @NonNull
+    @Override
+    protected ArrayList<FileModel> prepare(int page, @NonNull ArrayList<FileModel> files) {
+        files.sort(Comparator.comparingInt(FileModel::sortRank));
+        return files;
+    }
+
+    /** Opens a folder, "" for the top. */
+    private void open(@NonNull String path) {
+        curPath = path;
+        showPath();
+        restart();
+    }
+
+    /** The folders from the top to this one, each can be tapped. */
+    private void showPath() {
+        ArrayList<FilePath> folders = new ArrayList<>();
+        folders.add(new FilePath("", ""));
+        if (!curPath.isEmpty()) {
+            StringBuilder path = new StringBuilder();
+            for (String name : curPath.split("/")) {
+                if (path.length() > 0) path.append('/');
+                path.append(name);
+                folders.add(new FilePath(name, path.toString()));
+            }
+        }
+        filePathAdapter.setData(folders);
         filePathAdapter.notifyDataSetChanged();
-        if(filePath.size() != 0)
-            pathRecyclerView.post(new Runnable() {
-                @Override
-                public void run() {
-                    pathRecyclerView.smoothScrollToPosition(filePath.size() - 1);
-                }
-            });
+        pathRecyclerView.post(() -> pathRecyclerView.smoothScrollToPosition(folders.size() - 1));
+        if (getActivity() instanceof BaseActivity) ((BaseActivity) getActivity()).invalidateBack();
     }
 
-    @Override
-    public void showLoading() {
-        refreshLayout.setRefreshing(true);
+    /** The branch shown in the list (the default branch until another one is picked). */
+    @NonNull
+    private String branch() {
+        return StringUtils.isBlank(curBranch) ? repo.getDefaultBranch() : curBranch;
     }
 
-    @Override
-    public void hideLoading() {
-        refreshLayout.setRefreshing(false);
+    @NonNull
+    private Set<String> shownNames() {
+        Set<String> names = new HashSet<>();
+        for (FileModel file : rows()) names.add(file.getName());
+        return names;
     }
 
     @Override
@@ -113,23 +154,16 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
     }
 
     @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
-        DaggerFragmentComponent.builder()
-                .appComponent(appComponent)
-                .fragmentModule(new FragmentModule(this))
-                .build()
-                .inject(this);
-    }
-
-    @Override
     protected void initFragment(Bundle savedInstanceState) {
         super.initFragment(savedInstanceState);
         pathRecyclerView.setLayoutManager(
                 new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
+        filePathAdapter = new FilePathAdapter(requireContext());
         pathRecyclerView.setAdapter(filePathAdapter);
         filePathAdapter.setOnItemClickListener((position, view) ->
-                mPresenter.loadFiles(filePathAdapter.getData().get(position).getFullPath(), false)
+                open(filePathAdapter.getData().get(position).getFullPath())
         );
+        showPath();
         updateAddButton();
     }
 
@@ -138,16 +172,15 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
     // ---------------------------------------------------------------------------------
 
     private boolean canEdit() {
-        return mPresenter != null && mPresenter.getRepo() != null
-                && ReleaseInfoPresenter.hasPushAccess(mPresenter.getRepo());
+        return repo != null && ReleaseInfoPresenter.hasPushAccess(repo);
     }
 
     private String owner() {
-        return mPresenter.getRepo().getOwner().getLogin();
+        return repo.getOwner().getLogin();
     }
 
     private String repoName() {
-        return mPresenter.getRepo().getName();
+        return repo.getName();
     }
 
     /** The "Add file" button belongs to the screen; it shows only while this tab is shown. */
@@ -176,7 +209,7 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         popup.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == 1) {
                 startActivity(EditFileActivity.createIntent(requireContext(), owner(), repoName(),
-                        mPresenter.getBranch(), mPresenter.getCurPath()));
+                        branch(), curPath));
             } else {
                 uploadPicker.launch(ContentFiles.pickerIntent());
             }
@@ -196,11 +229,11 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         // history works for folders too (commits that changed anything inside)
         popup.getMenu().add(0, 5, 4, R.string.file_history);
         // no blame for folders and pictures (GitHub has none for binary files)
-        if (!file.isDir() && !com.thirtydegreesray.openhub.util.GitHubHelper.isImage(file.getName())) {
+        if (!file.isDir() && !GitHubHelper.isImage(file.getName())) {
             popup.getMenu().add(0, 6, 5, R.string.file_blame);
         }
         popup.setOnMenuItemClickListener(item -> {
-            String branch = mPresenter.getBranch();
+            String branch = branch();
             if (item.getItemId() == 1) {
                 startActivity(EditFileActivity.editIntent(requireContext(), owner(), repoName(),
                         branch, file.getPath()));
@@ -226,26 +259,21 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
 
     private void reloadAfterChange() {
         loadedStamp = RepoChanges.stamp();
-        if (mPresenter != null) mPresenter.loadFiles(true);
+        if (started()) reload();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        if (mPresenter != null && RepoChanges.changedSince(loadedStamp)) reloadAfterChange();
+        if (RepoChanges.changedSince(loadedStamp)) reloadAfterChange();
     }
 
     @Override
     public boolean onItemLongClick(int position, @NonNull View view) {
-        FileModel model = adapter.getData().get(position);
+        FileModel model = rows().get(position);
         if (model.isSubmodule()) return false;
         showFileMenu(view, model);
         return true;
-    }
-
-    @Override
-    protected void onReLoadData() {
-        mPresenter.loadFiles(true);
     }
 
     @Override
@@ -255,64 +283,57 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
 
     @Override
     public void onItemClick(int position, @NonNull View view) {
-        super.onItemClick(position, view);
-        FileModel model = adapter.getData().get(position);
+        FileModel model = rows().get(position);
         if(model.isDir()){
-            mPresenter.loadFiles(model.getPath(), false);
+            open(model.getPath());
         }else if(model.isSubmodule()){
             // the submodule's own repository at the commit this repository points to
             if (model.getHtmlUrl() != null && getActivity() != null) {
                 AppOpener.launchUrl(getActivity(), android.net.Uri.parse(model.getHtmlUrl()));
             }
         }else{
-            ViewerActivity.show(getActivity(), model, mPresenter.getRepoName());
+            ViewerActivity.show(getActivity(), model, repoName());
         }
     }
 
     @Override
     public boolean canHandleBack() {
-        return mPresenter != null && mPresenter.canGoBack();
+        return !curPath.isEmpty();
     }
 
     @Override
     public void handleBack() {
-        mPresenter.goBack();
+        int slash = curPath.lastIndexOf('/');
+        open(slash < 0 ? "" : curPath.substring(0, slash));
     }
 
     @Override
     public void onFragmentShowed() {
         super.onFragmentShowed();
         updateAddButton();
-        if(mPresenter != null) mPresenter.prepareLoadData();
     }
 
     @Override
     public void onRepositoryInfoUpdated(Repository repository) {
-        if (mPresenter != null && repository != null) {
-            mPresenter.setRepo(repository);
+        if (repository != null) {
+            repo = repository;
             updateAddButton();
         }
     }
 
     /** Shows this folder ("" for the top), e.g. for a github.com/.../tree/branch/folder link. */
     public void openFolder(@NonNull String path) {
-        if (mPresenter == null) {
-            if (getArguments() != null) getArguments().putString("curPath", path);
-        } else {
-            mPresenter.setCurPath(path);
-            mPresenter.setLoaded(false);
-            mPresenter.prepareLoadData();
-        }
+        if (getView() == null) requireArguments().putString("curPath", path);
+        else open(path);
     }
 
     @Override
     public void onBranchChanged(Branch branch) {
-        if(mPresenter == null){
-            getArguments().putString("curBranch", branch.getName());
+        if (getView() == null) {
+            requireArguments().putString("curBranch", branch.getName());
         } else {
-            mPresenter.setCurBranch(branch.getName());
-            mPresenter.setLoaded(false);
-            mPresenter.prepareLoadData();
+            curBranch = branch.getName();
+            open("");
         }
     }
 

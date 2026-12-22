@@ -151,6 +151,7 @@
     <string name="watchers">Watchers</string>
     <string name="readme">README</string>
     <string name="no_readme">NO README</string>
+    <string name="readme_failed">README: %1$s Tap to try again.</string>
     <string name="warning_dialog_tile">Warning</string>
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
@@ -225,7 +226,6 @@
     <string name="loading">loading</string>
 
     <string name="install">Install</string>
-    <string name="fork_failed">Fork failed</string>
 
     <string name="releases">Releases</string>
     <string name="no_releases">No releases</string>

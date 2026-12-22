@@ -4,19 +4,20 @@ package com.thirtydegreesray.openhub.http;
 
 import androidx.annotation.NonNull;
 
+import com.thirtydegreesray.openhub.mvp.model.ArtifactsResult;
 import com.thirtydegreesray.openhub.mvp.model.Branch;
 import com.thirtydegreesray.openhub.mvp.model.Event;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
-import com.thirtydegreesray.openhub.mvp.model.ArtifactsResult;
 import com.thirtydegreesray.openhub.mvp.model.Release;
-import com.thirtydegreesray.openhub.mvp.model.WorkflowRunsResult;
-import com.thirtydegreesray.openhub.mvp.model.WorkflowsResult;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
 import com.thirtydegreesray.openhub.mvp.model.User;
+import com.thirtydegreesray.openhub.mvp.model.WorkflowRunsResult;
+import com.thirtydegreesray.openhub.mvp.model.WorkflowsResult;
 
 import java.util.ArrayList;
 import java.util.Map;
 
+import io.reactivex.rxjava3.core.Observable;
 import okhttp3.ResponseBody;
 import retrofit2.Response;
 import retrofit2.http.Body;
@@ -29,7 +30,6 @@ import retrofit2.http.PUT;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 import retrofit2.http.Url;
-import io.reactivex.rxjava3.core.Observable;
 
 /**
  * Created on 2017/8/1.
@@ -164,6 +164,7 @@ public interface RepoService {
 
     @NonNull @GET("repos/{owner}/{repo}/contents/{path}")
     Observable<Response<ArrayList<FileModel>>> getRepoFiles(
+            @Header("forceNetWork") boolean forceNetWork,
             @Path("owner") String owner,
             @Path("repo") String repo,
             @Path(value = "path", encoded = true) String path,
@@ -175,7 +176,8 @@ public interface RepoService {
     @Headers("Cache-Control: no-cache, no-store")
     Observable<Response<ArrayList<Branch>>> getBranches(
             @Path("owner") String owner,
-            @Path("repo") String repo
+            @Path("repo") String repo,
+            @Query("page") int page
     );
 
     /** Never cached: branches are created and deleted from the app. */
@@ -183,7 +185,8 @@ public interface RepoService {
     @Headers("Cache-Control: no-cache, no-store")
     Observable<Response<ArrayList<Branch>>> getTags(
             @Path("owner") String owner,
-            @Path("repo") String repo
+            @Path("repo") String repo,
+            @Query("page") int page
     );
 
     @NonNull @GET("repos/{owner}/{repo}/stargazers")

@@ -3,17 +3,17 @@
 package com.thirtydegreesray.openhub.ui.adapter;
 
 import android.content.Context;
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.AppCompatImageView;
 import android.view.View;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatImageView;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.model.FilePath;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 
-import javax.inject.Inject;
 
 
 /**
@@ -22,7 +22,6 @@ import javax.inject.Inject;
 
 public class FilePathAdapter extends BaseAdapter<FilePathAdapter.ViewHolder, FilePath> {
 
-    @Inject
     public FilePathAdapter(Context context) {
         super(context);
     }

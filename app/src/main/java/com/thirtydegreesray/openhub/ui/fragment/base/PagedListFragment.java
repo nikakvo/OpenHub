@@ -18,7 +18,6 @@ import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.state.DataAutoAccess;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.Callable;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -56,6 +55,8 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
     private boolean settled;
     /** The first load was started (a page of a pager waits until it is shown). */
     private boolean started;
+    /** The rows on the screen belong to something else (another folder, another search). */
+    private boolean replaced;
     @Nullable private Disposable loading;
     private final CompositeDisposable actions = new CompositeDisposable();
 
@@ -120,7 +121,7 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
         settled = true;
         started = true;
         restorePages(lastPage);
-        adapter.setData(items);
+        adapter.setData(visible(items));
     }
 
     @Override
@@ -156,6 +157,11 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
         loadWhenShown();
     }
 
+    /** Whether the list was asked for at all (a page of a pager waits until it is shown). */
+    protected boolean started() {
+        return started && getView() != null;
+    }
+
     private void loadWhenShown() {
         if (started || getView() == null || !ready() || isPagerFragment() && !isFragmentShowed()) return;
         started = true;
@@ -167,6 +173,7 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
     protected void restart() {
         started = false;
         settled = false; // the old rows must not come back after a rotation
+        replaced = true;
         loadWhenShown();
     }
 
@@ -196,9 +203,13 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
     private void load(int page, boolean reload) {
         if (loading != null) loading.dispose();
         showLoading();
-        if (page == 1) settled = false;
-        else beforeNextPage();
-        loading = Loads.of(forceNetwork -> request(forceNetwork, page), page == 1 && !reload)
+        if (page == 1) {
+            settled = false;
+            beforeFirstPage();
+        } else {
+            beforeNextPage();
+        }
+        loading = Loads.of(forceNetwork -> request(forceNetwork, page), page == 1 && !reload && keepsAnswers())
                 .subscribe(answer -> show(page, answer), error -> failed(page, error), () -> loaded(page));
     }
 
@@ -210,7 +221,9 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
         added = rows.size();
         lastPage = page;
         setMore(paged() && Loads.hasNextPage(answer));
-        adapter.setData(items);
+        adapter.setData(visible(items));
+        if (replaced) recyclerView.scrollToPosition(0);
+        replaced = false;
         // nothing for this list on GitHub's first pages: not "empty" while there are more
         if (!items.isEmpty() || !more) showRows();
     }
@@ -245,6 +258,28 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
         return rows;
     }
 
+    /** The rows to draw, e.g. only the ones that match a text. */
+    @NonNull
+    protected ArrayList<T> visible(@NonNull ArrayList<T> items) {
+        return items;
+    }
+
+    /** What {@link #visible} gives is another list now. */
+    protected void visibleChanged() {
+        if (items == null) return;
+        adapter.setData(visible(items));
+        postNotifyDataSetChanged();
+    }
+
+    /** False when the request always goes to GitHub: there is no kept answer to show first. */
+    protected boolean keepsAnswers() {
+        return true;
+    }
+
+    /** Before the first page is asked for, also when it is asked for again. */
+    protected void beforeFirstPage() {
+    }
+
     /** Before a further page is asked for. */
     protected void beforeNextPage() {
     }
@@ -257,8 +292,15 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
         hideLoading();
         settled = true;
         if (page > 1) pageFailed();
-        if (items != null && !items.isEmpty()) showErrorToast(ErrorTexts.of(error));
-        else showFailure(error);
+        if (items != null && !items.isEmpty() && !replaced) {
+            showErrorToast(ErrorTexts.of(error));
+            return;
+        }
+        replaced = false;
+        items = null;
+        adapter.setData(new ArrayList<>());
+        adapter.notifyDataSetChanged();
+        showFailure(error);
     }
 
     /** The first load failed and there is nothing to show. A 404 is an empty list. */
@@ -275,7 +317,7 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
 
     /** The rows on the screen; changes are followed by a notify call of the adapter. */
     @NonNull
-    protected List<T> rows() {
+    protected ArrayList<T> rows() {
         if (items == null) {
             items = new ArrayList<>();
             adapter.setData(items);

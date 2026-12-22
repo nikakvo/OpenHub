@@ -1,8 +1,7 @@
 package com.thirtydegreesray.openhub.ui.fragment;
 
-import android.content.Context;
+import android.net.Uri;
 import android.os.Bundle;
-import androidx.core.widget.NestedScrollView;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
@@ -18,24 +17,25 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.widget.NestedScrollView;
 
 import com.google.gson.JsonObject;
-
+import com.thirtydegreesray.openhub.AppConfig;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.ActionsService;
 import com.thirtydegreesray.openhub.http.ForkSyncService;
-import com.thirtydegreesray.openhub.http.IssueService;
 import com.thirtydegreesray.openhub.http.GitDataService;
 import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.IssueService;
+import com.thirtydegreesray.openhub.http.Loads;
 import com.thirtydegreesray.openhub.http.PullService;
+import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.http.RepoSettingsService;
+import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerFragmentComponent;
-import com.thirtydegreesray.openhub.inject.module.FragmentModule;
-import com.thirtydegreesray.openhub.mvp.contract.IRepoInfoContract;
+import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.Branch;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
-import com.thirtydegreesray.openhub.mvp.presenter.RepoInfoPresenter;
 import com.thirtydegreesray.openhub.ui.activity.ActionsActivity;
 import com.thirtydegreesray.openhub.ui.activity.CommitsListActivity;
 import com.thirtydegreesray.openhub.ui.activity.EditFileActivity;
@@ -45,42 +45,45 @@ import com.thirtydegreesray.openhub.ui.activity.ProfileActivity;
 import com.thirtydegreesray.openhub.ui.activity.PullRequestsActivity;
 import com.thirtydegreesray.openhub.ui.activity.RepoListActivity;
 import com.thirtydegreesray.openhub.ui.activity.RepositoryActivity;
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.ui.activity.UserListActivity;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.ButtonStyles;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.ForkSync;
 import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.PullChanges;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.RepoChanges;
 import com.thirtydegreesray.openhub.util.RepoCommitter;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.WorkflowChanges;
 import com.thirtydegreesray.openhub.util.WorkflowStates;
-
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
-import io.reactivex.rxjava3.core.Single;
-import io.reactivex.rxjava3.disposables.Disposable;
-import io.reactivex.rxjava3.schedulers.Schedulers;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
+import com.thirtydegreesray.openhub.util.state.DataAutoAccess;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Single;
+import io.reactivex.rxjava3.disposables.Disposable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
+import retrofit2.Response;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/11 11:35:39
  */
 
-public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
-        implements IRepoInfoContract.View,
-        CodeWebView.ContentChangedListener,
+public class RepoInfoFragment extends BaseFragment<IBaseContract.Presenter>
+        implements CodeWebView.ContentChangedListener,
         RepositoryActivity.RepositoryListener {
 
     public static RepoInfoFragment create(Repository repository) {
@@ -88,6 +91,12 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         fragment.setArguments(BundleHelper.builder().put("repository", repository).build());
         return fragment;
     }
+
+    @AutoAccess Repository repository;
+    @AutoAccess String curBranch = "";
+    /** The page is filled (the tab waits until it is shown). */
+    private boolean started;
+    @Nullable private Disposable readmeLoad;
 
     NestedScrollView nestedScrollView;
     TextView repoTitleText;
@@ -125,22 +134,12 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
     @Nullable private ForkState forkState;
 
     @Override
-    public void onAttach(Context context) {
-        super.onAttach(context);
-    }
-
-    @Override
     protected int getLayoutId() {
         return R.layout.fragment_repo_info;
     }
 
     @Override
     protected void setupFragmentComponent(AppComponent appComponent) {
-        DaggerFragmentComponent.builder()
-                .appComponent(appComponent)
-                .fragmentModule(new FragmentModule(this))
-                .build()
-                .inject(this);
     }
 
     @Override
@@ -149,7 +148,73 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
     }
 
     @Override
-    public void showRepoInfo(Repository repository) {
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // the arguments were read last: the newer repository this page had wins over them
+        DataAutoAccess.getData(this, savedInstanceState);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        started = false;
+        showWhenShown();
+    }
+
+    private void showWhenShown() {
+        if (started || getView() == null || isPagerFragment() && !isFragmentShowed()) return;
+        started = true;
+        showRepoInfo(repository);
+        loadReadme(true);
+    }
+
+    /** The branch the README is shown for. */
+    @NonNull
+    private String branch() {
+        return StringUtils.isBlank(curBranch) ? repository.getDefaultBranch() : curBranch;
+    }
+
+    private void loadReadme(boolean keptFirst) {
+        if (readmeLoad != null) readmeLoad.dispose();
+        String branch = branch();
+        String url = AppConfig.GITHUB_API_BASE_URL + "repos/" + repository.getFullName() + "/readme?ref="
+                + Uri.encode(branch);
+        String base = AppConfig.GITHUB_BASE_URL + repository.getFullName() + "/blob/" + branch + "/README.md";
+        isReadmeSetted = false;
+        readmeStamp = RepoChanges.stamp();
+        readmeTitle.setText(R.string.readme);
+        readmeTitle.setOnClickListener(null);
+        readmeTitle.setClickable(false);
+        readmeLoader.setVisibility(View.VISIBLE);
+        readmeLoader.setIndeterminate(true);
+        webView.setVisibility(View.GONE);
+        readmeLoad = Loads.<String>of(force -> GitHubApi.service(RepoService.class)
+                        .getFileAsHtmlStream(force, url)
+                        .map(answer -> answer.isSuccessful() && answer.body() != null
+                                ? Response.success(answer.body().string(), answer.raw())
+                                : Response.<String>error(answer.errorBody(), answer.raw())), keptFirst)
+                .distinctUntilChanged((kept, now) -> Objects.equals(kept.body(), now.body()))
+                .subscribe(answer -> {
+                    isReadmeSetted = true;
+                    webView.setMdSource(answer.body(), base, true);
+                    readmeLoader.setVisibility(View.VISIBLE);
+                    readmeLoader.setIndeterminate(false);
+                    webView.setVisibility(View.VISIBLE);
+                    updateReadmeEdit(true);
+                }, error -> {
+                    readmeLoader.setVisibility(View.GONE);
+                    if (isReadmeSetted) return; // the kept one is shown
+                    updateReadmeEdit(false);
+                    if (error instanceof HttpPageNoFoundError) {
+                        readmeTitle.setText(R.string.no_readme);
+                    } else {
+                        readmeTitle.setText(getString(R.string.readme_failed, ErrorTexts.of(error)));
+                        readmeTitle.setOnClickListener(v -> loadReadme(true));
+                    }
+                });
+    }
+
+    private void showRepoInfo(@NonNull Repository repository) {
 
         issueLay.setVisibility(repository.isHasIssues() ? View.VISIBLE :View.GONE);
         // pull requests switched off in the repository settings: no Pulls tile, like github.com
@@ -193,8 +258,8 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         spannable.setSpan(new ClickableSpan() {
             @Override
             public void onClick(View widget) {
-                ProfileActivity.show(getActivity(), mPresenter.getRepository().getOwner().getLogin(),
-                        mPresenter.getRepository().getOwner().getAvatarUrl());
+                ProfileActivity.show(getActivity(), repository.getOwner().getLogin(),
+                        repository.getOwner().getAvatarUrl());
             }
 
             @Override
@@ -205,23 +270,9 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         repoTitleText.setText(spannable);
     }
 
-    //TODO fix scroll conflict when have tables
-    @Override
-    public void showReadMe(String source, String baseUrl) {
-        if (!isReadmeSetted) {
-            isReadmeSetted = true;
-            webView.setMdSource(source, baseUrl, true);
-            readmeLoader.setVisibility(View.VISIBLE);
-            readmeLoader.setIndeterminate(false);
-            webView.setVisibility(View.VISIBLE);
-        }
-        updateReadmeEdit(true);
-    }
-
     /** The pencil next to README, for users who can push to the repository. */
     private void updateReadmeEdit(boolean hasReadme) {
         if (readmeEdit == null) return;
-        Repository repository = mPresenter == null ? null : mPresenter.getRepository();
         boolean canPush = repository != null && repository.getPermissions() != null
                 && (repository.getPermissions().isPush() || repository.getPermissions().isAdmin());
         readmeEdit.setVisibility(hasReadme && canPush ? View.VISIBLE : View.GONE);
@@ -229,11 +280,9 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
 
     /** Asks GitHub where the README is (README.md, docs/README, ...) and opens the editor. */
     private void editReadme() {
-        Repository repository = mPresenter.getRepository();
-        if (repository == null) return;
         String owner = repository.getOwner().getLogin();
         String name = repository.getName();
-        String branch = mPresenter.getBranch();
+        String branch = branch();
         if (readmeLookup != null) readmeLookup.dispose();
         readmeEdit.setEnabled(false);
         readmeLookup = Single.fromCallable(() -> {
@@ -253,22 +302,6 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
                     readmeEdit.setEnabled(true);
                     showErrorToast(ErrorTexts.of(error));
                 });
-    }
-
-    @Override
-    public void showReadMeLoader() {
-        isReadmeSetted = false;
-        readmeStamp = RepoChanges.stamp();
-        readmeLoader.setVisibility(View.VISIBLE);
-        readmeLoader.setIndeterminate(true);
-        webView.setVisibility(View.GONE);
-    }
-
-    @Override
-    public void showNoReadMe() {
-        readmeTitle.setText(R.string.no_readme);
-        readmeLoader.setVisibility(View.GONE);
-        updateReadmeEdit(false);
     }
 
     /**
@@ -307,18 +340,15 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
     public void onResume() {
         super.onResume();
         // a commit on another screen (e.g. the README edited in Files): show the new README
-        if (readmeStamp != 0 && RepoChanges.changedSince(readmeStamp) && mPresenter != null
-                && mPresenter.getRepository() != null) {
-            mPresenter.reloadReadMe();
+        if (readmeStamp != 0 && started && RepoChanges.changedSince(readmeStamp)) {
+            loadReadme(false);
         }
         // back from github.com after turning a fork's workflows on: ask GitHub again
-        if (forkState != null && forkState.gatedFiles > 0 && mPresenter != null
-                && mPresenter.getRepository() != null) {
-            checkFork(mPresenter.getRepository());
+        if (forkState != null && forkState.gatedFiles > 0) {
+            checkFork(repository);
         }
-        if (pullsStamp != 0 && PullChanges.changedSince(pullsStamp) && mPresenter != null
-                && mPresenter.getRepository() != null) {
-            countPulls(mPresenter.getRepository());
+        if (pullsStamp != 0 && PullChanges.changedSince(pullsStamp)) {
+            countPulls(repository);
         }
     }
 
@@ -326,6 +356,7 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
     public void onDestroyView() {
         if (pullsCount != null) pullsCount.dispose();
         if (readmeLookup != null) readmeLookup.dispose();
+        if (readmeLoad != null) readmeLoad.dispose();
         if (forkCheck != null) forkCheck.dispose();
         if (forkAction != null) forkAction.dispose();
         readmeEdit = null;
@@ -334,7 +365,6 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
     }
 
     private void openPulls() {
-        Repository repository = mPresenter.getRepository();
         boolean canCreate = repository.isHasPullRequests() && repository.getPermissions() != null
                 && (repository.getPermissions().isPush() || repository.getPermissions().isAdmin());
         startActivity(PullRequestsActivity.createIntent(requireContext(), repository.getOwner().getLogin(),
@@ -347,25 +377,25 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         if (viewId == R.id.pulls_lay) {
             openPulls();
         } else if (viewId == R.id.issues_lay) {
-            IssuesActivity.showForRepo(getActivity(), mPresenter.getRepository().getOwner().getLogin(),
-                    mPresenter.getRepository().getName());
+            IssuesActivity.showForRepo(getActivity(), repository.getOwner().getLogin(),
+                    repository.getName());
         } else if (viewId == R.id.stargazers_lay) {
-            if(mPresenter.getRepository().getStargazersCount() == 0) return;
+            if(repository.getStargazersCount() == 0) return;
             UserListActivity.show(getActivity(), UserListFragment.UserListType.STARGAZERS,
-                    mPresenter.getRepository().getOwner().getLogin(),
-                    mPresenter.getRepository().getName());
+                    repository.getOwner().getLogin(),
+                    repository.getName());
         } else if (viewId == R.id.froks_lay) {
-            if(mPresenter.getRepository().getForksCount() == 0) return;
+            if(repository.getForksCount() == 0) return;
             RepoListActivity.showForks(getContext(),
-                    mPresenter.getRepository().getOwner().getLogin(),
-                    mPresenter.getRepository().getName());
+                    repository.getOwner().getLogin(),
+                    repository.getName());
         } else if (viewId == R.id.watchers_lay) {
-            if(mPresenter.getRepository().getSubscribersCount() == 0) return;
+            if(repository.getSubscribersCount() == 0) return;
             UserListActivity.show(getActivity(), UserListFragment.UserListType.WATCHERS,
-                    mPresenter.getRepository().getOwner().getLogin(),
-                    mPresenter.getRepository().getName());
+                    repository.getOwner().getLogin(),
+                    repository.getName());
         } else if (viewId == R.id.fork_info_text) {
-            RepositoryActivity.show(getActivity(), mPresenter.getRepository().getParent());
+            RepositoryActivity.show(getActivity(), repository.getParent());
         }
     }
 
@@ -386,29 +416,22 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
     @Override
     public void onFragmentShowed() {
         super.onFragmentShowed();
-        if(mPresenter != null) mPresenter.prepareLoadData();
+        showWhenShown();
     }
 
     @Override
     public void onRepositoryInfoUpdated(Repository repository) {
-        if(mPresenter == null){
-            getArguments().putParcelable("repository", repository);
-        }else{
-            mPresenter.setRepository(repository);
-            mPresenter.setLoaded(false);
-            mPresenter.prepareLoadData();
-        }
+        if (getView() == null) requireArguments().putParcelable("repository", repository);
+        this.repository = repository;
+        if (started && getView() != null) showRepoInfo(repository);
     }
 
     @Override
     public void onBranchChanged(Branch branch) {
-        if(mPresenter == null){
-            getArguments().putString("curBranch", branch.getName());
-        }else{
-            mPresenter.setCurBranch(branch.getName());
-            mPresenter.setLoaded(false);
-            mPresenter.prepareLoadData();
-        }
+        if (getView() == null) requireArguments().putString("curBranch", branch.getName());
+        curBranch = branch.getName();
+        started = false;
+        showWhenShown();
     }
 
     @Override
@@ -424,16 +447,12 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
     }
 
     private void reloadFromPull() {
-        if (mPresenter == null || mPresenter.getRepository() == null) {
-            pullDone();
-            return;
-        }
         if (getActivity() instanceof RepositoryActivity) {
             ((RepositoryActivity) getActivity()).reloadRepository();
         }
-        mPresenter.reloadReadMe();
-        countPulls(mPresenter.getRepository());
-        checkFork(mPresenter.getRepository());
+        loadReadme(false);
+        countPulls(repository);
+        checkFork(repository);
     }
 
     @Override
@@ -518,16 +537,14 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
 
     /**
      * Compares the shown branch of a fork with its upstream branch (always from GitHub).
-     * The default branches are read from GitHub too: the branch switcher of the repository
-     * screen overwrites Repository.defaultBranch with the chosen branch (old OpenHub code),
-     * so tears looked like the default branch and was compared with upstream main.
+     * The default branches are read from GitHub too, the kept answer may be older.
      */
     private void checkFork(@Nullable Repository repository) {
         if (forkSyncBox == null) return;
         if (forkCheck != null) forkCheck.dispose();
         Repository parent = repository == null ? null : repository.getParent();
         if (repository == null || !repository.isFork() || parent == null
-                || StringUtils.isBlank(parent.getFullName()) || mPresenter == null) {
+                || StringUtils.isBlank(parent.getFullName())) {
             forkState = null;
             forkSyncBox.setVisibility(View.GONE);
             return;
@@ -535,7 +552,7 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         ForkState state = new ForkState();
         state.owner = repository.getOwner().getLogin();
         state.repo = repository.getName();
-        state.branch = mPresenter.getBranch();
+        state.branch = branch();
         state.parentFullName = parent.getFullName();
         state.parent = parent;
         state.canPush = canPush(repository);
@@ -792,9 +809,9 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         if (getActivity() instanceof RepositoryActivity) {
             ((RepositoryActivity) getActivity()).reloadRepository();
         }
-        if (mPresenter != null) {
-            mPresenter.reloadReadMe();
-            checkFork(mPresenter.getRepository());
+        if (getView() != null) {
+            loadReadme(false);
+            checkFork(repository);
         }
         AlertDialog.Builder builder = new ScreenDialog.Builder(requireActivity())
                 .setTitle(R.string.fork_synced_title)
@@ -918,14 +935,14 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
                     if (!isAdded()) return;
                     String text = getString(R.string.fork_workflows_enabled, active, ids.size());
                     if (active == ids.size()) showSuccessToast(text); else showWarningToast(text);
-                    if (mPresenter != null) checkFork(mPresenter.getRepository());
+                    if (getView() != null) checkFork(repository);
                     if (thenOpenActions && active > 0) openActions(state);
                 }, error -> {
                     hideProgress();
                     WorkflowChanges.markChanged();
                     if (!isAdded()) return;
                     showErrorToast(ErrorTexts.of(error));
-                    if (mPresenter != null) checkFork(mPresenter.getRepository());
+                    if (getView() != null) checkFork(repository);
                 });
     }
 

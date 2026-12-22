@@ -16,37 +16,36 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.dao.AppDatabase;
 import com.thirtydegreesray.openhub.dao.AuthUser;
-import com.thirtydegreesray.openhub.http.UserService;
-import com.thirtydegreesray.openhub.mvp.model.User;
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.TokenCrypto;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.ReleaseService;
 import com.thirtydegreesray.openhub.http.RepoAdminService;
 import com.thirtydegreesray.openhub.http.RepoService;
+import com.thirtydegreesray.openhub.http.UserService;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
+import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.mvp.model.Release;
 import com.thirtydegreesray.openhub.mvp.model.ReleaseAsset;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
 import com.thirtydegreesray.openhub.mvp.model.UploadItem;
+import com.thirtydegreesray.openhub.mvp.model.User;
 import com.thirtydegreesray.openhub.mvp.presenter.ReleaseInfoPresenter;
 import com.thirtydegreesray.openhub.service.UploadService;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
-import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.ui.widget.RepoFileActions;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.TextInputDialog;
 import com.thirtydegreesray.openhub.util.ContentFiles;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.RepoCommitter;
 import com.thirtydegreesray.openhub.util.StringUtils;
+import com.thirtydegreesray.openhub.util.TokenCrypto;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -359,7 +358,7 @@ public class ShareUploadActivity extends BaseActivity<IBaseContract.Presenter> {
         Set<String> names = new HashSet<>();
         try {
             ArrayList<FileModel> list = GitHubApi.call(GitHubApi.service(RepoService.class)
-                    .getRepoFiles(owner, repo, RepoCommitter.encode(dir), branch));
+                    .getRepoFiles(true, owner, repo, RepoCommitter.encode(dir), branch));
             if (list != null) for (FileModel file : list) names.add(file.getName());
         } catch (GitHubApi.ApiException e) {
             // 404: the folder does not exist yet; 409: the repository is empty
