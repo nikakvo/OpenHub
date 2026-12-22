@@ -103,13 +103,13 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/view"
                             android:textSize="@dimen/text_large"/>
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/members"
@@ -126,14 +126,14 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:id="@+id/followers_num_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text=""
                             android:textSize="@dimen/text_large"/>
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/followers"
@@ -150,14 +150,14 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:id="@+id/following_num_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text=""
                             android:textSize="@dimen/text_large"/>
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/following"
@@ -174,14 +174,14 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:id="@+id/repos_num_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text=""
                             android:textSize="@dimen/text_large"/>
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/repositories"
@@ -198,14 +198,14 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:id="@+id/gists_num_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text=""
                             android:textSize="@dimen/text_large"/>
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/gists"

@@ -82,7 +82,7 @@
                         android:layout_height="14dp"
                         app:srcCompat="@drawable/ic_menu_star"
                         android:tint="?android:textColorSecondary"/>
-                    <TextView
+                    <com.thirtydegreesray.openhub.ui.widget.FitTextView
                         android:id="@+id/tv_star_num"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -102,7 +102,7 @@
                         android:layout_height="14dp"
                         app:srcCompat="@drawable/ic_fork"
                         android:tint="?android:textColorSecondary"/>
-                    <TextView
+                    <com.thirtydegreesray.openhub.ui.widget.FitTextView
                         android:id="@+id/tv_fork_num"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -123,7 +123,7 @@
                         android:layout_height="14dp"
                         app:srcCompat="@drawable/ic_menu_person"
                         android:tint="?android:textColorSecondary"/>
-                    <TextView
+                    <com.thirtydegreesray.openhub.ui.widget.FitTextView
                         android:id="@+id/tv_owner_name"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -168,7 +168,7 @@
                         android:layout_height="14dp"
                         app:srcCompat="@drawable/ic_menu_star"
                         android:tint="?android:textColorSecondary"/>
-                    <TextView
+                    <com.thirtydegreesray.openhub.ui.widget.FitTextView
                         android:id="@+id/tv_since_star_num"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

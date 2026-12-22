@@ -29,19 +29,20 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:id="@+id/user_name"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:text="OpenHub"
                     android:textSize="@dimen/text_normal"
                     android:textColor="?colorAccent"/>
                 <TextView
                     android:id="@+id/time"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="right"
+                    android:maxWidth="140dp"
+                    android:gravity="end"
                     android:textSize="@dimen/text_mini"
                     android:textColor="?android:textColorSecondary"
                     android:layout_marginStart="@dimen/spacing_mini"

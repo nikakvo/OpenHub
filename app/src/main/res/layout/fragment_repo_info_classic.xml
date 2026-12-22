@@ -129,14 +129,14 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:id="@+id/issues_num_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text=""
                             android:textSize="@dimen/text_large"/>
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/issues"
@@ -153,14 +153,14 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:id="@+id/pulls_num_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text=""
                             android:textSize="@dimen/text_large"/>
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/pulls_tile"
@@ -177,14 +177,14 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:id="@+id/stargazers_num_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text=""
                             android:textSize="@dimen/text_large"/>
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/stargazers"
@@ -201,14 +201,14 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:id="@+id/forks_num_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text=""
                             android:textSize="@dimen/text_large"/>
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/forks"
@@ -225,14 +225,14 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:id="@+id/watchers_num_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text=""
                             android:textSize="@dimen/text_large"/>
 
-                        <TextView
+                        <com.thirtydegreesray.openhub.ui.widget.FitTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/watchers"

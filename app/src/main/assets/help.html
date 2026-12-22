@@ -77,7 +77,7 @@
   .steps { counter-reset: s; list-style: none; margin-left: 0 !important; }
   .steps li { counter-increment: s; position: relative; padding-left: 34px; margin-bottom: 9px; }
   .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 11px; background: var(--acc); color: var(--bg); font-size: 12px; font-weight: 700; text-align: center; line-height: 22px; }
-  .top { position: fixed; right: 16px; bottom: 18px; width: 44px; height: 44px; border-radius: 22px; background: var(--acc); color: var(--bg); font-size: 22px; line-height: 44px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.4); display: none; }
+  .top { position: fixed; right: 16px; bottom: 18px; width: 44px; height: 44px; border-radius: 22px; background: var(--acc); color: var(--bg); align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.4); display: none; }
   .footer { text-align: center; padding: 26px 16px 8px; font-size: 11px; font-family: var(--mono); color: var(--dim); }
   .hidden { display: none !important; }
 
@@ -106,7 +106,7 @@
 </head>
 <body>
 
-<div class="search"><span class="prompt" aria-hidden="true">&gt;</span><input id="q" type="search" placeholder="Search the help, e.g. merge, token, upload" aria-label="Search the help" autocomplete="off"></div>
+<div class="search"><span class="prompt" aria-hidden="true">&gt;</span><input id="q" type="search" placeholder="Search, e.g. merge, token" aria-label="Search the help" autocomplete="off"></div>
 <div id="noresult">Nothing found. Try another word.</div>
 
 <div class="hero" data-hero>
@@ -165,7 +165,7 @@
   <div class="tw"><table>
     <tr><th>permission</th><th>needed for</th></tr>
     <tr><td><code>repo</code></td><td>Your repositories (also private ones): files, releases, pull requests, issues, settings</td></tr>
-    <tr><td><code>workflow</code></td><td>Changing files under <code>.github/workflows</code>, starting workflows</td></tr>
+    <tr><td><code>workflow</code></td><td>Changing files under <code>.github/<wbr>workflows</code>, starting workflows</td></tr>
     <tr><td><code>delete_repo</code></td><td>Deleting a repository</td></tr>
     <tr><td><code>notifications</code></td><td>Your notification inbox</td></tr>
     <tr><td><code>gist</code></td><td>Your gists, including secret ones</td></tr>
@@ -254,7 +254,7 @@
     <tr><td>Actions</td><td>Builds and automations (<a href="#actions">13</a>)</td></tr>
     <tr><td>Security</td><td>Security alerts and, for admins, the secrets of GitHub Actions; in repositories you can push to (<a href="#reposettings">6</a>)</td></tr>
     <tr><td>Pull requests</td><td>Open and closed pull requests (<a href="#pulls">8</a>)</td></tr>
-    <tr><td>Search code</td><td>Find words in the repository's code; the matches are marked, tap a result to open the file. Add <code>path:src</code>, <code>extension:java</code> or <code>filename:build.sh</code> to narrow it. GitHub searches the default branch and allows only a few code searches per minute. It does not search the code of forks or of repositories it has not indexed yet; then OpenHub searches the file names and paths instead.</td></tr>
+    <tr><td>Search code</td><td>Find words in the repository's code; the matches are marked, tap a result to open the file. Add <code>path:src</code>, <code>extension:java</code> or <code>filename:<wbr>build.sh</code> to narrow it. GitHub searches the default branch and allows only a few code searches per minute. It does not search the code of forks or of repositories it has not indexed yet; then OpenHub searches the file names and paths instead.</td></tr>
     <tr><td>Milestones</td><td>Goals with a due date that group issues and pull requests (<a href="#issues">10</a>)</td></tr>
     <tr><td>Discussions</td><td>Questions, ideas and announcements, when the repository has them turned on (<a href="#issues">10</a>)</td></tr>
     <tr><td>Compare</td><td>Two branches or tags: commits ahead and behind, changed files and diffs</td></tr>
@@ -298,7 +298,7 @@
     <tr><td>Create a new branch</td><td>The change goes into a new branch (name prefilled), and with <span class="ui">Start a pull request</span> ticked a pull request opens right after. The safe way for important changes.</td></tr>
   </table></div>
   <div class="flow">edit a file → <b>commit</b> to a new branch → <span class="g">pull request</span> → review → <span class="p">merge</span> into main</div>
-  <div class="note"><b class="lbl">Good to know</b>File permissions such as executable scripts are kept. Changing files under <code>.github/workflows</code> needs the <code>workflow</code> permission; tokens made with <span class="ui">Create token</span> in this version have it.</div>
+  <div class="note"><b class="lbl">Good to know</b>File permissions such as executable scripts are kept. Changing files under <code>.github/<wbr>workflows</code> needs the <code>workflow</code> permission; tokens made with <span class="ui">Create token</span> in this version have it.</div>
 </div>
 </div>
 
@@ -933,11 +933,11 @@
 
 <div class="footer">OpenHub {{VERSION}} · by <a href="https://github.com/nikakvo">Tears Burn</a> · <a href="https://github.com/nikakvo/OpenHub">source code</a><br>based on OpenHub by ThirtyDegreesRay · GPL-3.0</div>
 
-<a class="top" id="top" href="#">↑</a>
+<a class="top" id="top" href="#" aria-label="Back to the top"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
 
 <script>
   if (document.documentElement.classList.contains('matrix')) {
-    document.getElementById('q').placeholder = 'search: merge, token, upload';
+    document.getElementById('q').placeholder = 'search: merge, token';
   }
   // jump links scroll inside the page (the page is loaded from text, not a file)
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
@@ -951,7 +951,7 @@
   });
   // not "top": that name is taken by the window itself
   var topButton = document.getElementById('top');
-  function updateTopButton() { topButton.style.display = window.scrollY > 300 ? 'block' : 'none'; }
+  function updateTopButton() { topButton.style.display = window.scrollY > 300 ? 'flex' : 'none'; }
   window.addEventListener('scroll', updateTopButton);
   updateTopButton();
 
