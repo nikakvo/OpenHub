@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.PackageManager;
-import android.content.res.Resources;
 import android.os.Build;
 
 import androidx.annotation.NonNull;
@@ -98,7 +97,8 @@ public final class AppIcons {
                 theme = R.style.StartScreenOutline;
                 break;
             default:
-                theme = Resources.ID_NULL; // the one of the manifest
+                // not "the one of the manifest": HyperOS then shows the icon of another choice
+                theme = R.style.StartScreenMatrix;
                 break;
         }
         activity.getSplashScreen().setSplashScreenTheme(theme);
