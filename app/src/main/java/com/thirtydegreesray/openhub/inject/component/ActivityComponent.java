@@ -13,7 +13,6 @@ import com.thirtydegreesray.openhub.ui.activity.MainActivity;
 import com.thirtydegreesray.openhub.ui.activity.ProfileActivity;
 import com.thirtydegreesray.openhub.ui.activity.ReleaseInfoActivity;
 import com.thirtydegreesray.openhub.ui.activity.RepositoryActivity;
-import com.thirtydegreesray.openhub.ui.activity.SearchActivity;
 import com.thirtydegreesray.openhub.ui.activity.SettingsActivity;
 import com.thirtydegreesray.openhub.ui.activity.SplashActivity;
 import com.thirtydegreesray.openhub.ui.activity.TrendingActivity;
@@ -33,7 +32,6 @@ public interface ActivityComponent {
     void inject(SettingsActivity activity);
     void inject(RepositoryActivity activity);
     void inject(ProfileActivity activity);
-    void inject(SearchActivity activity);
     void inject(ReleaseInfoActivity activity);
     void inject(IssuesActivity activity);
     void inject(IssueDetailActivity activity);

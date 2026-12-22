@@ -4,7 +4,6 @@ import com.thirtydegreesray.openhub.ui.widget.LoadingDialog;
 import androidx.core.os.BundleCompat;
 import android.os.Looper;
 import android.annotation.SuppressLint;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -23,7 +22,6 @@ import androidx.fragment.app.Fragment;
 import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.appbar.CollapsingToolbarLayout;
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.state.DataAutoAccess;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
 import com.thirtydegreesray.openhub.AppApplication;
@@ -461,40 +459,6 @@ BaseActivity<P extends IBaseContract.Presenter>
     @Override
     public void showWarningToast(String message) {
         Toasts.warning(getActivity(), message).show();
-    }
-
-    @Override
-    public void showTipDialog(String content) {
-        new ScreenDialog.Builder(getActivity())
-                .setCancelable(true)
-                .setTitle("提示")
-                .setMessage(content)
-                .setCancelable(true)
-                .setPositiveButton("确定", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(@NonNull DialogInterface dialog, int which) {
-                        dialog.cancel();
-                    }
-                })
-                .show();
-    }
-
-    @Override
-    public void showConfirmDialog(String msn, String title, String confirmText
-            , DialogInterface.OnClickListener confirmListener) {
-        new ScreenDialog.Builder(getActivity())
-                .setCancelable(true)
-                .setTitle(title)
-                .setMessage(msn)
-                .setCancelable(true)
-                .setPositiveButton(confirmText, confirmListener)
-                .setNegativeButton("取消", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(@NonNull DialogInterface dialog, int which) {
-                        dialog.cancel();
-                    }
-                })
-                .show();
     }
 
     public static BaseActivity getCurActivity() {

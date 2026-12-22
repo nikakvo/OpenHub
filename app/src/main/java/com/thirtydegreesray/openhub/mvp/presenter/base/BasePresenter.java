@@ -38,8 +38,6 @@ import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.NetHelper;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 
-import java.net.SocketTimeoutException;
-import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -318,23 +316,7 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
 
     @NonNull
     protected String getErrorTip(@NonNull Throwable error) {
-        String errorTip = null;
-        if(error == null){
-            return errorTip;
-        }
-        if (ErrorTexts.kind(error) != ErrorTexts.Kind.OTHER) {
-            // certificate problems: a short sentence, not Java's exception text
-            errorTip = ErrorTexts.of(error);
-        } else if(error instanceof UnknownHostException){
-            errorTip = getString(R.string.no_network_tip);
-        } else if (error instanceof SocketTimeoutException) {
-            errorTip = getString(R.string.load_timeout_tip);
-        } else if (error instanceof HttpError) {
-            errorTip = error.getMessage();
-        } else {
-            errorTip = ErrorTexts.of(error);
-        }
-        return errorTip;
+        return ErrorTexts.of(error);
     }
 
     @NonNull

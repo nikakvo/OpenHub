@@ -267,6 +267,16 @@ public abstract class ListFragment <P extends IBaseContract.Presenter, A extends
         canLoadMore = !autoJudgeLoadMoreEnable;
     }
 
+    /** The list starts again from its first page. */
+    protected void resetPages() {
+        curPage = 1;
+    }
+
+    /** The page asked for last did not come: the next scroll to the end asks for it again. */
+    protected void pageFailed() {
+        if (curPage > 1) curPage--;
+    }
+
     public int getCurPage() {
         return curPage;
     }

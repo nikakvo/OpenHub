@@ -128,12 +128,19 @@ public class EditIssuePresenter extends BasePresenter<IEditIssueContract.View>
             @Override
             public void onSuccess(HttpResponse<ArrayList<Label>> response) {
                 allLabels = response.body();
+                // more than one page of labels: the ones the issue has must stay choosable,
+                // or saving would take them away
+                if (issue.getLabels() != null) {
+                    for (Label label : issue.getLabels()) {
+                        if (!allLabels.contains(label)) allLabels.add(label);
+                    }
+                }
                 mView.onLoadLabelsComplete(getAllLabelsWithSelectFlag());
             }
         };
 
         generalRxHttpExecute(forceNetWork ->
-                        getIssueService().getRepoLabels(forceNetWork, getRepoOwner(), getRepoName()),
+                        getIssueService().getRepoLabels(forceNetWork, getRepoOwner(), getRepoName(), 100, 1),
                 httpObserver, false, mView.getProgressDialog(getLoadTip()));
     }
 

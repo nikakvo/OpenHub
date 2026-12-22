@@ -4,7 +4,6 @@ package com.thirtydegreesray.openhub.mvp.contract.base;
 
 import com.thirtydegreesray.openhub.ui.widget.LoadingDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,11 +21,6 @@ public interface IBaseContract {
         void dismissProgressDialog();
 
         LoadingDialog getProgressDialog(String content);
-
-        void showTipDialog(String content);
-
-        void showConfirmDialog(String msn, String title, String confirmText
-                , DialogInterface.OnClickListener confirmListener);
 
         void showToast(String message);
 

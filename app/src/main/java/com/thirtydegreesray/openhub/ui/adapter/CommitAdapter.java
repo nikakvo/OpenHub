@@ -19,7 +19,6 @@ import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
 
-import javax.inject.Inject;
 
 import com.thirtydegreesray.openhub.ui.widget.CircleImageView;
 import com.thirtydegreesray.openhub.util.ViewUtils;
@@ -30,7 +29,6 @@ import com.thirtydegreesray.openhub.util.ViewUtils;
 
 public class CommitAdapter extends BaseAdapter<CommitAdapter.ViewHolder, RepoCommit> {
 
-    @Inject
     public CommitAdapter(Context context, BaseFragment fragment) {
         super(context, fragment);
     }

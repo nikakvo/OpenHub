@@ -18,10 +18,8 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewTreeObserver;
-import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 
-import androidx.appcompat.app.AlertDialog;
 
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
@@ -29,16 +27,16 @@ import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.AppEventBus;
 import com.thirtydegreesray.openhub.common.Event;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerActivityComponent;
-import com.thirtydegreesray.openhub.inject.module.ActivityModule;
-import com.thirtydegreesray.openhub.mvp.contract.ISearchContract;
 import com.thirtydegreesray.openhub.mvp.model.SearchModel;
-import com.thirtydegreesray.openhub.mvp.presenter.SearchPresenter;
+import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
 import com.thirtydegreesray.openhub.ui.activity.base.PagerActivity;
 import com.thirtydegreesray.openhub.ui.adapter.SearchHistoryAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentPagerModel;
 import com.thirtydegreesray.openhub.ui.fragment.RepositoriesFragment;
 import com.thirtydegreesray.openhub.ui.fragment.UserListFragment;
+import com.thirtydegreesray.openhub.util.SearchHistory;
+import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.ui.adapter.base.FragmentViewPagerAdapter;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 
@@ -47,13 +45,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Created by ThirtyDegreesRay on 2017/8/25 10:54:04
- */
-
-public class SearchActivity extends PagerActivity<SearchPresenter>
-        implements ISearchContract.View,
-        MenuItem.OnActionExpandListener,
+/** Search for repositories and users, with the earlier searches under the search box. */
+public class SearchActivity extends PagerActivity<BasePresenter>
+        implements MenuItem.OnActionExpandListener,
         SearchView.OnQueryTextListener {
 
     public static void show(@NonNull Context context) {
@@ -65,21 +59,24 @@ public class SearchActivity extends PagerActivity<SearchPresenter>
 
     @AutoAccess boolean isInputMode = true;
     @AutoAccess String[] sortInfos;
+    /** What is searched: repositories, then users. */
+    @AutoAccess ArrayList<SearchModel> searchModels;
 
     @Override
     protected void initActivity() {
         super.initActivity();
+        pagerAdapter = new FragmentViewPagerAdapter(this);
+        if (searchModels == null) {
+            searchModels = new ArrayList<>();
+            searchModels.add(new SearchModel(SearchModel.SearchType.Repository));
+            searchModels.add(new SearchModel(SearchModel.SearchType.User));
+        }
         MENU_ID_MAP.put(0, SearchModel.REPO_SORT_ID_LIST);
         MENU_ID_MAP.put(1, SearchModel.USER_SORT_ID_LIST);
     }
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
-        DaggerActivityComponent.builder()
-                .appComponent(appComponent)
-                .activityModule(new ActivityModule(getActivity()))
-                .build()
-                .inject(this);
     }
 
     @Nullable
@@ -94,10 +91,28 @@ public class SearchActivity extends PagerActivity<SearchPresenter>
         setToolbarScrollAble(true);
         setToolbarBackEnable();
         setToolbarTitle(getString(R.string.search));
-        if(sortInfos == null)
-        sortInfos = new String[]{
-                getString(R.string.best_match), getString(R.string.best_match)
-        };
+        if (sortInfos == null) {
+            sortInfos = new String[]{getString(R.string.best_match), getString(R.string.best_match)};
+        }
+        if (!StringUtils.isBlank(query())) {
+            // the screen was rebuilt: its pages come back
+            search(query());
+            setSubTitle(0);
+        }
+    }
+
+    @Nullable
+    private String query() {
+        return searchModels.get(0).getQuery();
+    }
+
+    @NonNull
+    private static ArrayList<String> history() {
+        return SearchHistory.parse(PrefUtils.getSearchRecords());
+    }
+
+    private static void saveHistory(@NonNull ArrayList<String> searches) {
+        PrefUtils.set(PrefUtils.SEARCH_RECORDS, SearchHistory.join(searches));
     }
 
     @Override
@@ -108,7 +123,7 @@ public class SearchActivity extends PagerActivity<SearchPresenter>
                 (SearchView) searchItem.getActionView();
         searchView.setOnQueryTextListener(this);
         searchView.setInputType(InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-        searchView.setQuery(mPresenter.getSearchModels().get(0).getQuery(), false);
+        searchView.setQuery(query(), false);
         if (isInputMode) {
             searchItem.expandActionView();
         } else {
@@ -120,7 +135,7 @@ public class SearchActivity extends PagerActivity<SearchPresenter>
                 .findViewById(androidx.appcompat.R.id.search_src_text);
         autoCompleteTextView.setThreshold(0);
         historyBox = autoCompleteTextView;
-        historyAdapter = new SearchHistoryAdapter(this, mPresenter.getSearchRecordList(),
+        historyAdapter = new SearchHistoryAdapter(this, history(),
                 new SearchHistoryAdapter.Host() {
                     @Override
                     public void onRemoveSearch(@NonNull String search) {
@@ -204,7 +219,8 @@ public class SearchActivity extends PagerActivity<SearchPresenter>
 
     /** Forgets one search; the drop-down stays open with the rest that match the typed text. */
     private void removeSearch(@NonNull String search) {
-        ArrayList<String> rest = mPresenter.removeSearchRecord(search);
+        ArrayList<String> rest = SearchHistory.remove(history(), search);
+        saveHistory(rest);
         if (historyAdapter == null || historyBox == null) return;
         historyAdapter.clear();
         historyAdapter.addAll(rest);
@@ -216,14 +232,14 @@ public class SearchActivity extends PagerActivity<SearchPresenter>
     }
 
     private void confirmClearSearches() {
-        int count = mPresenter.getSearchRecordList().size();
+        int count = history().size();
         if (count == 0) return;
         if (historyBox != null) historyBox.dismissDropDown();
         new ScreenDialog.Builder(this)
                 .setTitle(R.string.search_history_clear)
                 .setMessage(getResources().getQuantityString(R.plurals.search_history_clear_message, count, count))
                 .setPositiveButton(R.string.search_history_clear_bn, (dialog, which) -> {
-                    mPresenter.clearSearchRecords();
+                    saveHistory(new ArrayList<>());
                     if (historyAdapter != null) historyAdapter.clear();
                     showSuccessToast(getString(R.string.search_history_cleared));
                 })
@@ -237,7 +253,7 @@ public class SearchActivity extends PagerActivity<SearchPresenter>
             filterSortMenu(item);
         } else if (SearchModel.SORT_ID_LIST.contains(item.getItemId())) {
             int page = viewPager.getCurrentItem();
-            postSearchEvent(mPresenter.getSortModel(page, item.getItemId()));
+            postSearchEvent(searchModels.get(page).setSortId(item.getItemId()));
             sortInfos[page] = item.getTitle().toString();
             setSubTitle(page);
             return true;
@@ -252,7 +268,7 @@ public class SearchActivity extends PagerActivity<SearchPresenter>
             menu.findItem(R.id.action_sort).setVisible(false);
             SearchView searchView = (SearchView) menu.findItem(R.id.action_search)
                     .getActionView();
-            searchView.setQuery(mPresenter.getSearchModels().get(0).getQuery(), false);
+            searchView.setQuery(query(), false);
         } else {
             menu.findItem(R.id.action_info).setVisible(false);
             menu.findItem(R.id.action_sort).setVisible(pagerAdapter.getCount() != 0);
@@ -289,7 +305,7 @@ public class SearchActivity extends PagerActivity<SearchPresenter>
         invalidateOptionsMenu();
         search(query);
         setSubTitle(viewPager.getCurrentItem());
-        mPresenter.addSearchRecord(query);
+        saveHistory(SearchHistory.add(history(), query));
         return true;
     }
 
@@ -307,14 +323,15 @@ public class SearchActivity extends PagerActivity<SearchPresenter>
     }
 
     private void search(String query) {
+        for (SearchModel searchModel : searchModels) searchModel.setQuery(query);
         if (pagerAdapter.getCount() == 0) {
             pagerAdapter.setPagerList(FragmentPagerModel.
-                    createSearchPagerList(getActivity(), mPresenter.getQueryModels(query), getFragments()));
+                    createSearchPagerList(getActivity(), searchModels, getFragments()));
             tabLayout.setVisibility(View.VISIBLE);
             setupPager();
             showFirstPager();
         } else {
-            for (SearchModel searchModel : mPresenter.getQueryModels(query)) {
+            for (SearchModel searchModel : searchModels) {
                 postSearchEvent(searchModel);
             }
         }
@@ -325,7 +342,7 @@ public class SearchActivity extends PagerActivity<SearchPresenter>
     }
 
     private void setSubTitle(int page) {
-        setToolbarSubTitle(mPresenter.getSearchModels().get(0).getQuery() + "/" + sortInfos[page]);
+        setToolbarSubTitle(query() + "/" + sortInfos[page]);
     }
 
     @Override
@@ -337,12 +354,6 @@ public class SearchActivity extends PagerActivity<SearchPresenter>
     @Override
     public int getPagerSize() {
         return 2;
-    }
-
-    @Override
-    public void showSearches(ArrayList<SearchModel> searchModels) {
-        search(searchModels.get(0).getQuery());
-        setSubTitle(0);
     }
 
     @Override

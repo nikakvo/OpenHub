@@ -6,6 +6,8 @@ import androidx.annotation.Nullable;
 import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.R;
 
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.security.cert.CertPathValidatorException;
 import java.security.cert.CertificateException;
 
@@ -48,14 +50,20 @@ public final class ErrorTexts {
         return Kind.OTHER;
     }
 
-    /** The text to show: a short sentence for certificate problems, else the error's message. */
+    /**
+     * The text to show: a short sentence for certificate problems, no connection and no answer
+     * in time, else the error's message.
+     */
     @NonNull
     public static String of(@NonNull Throwable error) {
         Kind kind = kind(error);
-        if (kind != Kind.OTHER) {
+        int text = kind == Kind.INTERCEPTED ? R.string.tls_intercepted_toast
+                : kind == Kind.CERTIFICATE_REFUSED ? R.string.tls_refused_toast
+                : error instanceof UnknownHostException ? R.string.no_network_tip
+                : error instanceof SocketTimeoutException ? R.string.load_timeout_tip : 0;
+        if (text != 0) {
             try {
-                return AppApplication.get().getString(kind == Kind.INTERCEPTED
-                        ? R.string.tls_intercepted_toast : R.string.tls_refused_toast);
+                return AppApplication.get().getString(text);
             } catch (Exception ignored) {
                 // no resources (tests): the plain text below
             }

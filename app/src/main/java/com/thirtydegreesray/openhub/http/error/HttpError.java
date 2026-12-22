@@ -9,7 +9,7 @@ package com.thirtydegreesray.openhub.http.error;
  * @author ThirtyDegreesRay
  */
 
-public class HttpError extends Error {
+public class HttpError extends Exception {
 
     private int errorCode = -1;
 

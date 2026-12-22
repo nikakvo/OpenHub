@@ -5,10 +5,8 @@ package com.thirtydegreesray.openhub.ui.fragment.base;
 import com.thirtydegreesray.openhub.ui.widget.LoadingDialog;
 import androidx.lifecycle.Lifecycle;
 import androidx.core.view.MenuProvider;
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.PullRefresh;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import androidx.annotation.LayoutRes;
@@ -17,7 +15,6 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import com.google.android.material.snackbar.Snackbar;
 import androidx.fragment.app.Fragment;
-import androidx.appcompat.app.AlertDialog;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -315,40 +312,6 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
     @Override
     public void showWarningToast(String message) {
         Toasts.warning(getActivity(), message).show();
-    }
-
-    @Override
-    public void showTipDialog(String content) {
-        new ScreenDialog.Builder(getActivity())
-                .setCancelable(true)
-                .setTitle("提示")
-                .setMessage(content)
-                .setCancelable(true)
-                .setPositiveButton("确定", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(@NonNull DialogInterface dialog, int which) {
-                        dialog.cancel();
-                    }
-                })
-                .show();
-    }
-
-    @Override
-    public void showConfirmDialog(String msn, String title, String confirmText
-            , DialogInterface.OnClickListener confirmListener) {
-        new ScreenDialog.Builder(getActivity())
-                .setCancelable(true)
-                .setTitle(title)
-                .setMessage(msn)
-                .setCancelable(true)
-                .setPositiveButton(confirmText, confirmListener)
-                .setNegativeButton("取消", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(@NonNull DialogInterface dialog, int which) {
-                        dialog.cancel();
-                    }
-                })
-                .show();
     }
 
     public boolean isPagerFragment() {

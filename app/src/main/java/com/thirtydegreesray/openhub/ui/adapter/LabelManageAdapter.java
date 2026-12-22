@@ -15,7 +15,6 @@ import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 
-import javax.inject.Inject;
 
 
 /**
@@ -24,7 +23,6 @@ import javax.inject.Inject;
 
 public class LabelManageAdapter extends BaseAdapter<LabelManageAdapter.ViewHolder, Label> {
 
-    @Inject
     public LabelManageAdapter(Context context, BaseFragment fragment) {
         super(context, fragment);
     }

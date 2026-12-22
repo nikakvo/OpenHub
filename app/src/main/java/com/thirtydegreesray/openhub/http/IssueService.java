@@ -150,22 +150,26 @@ public interface IssueService {
     Observable<Response<ArrayList<Label>>> getRepoLabels(
             @Header("forceNetWork") boolean forceNetWork,
             @Path("owner") String owner,
-            @Path("repo") String repo
+            @Path("repo") String repo,
+            @Query("per_page") int perPage,
+            @Query("page") int page
     );
 
+    /** Body: name, color (without #) */
     @NonNull @POST("repos/{owner}/{repo}/labels")
     Observable<Response<Label>> createLabel(
             @Path("owner") String owner,
             @Path("repo") String repo,
-            @Body Label body
+            @Body java.util.Map<String, Object> body
     );
 
+    /** Body: new_name, color (without #) */
     @NonNull @PATCH("repos/{owner}/{repo}/labels/{labelName}")
     Observable<Response<Label>> updateLabel(
             @Path("owner") String owner,
             @Path("repo") String repo,
             @Path("labelName") String labelName,
-            @Body Label body
+            @Body java.util.Map<String, Object> body
     );
 
     @NonNull @DELETE("repos/{owner}/{repo}/labels/{labelName}")

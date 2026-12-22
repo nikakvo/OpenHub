@@ -156,7 +156,7 @@ public class EditLabelDialog implements DialogInterface.OnDismissListener,
     }
 
     private String getCurrentName() {
-        return labelNameEt.getText().toString().trim().replaceAll(" ", "");
+        return labelNameEt.getText().toString().trim(); // "good first issue" keeps its spaces
     }
 
     private String getCurrentColor() {
