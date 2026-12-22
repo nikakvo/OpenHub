@@ -208,7 +208,16 @@ public class NotificationsFragment extends PagedListFragment<Notification, Notif
         perform(() -> {
             GitHubApi.call(service().markNotificationAsDone(notification.getId()));
             return true;
-        }, done -> remove(notification));
+        }, done -> {
+            if (type == NotificationsType.Unread) {
+                remove(notification);
+                return;
+            }
+            // GitHub keeps what is done in these lists, as read: the row would come back
+            read(notification);
+            changed();
+            showInfoToast(getString(R.string.notification_done));
+        });
     }
 
     /** Like github.com: unsubscribing also marks the thread as done. */
@@ -218,14 +227,19 @@ public class NotificationsFragment extends PagedListFragment<Notification, Notif
             GitHubApi.call(service().markNotificationAsDone(notification.getId()));
             return true;
         }, done -> {
-            remove(notification);
+            if (type == NotificationsType.Unread) {
+                remove(notification);
+            } else {
+                read(notification);
+                changed();
+            }
             showInfoToast(getString(R.string.notification_unsubscribed));
         });
     }
 
     private void remove(@NonNull Notification notification) {
         // one that was read has left the unread list already
-        if (type != NotificationsType.Unread || notification.isUnread()) left++;
+        if (notification.isUnread()) left++;
         rows().removeIf(row -> row.getId().equals(notification.getId()));
         changed();
     }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="notification_done">Done. GitHub keeps it in this list, as read.</string>
     <string name="notification_reason_assign">assigned to you</string>
     <string name="notification_reason_mention">mentioned you</string>
     <string name="notification_reason_team_mention">team mentioned</string>

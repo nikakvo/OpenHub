@@ -19,6 +19,7 @@ import androidx.core.content.IntentCompat;
 import androidx.core.util.Pair;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.AppData;
@@ -224,8 +225,19 @@ public class IssueDetailActivity extends BaseActivity
                 comment -> {
                     showSuccessToast(getString(R.string.comment_success));
                     comment.setType(IssueEvent.Type.commented);
+                    commentsChanged(1);
+                    // the open header would leave no room for the new comment
+                    AppBarLayout header = findViewById(R.id.app_bar);
+                    header.setExpanded(false, true);
                     if (issueTimelineFragment != null) issueTimelineFragment.addComment(comment);
                 }, () -> showAddCommentPage(text));
+    }
+
+    /** GitHub accepted a new comment or removed one: the number in the header follows. */
+    public void commentsChanged(int by) {
+        if (issue == null) return;
+        issue.setCommentNum(Math.max(0, issue.getCommentNum() + by));
+        showState(issue);
     }
 
     /** Only the state is sent, so nothing somebody else changed meanwhile is overwritten. */
@@ -294,16 +306,7 @@ public class IssueDetailActivity extends BaseActivity
                 .into(userImageView);
         issueTitle.setText(issue.getTitle());
         showRepository(issue);
-
-        String commentStr = getResources().getQuantityString(R.plurals.discussion_comments,
-                issue.getCommentNum(), issue.getCommentNum());
-        if (Issue.IssueState.open.equals(issue.getState())) {
-            issueStateImg.setImageResource(R.drawable.ic_issues);
-            issueStateText.setText(getString(R.string.open).concat("    ").concat(commentStr));
-        } else {
-            issueStateImg.setImageResource(R.drawable.ic_issues_closed);
-            issueStateText.setText(getString(R.string.closed).concat("    ").concat(commentStr));
-        }
+        showState(issue);
         invalidateOptionsMenu();
 
         if (issueTimelineFragment == null) {
@@ -329,6 +332,19 @@ public class IssueDetailActivity extends BaseActivity
         commentBn.setVisibility(canComment() ? View.VISIBLE : View.GONE);
         subIssuesBox().load(issue);
         issueFieldsBox().load(issue);
+    }
+
+    /** Open or closed, and how many comments. */
+    private void showState(@NonNull Issue issue) {
+        String commentStr = getResources().getQuantityString(R.plurals.discussion_comments,
+                issue.getCommentNum(), issue.getCommentNum());
+        if (Issue.IssueState.open.equals(issue.getState())) {
+            issueStateImg.setImageResource(R.drawable.ic_issues);
+            issueStateText.setText(getString(R.string.open).concat("    ").concat(commentStr));
+        } else {
+            issueStateImg.setImageResource(R.drawable.ic_issues_closed);
+            issueStateText.setText(getString(R.string.closed).concat("    ").concat(commentStr));
+        }
     }
 
     /** "owner/repo" above the issue state: a tap opens the repository (issue #19). */

@@ -1,9 +1,13 @@
 package com.thirtydegreesray.openhub.ui.fragment;
 
 import android.content.DialogInterface;
+import android.os.Bundle;
 import android.view.View;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
@@ -42,6 +46,9 @@ public class IssueTimelineFragment extends PagedListFragment<IssueEvent, IssueTi
 
     @AutoAccess Issue issue;
     @AutoAccess String editingCommentId;
+    /** The first row on the screen before a rotation and how far it was scrolled, -1 = none. */
+    @AutoAccess int placeRow = -1;
+    @AutoAccess int placeTop;
 
     public static IssueTimelineFragment create(@NonNull Issue issue) {
         IssueTimelineFragment fragment = new IssueTimelineFragment();
@@ -117,6 +124,49 @@ public class IssueTimelineFragment extends PagedListFragment<IssueEvent, IssueTi
     @Override
     protected String getEmptyTip() {
         return getString(R.string.no_comments);
+    }
+
+    // ---- the place after a rotation
+
+    /** Rows get their height when their text is drawn, a moment after they are back. */
+    private static final long PLACE_MS = 3000;
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        LinearLayoutManager rows = recyclerView == null ? null : (LinearLayoutManager) recyclerView.getLayoutManager();
+        placeRow = rows == null ? -1 : rows.findFirstVisibleItemPosition();
+        View row = placeRow < 0 ? null : rows.findViewByPosition(placeRow);
+        placeTop = row == null ? 0 : rows.getDecoratedTop(row) - recyclerView.getPaddingTop();
+        super.onSaveInstanceState(outState);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        // the top of a row can only be off the screen as far as the row is high by now
+        if (savedInstanceState != null && placeRow >= 0 && placeTop < 0) keepPlace(placeRow, placeTop);
+    }
+
+    private void keepPlace(int position, int top) {
+        LinearLayoutManager rows = (LinearLayoutManager) recyclerView.getLayoutManager();
+        if (rows == null) return;
+        int[] height = {0};
+        View.OnLayoutChangeListener grown = (v, l, t, r, b, ol, ot, or, ob) -> {
+            View row = rows.findViewByPosition(position);
+            if (row == null || row.getHeight() == height[0]) return;
+            height[0] = row.getHeight();
+            v.post(() -> rows.scrollToPositionWithOffset(position, Math.max(top, 1 - height[0])));
+        };
+        recyclerView.addOnLayoutChangeListener(grown);
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView list, int state) {
+                // the user scrolls: from now on the place is his
+                if (state == RecyclerView.SCROLL_STATE_DRAGGING) list.removeOnLayoutChangeListener(grown);
+            }
+        });
+        RecyclerView list = recyclerView;
+        list.postDelayed(() -> list.removeOnLayoutChangeListener(grown), PLACE_MS);
     }
 
     // ---- what the screen around it tells
@@ -259,6 +309,9 @@ public class IssueTimelineFragment extends PagedListFragment<IssueEvent, IssueTi
                     if (position < 0) return;
                     rows().remove(position);
                     adapter.notifyItemRemoved(position);
+                    if (getActivity() instanceof IssueDetailActivity) {
+                        ((IssueDetailActivity) getActivity()).commentsChanged(-1);
+                    }
                 }))
                 .show();
     }
