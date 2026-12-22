@@ -144,7 +144,8 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
         boolean cacheFirst = page == 1 && !reload && PrefUtils.isCacheFirstEnable();
         loading = Observable.<ArrayList<T>>create(emitter -> fetch(emitter, page, cacheFirst))
                 .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
+                // true: the kept rows are shown before a failure that comes right behind them
+                .observeOn(AndroidSchedulers.mainThread(), true)
                 .subscribe(rows -> show(page, rows), error -> failed(page, error));
     }
 

@@ -6,6 +6,8 @@ import androidx.annotation.Nullable;
 import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.R;
 
+import java.net.ConnectException;
+import java.net.NoRouteToHostException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.security.cert.CertPathValidatorException;
@@ -59,7 +61,8 @@ public final class ErrorTexts {
         Kind kind = kind(error);
         int text = kind == Kind.INTERCEPTED ? R.string.tls_intercepted_toast
                 : kind == Kind.CERTIFICATE_REFUSED ? R.string.tls_refused_toast
-                : error instanceof UnknownHostException ? R.string.no_network_tip
+                : error instanceof UnknownHostException || error instanceof ConnectException
+                || error instanceof NoRouteToHostException ? R.string.no_network_tip
                 : error instanceof SocketTimeoutException ? R.string.load_timeout_tip : 0;
         if (text != 0) {
             try {
