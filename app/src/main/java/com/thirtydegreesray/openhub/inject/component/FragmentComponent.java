@@ -4,18 +4,6 @@ package com.thirtydegreesray.openhub.inject.component;
 
 import com.thirtydegreesray.openhub.inject.FragmentScope;
 import com.thirtydegreesray.openhub.inject.module.FragmentModule;
-import com.thirtydegreesray.openhub.ui.fragment.ActionsFragment;
-import com.thirtydegreesray.openhub.ui.fragment.ActivityFragment;
-import com.thirtydegreesray.openhub.ui.fragment.BookmarksFragment;
-import com.thirtydegreesray.openhub.ui.fragment.CollectionsFragment;
-import com.thirtydegreesray.openhub.ui.fragment.CommitFilesFragment;
-import com.thirtydegreesray.openhub.ui.fragment.GistsFragment;
-import com.thirtydegreesray.openhub.ui.fragment.LanguagesEditorFragment;
-import com.thirtydegreesray.openhub.ui.fragment.ReleasesFragment;
-import com.thirtydegreesray.openhub.ui.fragment.TopicsFragment;
-import com.thirtydegreesray.openhub.ui.fragment.TraceFragment;
-import com.thirtydegreesray.openhub.ui.fragment.ViewerFragment;
-import com.thirtydegreesray.openhub.ui.fragment.WikiFragment;
 
 import dagger.Component;
 
@@ -28,16 +16,4 @@ import dagger.Component;
 @FragmentScope
 @Component(modules = FragmentModule.class, dependencies = AppComponent.class)
 public interface FragmentComponent {
-    void inject(ViewerFragment fragment);
-    void inject(ActivityFragment fragment);
-    void inject(ReleasesFragment fragment);
-    void inject(ActionsFragment fragment);
-    void inject(GistsFragment fragment);
-    void inject(CommitFilesFragment fragment);
-    void inject(BookmarksFragment fragment);
-    void inject(TraceFragment fragment);
-    void inject(LanguagesEditorFragment fragment);
-    void inject(WikiFragment fragment);
-    void inject(CollectionsFragment fragment);
-    void inject(TopicsFragment fragment);
 }

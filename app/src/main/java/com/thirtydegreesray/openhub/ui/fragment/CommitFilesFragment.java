@@ -1,40 +1,39 @@
-
-
 package com.thirtydegreesray.openhub.ui.fragment;
 
 import android.os.Bundle;
-import androidx.annotation.NonNull;
 import android.view.View;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerFragmentComponent;
-import com.thirtydegreesray.openhub.inject.module.FragmentModule;
+import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
-import com.thirtydegreesray.openhub.mvp.presenter.CommitFilesPresenter;
+import com.thirtydegreesray.openhub.mvp.model.CommitFilesPathModel;
 import com.thirtydegreesray.openhub.ui.activity.ViewerActivity;
 import com.thirtydegreesray.openhub.ui.adapter.CommitFilesAdapter;
+import com.thirtydegreesray.openhub.ui.adapter.base.DoubleTypesModel;
 import com.thirtydegreesray.openhub.ui.fragment.base.ListFragment;
 import com.thirtydegreesray.openhub.util.GitHubHelper;
 
 import java.util.ArrayList;
+import java.util.List;
 
-/**
- * Created by ThirtyDegreesRay on 2017/10/18 14:38:13
- */
+/** The changed files of a commit or a comparison, by folder. The screen around it has them. */
+public class CommitFilesFragment extends ListFragment<IBaseContract.Presenter, CommitFilesAdapter> {
 
-public class CommitFilesFragment extends ListFragment<CommitFilesPresenter, CommitFilesAdapter> {
-
-    public static CommitFilesFragment create(@NonNull ArrayList<CommitFile> commitFiles){
-        CommitFilesFragment fragment = new CommitFilesFragment();
-        fragment.setCommitFiles(commitFiles);
-        return fragment;
+    /** A screen whose file list can change (Compare) reloads it on a pull. */
+    public interface Host {
+        void reloadFiles();
     }
 
-    private ArrayList<CommitFile> commitFiles;
+    @Nullable private ArrayList<CommitFile> commitFiles;
 
-    public void setCommitFiles(ArrayList<CommitFile> commitFiles) {
-        this.commitFiles = commitFiles;
+    public static CommitFilesFragment create(@NonNull ArrayList<CommitFile> commitFiles) {
+        CommitFilesFragment fragment = new CommitFilesFragment();
+        fragment.commitFiles = commitFiles;
+        return fragment;
     }
 
     @Override
@@ -44,30 +43,7 @@ public class CommitFilesFragment extends ListFragment<CommitFilesPresenter, Comm
 
     @Override
     protected void setupFragmentComponent(AppComponent appComponent) {
-        DaggerFragmentComponent.builder()
-                .appComponent(appComponent)
-                .fragmentModule(new FragmentModule(this))
-                .build()
-                .inject(this);
-    }
-
-    /** A screen whose file list can change (Compare) reloads it on a pull. */
-    public interface Host {
-        void reloadFiles();
-    }
-
-    @Override
-    protected void onReLoadData() {
-        if (getActivity() instanceof Host) {
-            ((Host) getActivity()).reloadFiles();
-        } else {
-            hideLoading();
-        }
-    }
-
-    @Override
-    protected String getEmptyTip() {
-        return getString(R.string.no_file);
+        adapter = new CommitFilesAdapter(requireContext(), this);
     }
 
     @Override
@@ -75,34 +51,55 @@ public class CommitFilesFragment extends ListFragment<CommitFilesPresenter, Comm
         super.initFragment(savedInstanceState);
         setLoadMoreEnable(false);
         setRefreshEnable(getActivity() instanceof Host);
-        if(commitFiles != null){
-            adapter.setData(mPresenter.getSortedList(commitFiles));
-            postNotifyDataSetChanged();
-        }
-        // the files are already here: no circle (ListFragment starts with one, which only
-        // disabling the pull used to hide); posted, a circle set before the first layout
-        // would otherwise stay
+        if (commitFiles != null) showCommitFiles(commitFiles);
+        // the files are already here: no circle (ListFragment starts with one); posted too, a
+        // circle set before the first layout would otherwise stay
         refreshLayout.setRefreshing(false);
         refreshLayout.post(() -> refreshLayout.setRefreshing(false));
     }
 
     @Override
-    public void onItemClick(int position, @NonNull View view) {
-        super.onItemClick(position, view);
-        if(adapter.getData().get(position).getTypePosition() == 1){
-            CommitFile commitFile = adapter.getData().get(position).getM2();
-            if(GitHubHelper.isImage(commitFile.getFileName())){
-                ViewerActivity.showImage(getActivity(), commitFile.getRawUrl());
-            } else {
-                ViewerActivity.showForDiff(getActivity(), commitFile);
-            }
-        }
+    protected void onReLoadData() {
+        if (getActivity() instanceof Host) ((Host) getActivity()).reloadFiles();
+        else hideLoading();
     }
 
-    public void showCommitFiles(@NonNull ArrayList<CommitFile> commitFiles){
+    @Override
+    protected String getEmptyTip() {
+        return getString(R.string.no_file);
+    }
+
+    public void showCommitFiles(@NonNull ArrayList<CommitFile> commitFiles) {
         this.commitFiles = commitFiles;
-        adapter.setData(mPresenter.getSortedList(commitFiles));
+        if (adapter == null) return;
+        adapter.setData(byFolder(commitFiles));
         postNotifyDataSetChanged();
     }
 
+    /** A row with the folder above the files that are in it. */
+    @NonNull
+    private static ArrayList<DoubleTypesModel<CommitFilesPathModel, CommitFile>> byFolder(
+            @NonNull List<CommitFile> commitFiles) {
+        ArrayList<DoubleTypesModel<CommitFilesPathModel, CommitFile>> rows = new ArrayList<>();
+        String folder = "";
+        for (CommitFile file : commitFiles) {
+            if (!folder.equals(file.getBasePath())) {
+                folder = file.getBasePath();
+                rows.add(new DoubleTypesModel<>(new CommitFilesPathModel().setPath(folder), null));
+            }
+            rows.add(new DoubleTypesModel<>(null, file));
+        }
+        return rows;
+    }
+
+    @Override
+    public void onItemClick(int position, @NonNull View view) {
+        CommitFile file = adapter.getData().get(position).getM2();
+        if (file == null) return;
+        if (GitHubHelper.isImage(file.getFileName())) {
+            ViewerActivity.showImage(requireContext(), file.getRawUrl());
+        } else {
+            ViewerActivity.showForDiff(requireContext(), file);
+        }
+    }
 }

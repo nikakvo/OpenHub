@@ -10,12 +10,12 @@ import com.thirtydegreesray.openhub.mvp.model.RepoCommitExt;
 
 import java.util.ArrayList;
 
+import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
-import io.reactivex.rxjava3.core.Observable;
 
 /**
  * Created by ThirtyDegreesRay on 2017/10/17 13:13:33
@@ -35,12 +35,14 @@ public interface CommitService {
             @Query("page") int page
     );
 
+    /** A page has up to 300 files; the rest of the commit is the same on every page. */
     @NonNull @GET("repos/{owner}/{repo}/commits/{sha}")
     Observable<Response<RepoCommitExt>> getCommitInfo(
             @Header("forceNetWork") boolean forceNetWork,
             @Path("owner") String owner,
             @Path("repo") String repo,
-            @Path("sha") String sha
+            @Path("sha") String sha,
+            @Query("page") Integer page
     );
 
     @NonNull @GET("repos/{owner}/{repo}/commits/{ref}/comments")

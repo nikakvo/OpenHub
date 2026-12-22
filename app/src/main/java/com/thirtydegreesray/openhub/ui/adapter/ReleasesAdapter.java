@@ -1,10 +1,11 @@
 package com.thirtydegreesray.openhub.ui.adapter;
 
-import androidx.core.text.HtmlCompat;
 import android.content.Context;
-import androidx.annotation.NonNull;
 import android.view.View;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.core.text.HtmlCompat;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.model.Release;
@@ -13,8 +14,6 @@ import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.util.StringUtils;
 
-import javax.inject.Inject;
-
 
 /**
  * Created by ThirtyDegreesRay on 2017/9/16 12:14:02
@@ -22,7 +21,6 @@ import javax.inject.Inject;
 
 public class ReleasesAdapter extends BaseAdapter<ReleasesAdapter.ViewHolder, Release> {
 
-    @Inject
     public ReleasesAdapter(Context context, BaseFragment fragment) {
         super(context, fragment);
     }

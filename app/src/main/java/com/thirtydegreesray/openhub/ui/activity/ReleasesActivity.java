@@ -19,21 +19,20 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.ReleaseService;
-import com.thirtydegreesray.openhub.mvp.model.Release;
 import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
+import com.thirtydegreesray.openhub.mvp.model.Release;
 import com.thirtydegreesray.openhub.ui.activity.base.SingleFragmentActivity;
 import com.thirtydegreesray.openhub.ui.fragment.ReleasesFragment;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.ReleaseChanges;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -359,10 +358,9 @@ public class ReleasesActivity extends SingleFragmentActivity<IBaseContract.Prese
                         }));
     }
 
-    /** The list reloads itself on resume when releases changed. */
     private void refreshList() {
         ReleasesFragment fragment = getFragment();
-        if (fragment != null) fragment.onResume();
+        if (fragment != null) fragment.releasesChanged();
     }
 
     @NonNull

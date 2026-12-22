@@ -1,10 +1,8 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
-import com.thirtydegreesray.openhub.util.PullRefresh;
 import android.app.Activity;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
@@ -17,7 +15,6 @@ import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import androidx.appcompat.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -26,39 +23,64 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.core.widget.NestedScrollView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.thirtydegreesray.openhub.AppConfig;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
+import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.Loads;
+import com.thirtydegreesray.openhub.http.ReleaseService;
+import com.thirtydegreesray.openhub.http.RepoService;
+import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerActivityComponent;
-import com.thirtydegreesray.openhub.inject.module.ActivityModule;
-import com.thirtydegreesray.openhub.mvp.contract.IReleaseInfoContract;
+import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.Release;
 import com.thirtydegreesray.openhub.mvp.model.ReleaseAsset;
 import com.thirtydegreesray.openhub.mvp.model.UploadItem;
-import com.thirtydegreesray.openhub.mvp.presenter.ReleaseInfoPresenter;
 import com.thirtydegreesray.openhub.service.UploadService;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.DownloadSourceDialog;
+import com.thirtydegreesray.openhub.ui.widget.LoadFailed;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
+import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
 import com.thirtydegreesray.openhub.ui.widget.TextInputDialog;
 import com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
-import com.thirtydegreesray.openhub.util.Checksums;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.Checksums;
 import com.thirtydegreesray.openhub.util.ContentFiles;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.MarkdownHtml;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.util.PullRefresh;
+import com.thirtydegreesray.openhub.util.ReleaseChanges;
+import com.thirtydegreesray.openhub.util.RepoAccess;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.Callable;
+
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.core.Single;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import io.reactivex.rxjava3.disposables.Disposable;
+import io.reactivex.rxjava3.functions.Consumer;
+import io.reactivex.rxjava3.schedulers.Schedulers;
+import retrofit2.Response;
 
 
 /**
@@ -67,8 +89,7 @@ import java.util.Set;
  * One release: notes, assets, and for maintainers edit / publish / upload / delete.
  */
 
-public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
-        implements IReleaseInfoContract.View {
+public class ReleaseInfoActivity extends BaseActivity<IBaseContract.Presenter> {
 
     public static void show(Activity activity, @NonNull String owner, @NonNull String repoName,
                             @NonNull String tagName) {
@@ -101,6 +122,25 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
                         .put("repoName", repoName).build());
     }
 
+    @AutoAccess String owner;
+    @AutoAccess String repoName;
+    @AutoAccess String tagName;
+    /** Opens a release by id, e.g. a draft (drafts have no tag page) from an upload notification. */
+    @AutoAccess String releaseId;
+    @AutoAccess Release release;
+    /** Open the newest release instead of a given tag. */
+    @AutoAccess boolean latest;
+    /** The user has push access: may edit, publish and delete. */
+    @AutoAccess boolean canEdit;
+    /** Id of the repository's Latest release, for the badge. */
+    @AutoAccess String latestId;
+
+    /** ReleaseChanges when the shown release was loaded, 0 = not yet. */
+    private long loadedStamp;
+    @Nullable private Disposable loading;
+    @Nullable private Disposable latestLookup;
+    private final CompositeDisposable work = new CompositeDisposable();
+
     NestedScrollView scrollView;
     CodeWebView webView;
     ImageView userAvatar;
@@ -125,15 +165,185 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
 
     private final ActivityResultLauncher<Intent> editor = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK) mPresenter.reload();
+                if (result.getResultCode() == RESULT_OK) load(false);
             });
 
+    // ---- loading
+
+    @NonNull
+    private static RepoService repos() {
+        return GitHubApi.service(RepoService.class);
+    }
+
+    @NonNull
+    private static ReleaseService releases() {
+        return GitHubApi.service(ReleaseService.class);
+    }
+
+    /** The shown release again from GitHub; before that the one the screen was opened for. */
+    private void load(boolean keptFirst) {
+        load(keptFirst, release == null);
+    }
+
+    /** @param asOpened what the screen was opened for, e.g. whatever is the newest by now */
+    private void load(boolean keptFirst, boolean asOpened) {
+        LoadFailed.hide(this);
+        loader.setVisibility(View.VISIBLE);
+        if (loading != null) loading.dispose();
+        long stamp = ReleaseChanges.stamp();
+        loading = Loads.of(force -> request(force, asOpened), keptFirst)
+                .subscribe(answer -> {
+                    release = answer.body();
+                    loadedStamp = stamp;
+                    showRelease(release);
+                }, error -> {
+                    loader.setVisibility(View.GONE);
+                    if (error instanceof HttpPageNoFoundError) {
+                        showInfoToast(getString(release == null && newest() ? R.string.no_releases
+                                : R.string.release_gone));
+                        finish();
+                    } else if (release == null) {
+                        LoadFailed.show(this, ErrorTexts.of(error), () -> load(false));
+                    } else {
+                        showErrorToast(ErrorTexts.of(error));
+                    }
+                }, () -> loader.setVisibility(View.GONE));
+    }
+
+    /** The screen shows whatever release is the newest. */
+    private boolean newest() {
+        return latest && tagName == null && StringUtils.isBlank(releaseId);
+    }
+
+    @NonNull
+    private Observable<Response<Release>> request(boolean forceNetwork, boolean asOpened) {
+        if (asOpened && newest()) return repos().getLatestRelease(forceNetwork, owner, repoName);
+        String id = release != null ? release.getId() : releaseId;
+        // by id a draft is found too; its state must be the one of now
+        return StringUtils.isBlank(id) ? repos().getReleaseByTagName(forceNetwork, owner, repoName, tagName)
+                : releases().getRelease(true, owner, repoName, id);
+    }
+
+    private void loadAccess() {
+        work.add(Loads.of(force -> repos().getRepoInfo(force, owner, repoName), true)
+                .subscribe(answer -> {
+                    boolean edit = RepoAccess.canPush(answer.body());
+                    if (edit == canEdit) return;
+                    canEdit = edit;
+                    if (release != null) showAssets(release);
+                    invalidateOptionsMenu();
+                }, error -> { })); // without an answer nothing is offered
+    }
+
+    /** Which release carries the Latest badge; a 404 = the repository has none. */
+    private void loadLatestId() {
+        if (latestLookup != null) latestLookup.dispose();
+        latestLookup = Loads.of(force -> releases().getLatestRelease(true, owner, repoName), false)
+                .subscribe(answer -> showLatestId(answer.body().getId()), error -> {
+                    if (error instanceof HttpPageNoFoundError) showLatestId(null);
+                });
+    }
+
+    private void showLatestId(@Nullable String id) {
+        if (Objects.equals(id, latestId)) return;
+        latestId = id;
+        if (release != null) showBadges(release);
+    }
+
+    private boolean isLatest() {
+        return release != null && latestId != null && latestId.equals(release.getId());
+    }
+
     @Override
-    public void showReleaseInfo(Release release) {
+    protected void onDestroy() {
+        if (loading != null) loading.dispose();
+        if (latestLookup != null) latestLookup.dispose();
+        work.clear();
+        super.onDestroy();
+    }
+
+    // ---- changes (push access)
+
+    /** What GitHub answers is shown only after it accepted the change. */
+    private <T> void change(@NonNull Callable<T> request, @NonNull Consumer<T> done) {
+        showProgressDialog(getString(R.string.please_wait));
+        work.add(Single.fromCallable(request)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(answer -> {
+                    dismissProgressDialog();
+                    ReleaseChanges.markChanged();
+                    done.accept(answer);
+                }, error -> {
+                    dismissProgressDialog();
+                    showErrorToast(ErrorTexts.of(error));
+                }));
+    }
+
+    /** Publishes a draft. It becomes the Latest release unless it is a pre-release. */
+    private void publish(@NonNull Release draft) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("draft", false);
+        body.put("make_latest", draft.isPreRelease() ? "false" : "true");
+        change(() -> GitHubApi.call(releases().updateRelease(owner, repoName, draft.getId(), body)), updated -> {
+            showSuccessToast(getString(R.string.release_published, updated.getTagName()));
+            load(false);
+            loadLatestId();
+        });
+    }
+
+    private void makeLatest(@NonNull Release published) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("make_latest", "true");
+        change(() -> GitHubApi.call(releases().updateRelease(owner, repoName, published.getId(), body)), updated -> {
+            showSuccessToast(getString(R.string.release_now_latest, updated.getTagName()));
+            load(false);
+            loadLatestId();
+        });
+    }
+
+    private void delete(@NonNull Release release, boolean alsoTag) {
+        String tag = release.getTagName();
+        change(() -> {
+            GitHubApi.call(releases().deleteRelease(owner, repoName, release.getId()));
+            if (!alsoTag || release.isDraft() || StringUtils.isBlank(tag)) return "";
+            try {
+                GitHubApi.call(releases().deleteTag(owner, repoName, Uri.encode(tag, "/")));
+                return "";
+            } catch (IOException e) {
+                return ErrorTexts.of(e); // the release is gone all the same
+            }
+        }, tagError -> {
+            if (tagError.isEmpty()) showSuccessToast(getString(R.string.release_deleted));
+            else showWarningToast(getString(R.string.release_deleted_tag_kept, tag, tagError));
+            finish();
+        });
+    }
+
+    private void deleteAsset(@NonNull ReleaseAsset asset) {
+        change(() -> {
+            GitHubApi.call(releases().deleteAsset(owner, repoName, asset.getId()));
+            return true;
+        }, done -> {
+            showSuccessToast(getString(R.string.release_asset_deleted, asset.getName()));
+            load(false);
+        });
+    }
+
+    private void renameAsset(@NonNull ReleaseAsset asset, @NonNull String name) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("name", name);
+        change(() -> GitHubApi.call(releases().updateAsset(owner, repoName, asset.getId(), body)),
+                updated -> load(false));
+    }
+
+    // ---- what is shown
+
+    private void showRelease(@NonNull Release release) {
         downloadBn.setVisibility(release.isDraft() ? View.GONE : View.VISIBLE);
         setToolbarTitle(StringUtils.isBlank(release.getTagName())
                         ? getString(R.string.release_draft_badge) : release.getTagName(),
-                mPresenter.getOwner().concat("/").concat(mPresenter.getRepoName()));
+                owner.concat("/").concat(repoName));
         // GitHub's rendered HTML when we have it; a just-saved release only has the Markdown
         String body = !StringUtils.isBlank(release.getBodyHtml()) ? release.getBodyHtml()
                 : StringUtils.isBlank(release.getBody()) ? "" : MarkdownHtml.render(release.getBody());
@@ -162,13 +372,16 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
         releaseTitle.setText(showTitle ? name : "");
         releaseTitle.setVisibility(showTitle ? View.VISIBLE : View.GONE);
 
+        showBadges(release);
+        showAssets(release);
+    }
+
+    private void showBadges(@NonNull Release release) {
         badgeDraft.setVisibility(release.isDraft() ? View.VISIBLE : View.GONE);
         badgePreRelease.setVisibility(release.isPreRelease() ? View.VISIBLE : View.GONE);
-        badgeLatest.setVisibility(mPresenter.isLatest() ? View.VISIBLE : View.GONE);
-        badges.setVisibility(release.isDraft() || release.isPreRelease() || mPresenter.isLatest()
+        badgeLatest.setVisibility(isLatest() ? View.VISIBLE : View.GONE);
+        badges.setVisibility(release.isDraft() || release.isPreRelease() || isLatest()
                 ? View.VISIBLE : View.GONE);
-
-        showAssets(release);
         invalidateOptionsMenu();
     }
 
@@ -187,10 +400,10 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
             ((TextView) row.findViewById(R.id.asset_name)).setText(asset.getName());
             ((TextView) row.findViewById(R.id.asset_meta)).setText(assetMeta(asset));
             View action = row.findViewById(R.id.asset_action_bn);
-            action.setVisibility(mPresenter.canEdit() ? View.VISIBLE : View.GONE);
+            action.setVisibility(canEdit ? View.VISIBLE : View.GONE);
             action.setOnClickListener(v -> showAssetMenu(v, asset));
             View edit = row.findViewById(R.id.asset_edit_bn);
-            edit.setVisibility(mPresenter.canEdit() ? View.VISIBLE : View.GONE);
+            edit.setVisibility(canEdit ? View.VISIBLE : View.GONE);
             edit.setOnClickListener(v -> renameAsset(asset));
             row.findViewById(R.id.asset_download_bn).setOnClickListener(v -> download(asset));
             row.setOnClickListener(v -> download(asset));
@@ -205,7 +418,7 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
     @NonNull
     private String assetMeta(@NonNull ReleaseAsset asset) {
         StringBuilder meta = new StringBuilder(StringUtils.getSizeString(asset.getSize()));
-        if (!mPresenter.getRelease().isDraft()) {
+        if (!release.isDraft()) {
             meta.append(" · ").append(getResources().getQuantityString(R.plurals.release_downloads,
                     asset.getDownloadCount(), asset.getDownloadCount()));
         }
@@ -238,7 +451,7 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
 
     private void download(@NonNull ReleaseAsset asset) {
         // A draft's assets are not public yet; the API address serves them with the token.
-        String url = mPresenter.getRelease().isDraft() && !StringUtils.isBlank(asset.getApiUrl())
+        String url = release.isDraft() && !StringUtils.isBlank(asset.getApiUrl())
                 ? asset.getApiUrl() : asset.getDownloadUrl();
         AppOpener.startDownload(this, url, asset.getName(), asset.getDigest());
     }
@@ -247,7 +460,7 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
         TextInputDialog.show(this, R.string.release_rename_file, R.string.release_file_name,
                 asset.getName(), true, name -> {
                     String clean = ContentFiles.assetName(name);
-                    if (!clean.equals(asset.getName())) mPresenter.renameAsset(asset, clean);
+                    if (!clean.equals(asset.getName())) renameAsset(asset, clean);
                 });
     }
 
@@ -270,7 +483,7 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
                 new ScreenDialog.Builder(this)
                         .setTitle(R.string.release_delete_file)
                         .setMessage(getString(R.string.release_delete_file_message, asset.getName()))
-                        .setPositiveButton(R.string.delete, (d, w) -> mPresenter.deleteAsset(asset))
+                        .setPositiveButton(R.string.delete, (d, w) -> deleteAsset(asset))
                         .setNegativeButton(R.string.cancel, null)
                         .show();
             }
@@ -280,36 +493,7 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
     }
 
     @Override
-    public void onNoRelease() {
-        showInfoToast(getString(R.string.no_releases));
-        finish();
-    }
-
-    @Override
-    public void onPermissionChecked(boolean canEdit) {
-        if (mPresenter.getRelease() != null) showAssets(mPresenter.getRelease());
-        invalidateOptionsMenu();
-    }
-
-    @Override
-    public void onReleaseDeleted() {
-        showSuccessToast(getString(R.string.release_deleted));
-        finish();
-    }
-
-    @Override
-    public void onReleaseGone() {
-        showInfoToast(getString(R.string.release_gone));
-        finish();
-    }
-
-    @Override
     protected void setupActivityComponent(AppComponent appComponent) {
-        DaggerActivityComponent.builder()
-                .appComponent(appComponent)
-                .activityModule(new ActivityModule(this))
-                .build()
-                .inject(this);
     }
 
     @Nullable
@@ -322,18 +506,32 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
         setToolbarBackEnable();
-        setToolbarTitle(mPresenter.getTagName() == null ? getString(R.string.latest_release)
-                        : mPresenter.getTagName(),
-                mPresenter.getOwner().concat("/").concat(mPresenter.getRepoName()));
+        String title = release == null ? tagName : release.getTagName();
+        setToolbarTitle(title == null ? getString(R.string.latest_release) : title,
+                owner.concat("/").concat(repoName));
         downloadBn.setVisibility(View.GONE);
         setToolbarScrollAble(true);
-        PullRefresh.wrap(scrollView, () -> mPresenter.pullReload()).follow(loader);
+        PullRefresh.wrap(scrollView, () -> {
+            load(false, true);
+            loadLatestId();
+        }).follow(loader);
+        if (release != null) {
+            loadedStamp = ReleaseChanges.stamp();
+            showRelease(release);
+        }
+        // the list loads releases as rendered HTML only: the full, current copy has "body"
+        if (release == null || release.getBody() == null) load(true);
+        loadAccess();
+        loadLatestId();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        mPresenter.onResume();
+        if (release != null && ReleaseChanges.changedSince(loadedStamp)) {
+            load(false);
+            loadLatestId();
+        }
     }
 
     @Override
@@ -344,13 +542,12 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
 
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
-        Release release = mPresenter.getRelease();
-        boolean edit = mPresenter.canEdit() && release != null;
+        boolean edit = canEdit && release != null;
         boolean draft = release != null && release.isDraft();
         menu.findItem(R.id.action_edit_release).setVisible(edit);
         menu.findItem(R.id.action_publish_release).setVisible(edit && draft);
         menu.findItem(R.id.action_make_latest).setVisible(edit && !draft
-                && !release.isPreRelease() && !mPresenter.isLatest());
+                && !release.isPreRelease() && !isLatest());
         menu.findItem(R.id.action_upload_assets).setVisible(edit);
         menu.findItem(R.id.action_update_checksums).setVisible(edit
                 && release.getAssets() != null && !release.getAssets().isEmpty());
@@ -363,23 +560,22 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
-        Release release = mPresenter.getRelease();
         if (release == null) return super.onOptionsItemSelected(item);
         if (id == R.id.action_edit_release) {
-            editor.launch(EditReleaseActivity.editIntent(this, mPresenter.getOwner(),
-                    mPresenter.getRepoName(), release));
+            editor.launch(EditReleaseActivity.editIntent(this, owner,
+                    repoName, release));
             return true;
         } else if (id == R.id.action_publish_release) {
             confirmPublish(release);
             return true;
         } else if (id == R.id.action_make_latest) {
-            mPresenter.makeLatest();
+            makeLatest(release);
             return true;
         } else if (id == R.id.action_upload_assets) {
             filePicker.launch(ContentFiles.pickerIntent());
             return true;
         } else if (id == R.id.action_update_checksums) {
-            UploadService.writeChecksums(this, mPresenter.getOwner(), mPresenter.getRepoName(), release);
+            UploadService.writeChecksums(this, owner, repoName, release);
             showInfoToast(getString(R.string.checksums_started));
             return true;
         } else if (id == R.id.action_delete_release) {
@@ -398,7 +594,7 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
     @NonNull
     private String releaseUrl(@NonNull Release release) {
         if (!StringUtils.isBlank(release.getHtmlUrl())) return release.getHtmlUrl();
-        String base = AppConfig.GITHUB_BASE_URL + mPresenter.getOwner() + "/" + mPresenter.getRepoName();
+        String base = AppConfig.GITHUB_BASE_URL + owner + "/" + repoName;
         return StringUtils.isBlank(release.getTagName()) ? base + "/releases"
                 : base + "/releases/tag/" + release.getTagName();
     }
@@ -415,7 +611,7 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
         new ScreenDialog.Builder(this)
                 .setTitle(R.string.release_publish)
                 .setMessage(message)
-                .setPositiveButton(R.string.release_publish, (d, w) -> mPresenter.publish())
+                .setPositiveButton(R.string.release_publish, (d, w) -> publish(release))
                 .setNegativeButton(R.string.cancel, null)
                 .show();
     }
@@ -440,12 +636,11 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
             deleteTag = null;
         }
         builder.setPositiveButton(R.string.delete, (d, w) ->
-                mPresenter.delete(deleteTag != null && deleteTag.isChecked()));
+                delete(release, deleteTag != null && deleteTag.isChecked()));
         builder.show();
     }
 
     private void onFilesPicked(@NonNull ArrayList<UploadItem> items) {
-        Release release = mPresenter.getRelease();
         if (items.isEmpty() || release == null) return;
         Set<String> existing = new HashSet<>();
         if (release.getAssets() != null) {
@@ -461,34 +656,21 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
         // a release that already has a SHA256SUMS file keeps it up to date
         boolean checksums = UploadService.checksumsWanted(this)
                 || existing.contains(com.thirtydegreesray.openhub.util.ReleaseChecksums.FILE_NAME);
-        UploadService.start(this, mPresenter.getOwner(), mPresenter.getRepoName(), release,
+        UploadService.start(this, owner, repoName, release,
                 items, false, null, checksums);
         showInfoToast(getResources().getQuantityString(R.plurals.upload_started,
                 items.size(), items.size()));
     }
 
     public void showDownloadDialog() {
-        DownloadSourceDialog.show(getActivity(), mPresenter.getRepoName(),
-                mPresenter.getRelease().getTagName(), mPresenter.getRelease());
+        DownloadSourceDialog.show(getActivity(), repoName,
+                release.getTagName(), release);
     }
 
     public void onUserClick() {
-        Release release = mPresenter.getRelease();
         if (release == null || release.getAuthor() == null) return;
         ProfileActivity.show(getActivity(), userAvatar, release.getAuthor().getLogin(),
                 release.getAuthor().getAvatarUrl());
-    }
-
-    @Override
-    public void showLoading() {
-        super.showLoading();
-        loader.setVisibility(View.VISIBLE);
-    }
-
-    @Override
-    public void hideLoading() {
-        super.hideLoading();
-        loader.setVisibility(View.GONE);
     }
 
     @Override

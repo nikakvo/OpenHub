@@ -1,79 +1,78 @@
 package com.thirtydegreesray.openhub.ui.fragment;
 
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import com.google.android.material.snackbar.Snackbar;
-import androidx.recyclerview.widget.ItemTouchHelper;
 import android.view.View;
 
+import androidx.annotation.NonNull;
+
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerFragmentComponent;
-import com.thirtydegreesray.openhub.inject.module.FragmentModule;
-import com.thirtydegreesray.openhub.mvp.contract.IBookmarkContract;
+import com.thirtydegreesray.openhub.dao.AppDatabase;
+import com.thirtydegreesray.openhub.dao.Bookmark;
+import com.thirtydegreesray.openhub.dao.LocalRepo;
+import com.thirtydegreesray.openhub.dao.LocalUser;
 import com.thirtydegreesray.openhub.mvp.model.BookmarkExt;
-import com.thirtydegreesray.openhub.mvp.presenter.BookmarkPresenter;
+import com.thirtydegreesray.openhub.mvp.model.Repository;
+import com.thirtydegreesray.openhub.mvp.model.User;
 import com.thirtydegreesray.openhub.ui.activity.ProfileActivity;
 import com.thirtydegreesray.openhub.ui.activity.RepositoryActivity;
 import com.thirtydegreesray.openhub.ui.adapter.BookmarksAdapter;
-import com.thirtydegreesray.openhub.ui.adapter.base.ItemTouchHelperCallback;
-import com.thirtydegreesray.openhub.ui.fragment.base.ListFragment;
+import com.thirtydegreesray.openhub.ui.fragment.base.LocalListFragment;
 import com.thirtydegreesray.openhub.util.LocalChanges;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 
 import java.util.ArrayList;
+import java.util.List;
 
-/**
- * Created by ThirtyDegreesRay on 2017/11/22 16:29:20
- */
+/** Bookmarked repositories and users. */
+public class BookmarksFragment extends LocalListFragment<BookmarkExt, BookmarksAdapter> {
 
-public class BookmarksFragment extends ListFragment<BookmarkPresenter, BookmarksAdapter>
-        implements IBookmarkContract.View, ItemTouchHelperCallback.ItemGestureListener {
-
-    public static BookmarksFragment create(){
+    public static BookmarksFragment create() {
         return new BookmarksFragment();
     }
 
-    private ItemTouchHelper itemTouchHelper;
-
+    @NonNull
     @Override
-    protected int getLayoutId() {
-        return R.layout.fragment_list;
+    protected BookmarksAdapter createAdapter() {
+        return new BookmarksAdapter(requireContext(), this);
+    }
+
+    @NonNull
+    @Override
+    protected List<BookmarkExt> read(@NonNull AppDatabase database, int offset, int limit) {
+        List<BookmarkExt> rows = new ArrayList<>();
+        for (Bookmark stored : database.bookmarkDao().page(offset, limit)) {
+            BookmarkExt row = BookmarkExt.generate(stored);
+            if ("user".equals(row.getType())) {
+                LocalUser user = database.localUserDao().load(row.getUserId());
+                if (user != null) row.setUser(User.generateFromLocalUser(user));
+                rows.add(user == null ? null : row);
+            } else {
+                LocalRepo repo = row.getRepoId() == null ? null : database.localRepoDao().load(row.getRepoId());
+                if (repo != null) row.setRepository(Repository.generateFromLocalRepo(repo));
+                rows.add(repo == null ? null : row);
+            }
+        }
+        return rows;
     }
 
     @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
-        DaggerFragmentComponent.builder()
-                .appComponent(appComponent)
-                .fragmentModule(new FragmentModule(this))
-                .build()
-                .inject(this);
+    protected void delete(@NonNull AppDatabase database, @NonNull BookmarkExt row) {
+        database.bookmarkDao().deleteById(row.getId());
     }
 
     @Override
-    protected void initFragment(Bundle savedInstanceState) {
-        super.initFragment(savedInstanceState);
-        setLoadMoreEnable(true);
-        ItemTouchHelperCallback callback = new ItemTouchHelperCallback(0,
-                ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT, this);
-        itemTouchHelper = new ItemTouchHelper(callback);
-        itemTouchHelper.attachToRecyclerView(recyclerView);
+    protected void insert(@NonNull AppDatabase database, @NonNull BookmarkExt row) {
+        database.bookmarkDao().insert(row);
+    }
+
+    @Override
+    protected int removedText() {
+        return R.string.bookmark_removed;
     }
 
     @Override
     protected long changeStamp() {
-        // bookmarked or unbookmarked on another screen: reload without a pull
+        // bookmarked or no longer bookmarked on another screen: read again without a pull
         return LocalChanges.bookmarksStamp();
-    }
-
-    @Override
-    protected boolean usesNetwork() {
-        return false;
-    }
-
-    @Override
-    protected void onReLoadData() {
-        mPresenter.loadBookmarks(1);
     }
 
     @Override
@@ -82,61 +81,21 @@ public class BookmarksFragment extends ListFragment<BookmarkPresenter, Bookmarks
     }
 
     @Override
+    protected void rowsShown() {
+        if (adapter.getItemCount() == 0 || !PrefUtils.isBookmarksTipAble()) return;
+        showOperationTip(R.string.bookmarks_tip);
+        PrefUtils.set(PrefUtils.BOOKMARKS_TIP_ABLE, false);
+    }
+
+    @Override
     public void onItemClick(int position, @NonNull View view) {
-        super.onItemClick(position, view);
-        BookmarkExt bookmark = adapter.getData().get(position);
-        if("user".equals(bookmark.getType())){
-            View userAvatar = view.findViewById(R.id.avatar);
-            ProfileActivity.show(getActivity(), userAvatar, bookmark.getUser().getLogin(),
-                    bookmark.getUser().getAvatarUrl());
+        BookmarkExt row = adapter.getData().get(position);
+        if ("user".equals(row.getType())) {
+            ProfileActivity.show(getActivity(), view.findViewById(R.id.avatar), row.getUser().getLogin(),
+                    row.getUser().getAvatarUrl());
         } else {
-            RepositoryActivity.show(getActivity(), bookmark.getRepository().getOwner().getLogin(),
-                    bookmark.getRepository().getName());
+            RepositoryActivity.show(getActivity(), row.getRepository().getOwner().getLogin(),
+                    row.getRepository().getName());
         }
     }
-
-    @Override
-    protected void onLoadMore(int page) {
-        super.onLoadMore(page);
-        mPresenter.loadBookmarks(page);
-    }
-
-    @Override
-    public void showBookmarks(ArrayList<BookmarkExt> bookmarks) {
-        adapter.setData(bookmarks);
-        postNotifyDataSetChanged();
-
-        if(bookmarks != null && bookmarks.size() > 0 && PrefUtils.isBookmarksTipAble()){
-            showOperationTip(R.string.bookmarks_tip);
-            PrefUtils.set(PrefUtils.BOOKMARKS_TIP_ABLE, false);
-        }
-    }
-
-    @Override
-    public void notifyItemAdded(int position) {
-        if(adapter.getData().size() == 1){
-            postNotifyDataSetChanged();
-        } else {
-            adapter.notifyItemInserted(position);
-        }
-    }
-
-    @Override
-    public boolean onItemMoved(int fromPosition, int toPosition) {
-        return false;
-    }
-
-    @Override
-    public void onItemSwiped(int position, int direction) {
-        mPresenter.removeBookmark(position);
-        if(adapter.getData().size() == 0){
-            postNotifyDataSetChanged();
-        } else {
-            adapter.notifyItemRemoved(position);
-        }
-        Snackbar.make(recyclerView, R.string.bookmark_removed, Snackbar.LENGTH_LONG)
-                .setAction(R.string.undo, v -> mPresenter.undoRemoveBookmark() )
-                .show();
-    }
-
 }

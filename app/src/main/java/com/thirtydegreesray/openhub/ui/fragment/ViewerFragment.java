@@ -2,44 +2,65 @@
 
 package com.thirtydegreesray.openhub.ui.fragment;
 
-import android.view.MenuInflater;
-import androidx.core.view.MenuProvider;
-import com.thirtydegreesray.openhub.util.PullRefresh;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.view.MenuProvider;
+
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.http.BlobLookup;
+import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.Loads;
+import com.thirtydegreesray.openhub.http.RepoService;
+import com.thirtydegreesray.openhub.http.error.HttpError;
+import com.thirtydegreesray.openhub.http.error.HttpErrorCode;
+import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerFragmentComponent;
-import com.thirtydegreesray.openhub.inject.module.FragmentModule;
-import com.thirtydegreesray.openhub.mvp.contract.IViewerContract;
+import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
-import com.thirtydegreesray.openhub.mvp.presenter.ViewerPresenter;
 import com.thirtydegreesray.openhub.ui.activity.ViewerActivity;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView;
 import com.thirtydegreesray.openhub.util.AppOpener;
+import com.thirtydegreesray.openhub.util.BlobRefs;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.GitHubHelper;
+import com.thirtydegreesray.openhub.util.GitHubLinks;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.StringUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
+
+import java.net.ConnectException;
+import java.net.NoRouteToHostException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
+import java.util.List;
+import java.util.Objects;
+import javax.net.ssl.SSLException;
+
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Single;
+import io.reactivex.rxjava3.disposables.Disposable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/19 15:59:55
  */
 
-public class ViewerFragment extends BaseFragment<ViewerPresenter>
-        implements IViewerContract.View,
-        CodeWebView.ContentChangedListener{
+public class ViewerFragment extends BaseFragment<IBaseContract.Presenter>
+        implements CodeWebView.ContentChangedListener{
 
     CodeWebView webView;
     ProgressBar loader;
@@ -47,6 +68,18 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     TextView problemText;
     Button problemAction;
     Button problemBrowser;
+
+    @AutoAccess ViewerActivity.ViewerType viewerType;
+    @AutoAccess FileModel fileModel;
+    @AutoAccess CommitFile commitFile;
+    @AutoAccess String title;
+    @AutoAccess String source;
+    @AutoAccess String imageUrl;
+
+    /** The text of the file (HTML for Markdown), null until it came. */
+    @Nullable private String fileText;
+    @Nullable private Disposable loading;
+    @Nullable private Disposable lookup;
 
     @AutoAccess boolean wrap = false;
     //store scroll y percent, recover position when needed
@@ -107,11 +140,6 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
 
     @Override
     protected void setupFragmentComponent(AppComponent appComponent) {
-        DaggerFragmentComponent.builder()
-                .appComponent(appComponent)
-                .fragmentModule(new FragmentModule(this))
-                .build()
-                .inject(this);
     }
 
     @Override
@@ -147,19 +175,19 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         MenuItem menuItemDownload = menu.findItem(R.id.action_download);
         MenuItem menuItemViewFile = menu.findItem(R.id.action_view_file);
         MenuItem menuItemRefresh = menu.findItem(R.id.action_refresh);
-        if(ViewerActivity.ViewerType.RepoFile.equals(mPresenter.getViewerType())) {
-            menuItem.setVisible(mPresenter.isCode() && !StringUtils.isBlank(mPresenter.getDownloadSource()));
+        if(ViewerActivity.ViewerType.RepoFile.equals(viewerType)) {
+            menuItem.setVisible(GitHubHelper.isCode(fileModel.getUrl()) && !StringUtils.isBlank(fileText));
             menuItem.setChecked(wrap);
-            menuItemDownload.setVisible(!StringUtils.isBlank(mPresenter.getFileModel().getDownloadUrl()));
+            menuItemDownload.setVisible(!StringUtils.isBlank(fileModel.getDownloadUrl()));
             menuItemViewFile.setVisible(false);
             menuItemRefresh.setVisible(true);
-        } else if(ViewerActivity.ViewerType.DiffFile.equals(mPresenter.getViewerType())){
+        } else if(ViewerActivity.ViewerType.DiffFile.equals(viewerType)){
             menuItem.setVisible(true);
             menuItem.setChecked(wrap);
             menuItemDownload.setVisible(false);
             menuItemViewFile.setVisible(true);
             menuItemRefresh.setVisible(false);
-        } else if(ViewerActivity.ViewerType.Image.equals(mPresenter.getViewerType())) {
+        } else if(ViewerActivity.ViewerType.Image.equals(viewerType)) {
             menuItem.setVisible(false);
             menuItemViewFile.setVisible(false);
             menuItemRefresh.setVisible(false);
@@ -171,10 +199,10 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
             item.setChecked(!item.isChecked());
             wrap = item.isChecked();
             PrefUtils.set(PrefUtils.CODE_WRAP, wrap);
-            if(ViewerActivity.ViewerType.RepoFile.equals(mPresenter.getViewerType())){
-                loadCode(mPresenter.getDownloadSource(), mPresenter.getExtension());
-            } else if(ViewerActivity.ViewerType.DiffFile.equals(mPresenter.getViewerType())){
-                loadDiffFile(mPresenter.getCommitFile().getPatch());
+            if(ViewerActivity.ViewerType.RepoFile.equals(viewerType)){
+                loadCode(fileText, GitHubHelper.getExtension(fileModel.getUrl()));
+            } else if(ViewerActivity.ViewerType.DiffFile.equals(viewerType)){
+                loadDiffFile(commitFile.getPatch());
             }
             return true;
         } else if(item.getItemId() == R.id.action_refresh){
@@ -184,15 +212,13 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         return false;
     }
 
-    @Override
-    public void loadImageUrl(@NonNull String url) {
+    private void loadImageUrl(@NonNull String url) {
         hideFileProblem();
         webView.loadImage(url);
         webView.setContentChangedListener(this);
     }
 
-    @Override
-    public void loadMdText(@NonNull String text, @NonNull String baseUrl) {
+    private void loadMdText(@NonNull String text, @Nullable String baseUrl) {
         hideFileProblem();
         webView.setMdSource(text, baseUrl);
         webView.setContentChangedListener(this);
@@ -200,8 +226,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         loader.setIndeterminate(false);
     }
 
-    @Override
-    public void loadCode(@NonNull String text, @Nullable String extension) {
+    private void loadCode(@NonNull String text, @Nullable String extension) {
         hideFileProblem();
         webView.setCodeSource(text, wrap, extension);
         webView.setContentChangedListener(this);
@@ -210,8 +235,12 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         loader.setIndeterminate(false);
     }
 
-    @Override
-    public void loadDiffFile(@NonNull String text) {
+    private void loadDiffFile(@Nullable String text) {
+        if (StringUtils.isBlank(text)) {
+            loader.setVisibility(View.GONE);
+            showFileProblem(getString(R.string.viewer_no_diff), null, null, commitFile.getBlobUrl());
+            return;
+        }
         webView.setDiffFileSource(text, wrap);
         webView.setContentChangedListener(this);
         getActivity().invalidateOptionsMenu();
@@ -219,16 +248,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         loader.setIndeterminate(false);
     }
 
-    @Override
-    public void loadHtmlSource(@NonNull String htmlSource) {
-        webView.setHtmlSource(htmlSource);
-        webView.setContentChangedListener(this);
-        loader.setVisibility(View.VISIBLE);
-        loader.setIndeterminate(false);
-    }
-
-    @Override
-    public void showFileProblem(@NonNull String text, @Nullable String actionLabel,
+    private void showFileProblem(@NonNull String text, @Nullable String actionLabel,
                                 @Nullable Runnable action, @Nullable String browserUrl) {
         if (problemLayout == null) return;
         problemText.setText(text);
@@ -253,8 +273,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         if (problemLayout != null) problemLayout.setVisibility(View.GONE);
     }
 
-    @Override
-    public void openFile(@NonNull FileModel file) {
+    private void openFile(@NonNull FileModel file) {
         if (getActivity() == null) return;
         String repoName = getActivity().getIntent() == null ? null
                 : getActivity().getIntent().getStringExtra("repoName");
@@ -262,29 +281,162 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         getActivity().finish();
     }
 
-    @Override
-    public void showLoading() {
+    private void showWaiting() {
         hideFileProblem();
-        super.showLoading();
         loader.setVisibility(View.VISIBLE);
         loader.setIndeterminate(true);
     }
 
+    // ---- a file of a repository
+
     @Override
-    public void hideLoading() {
-        super.hideLoading();
-        loader.setVisibility(View.GONE);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        switch (viewerType) {
+            case RepoFile: load(true); break;
+            case DiffFile: loadDiffFile(commitFile.getPatch()); break;
+            case Image: loadImageUrl(imageUrl); break;
+            case Code: loadCode(source, GitHubHelper.getExtension(title)); break;
+            default: loadMdText(source, null); break;
+        }
     }
 
+    /** @param keptFirst a file seen before is shown at once, and again if it is another one now */
+    private void load(boolean keptFirst) {
+        String url = fileModel.getUrl();
+        if (StringUtils.isBlank(url) || StringUtils.isBlank(fileModel.getHtmlUrl()) || GitHubHelper.isArchive(url)) {
+            loader.setVisibility(View.GONE);
+            pullDone();
+            showFileProblem(getString(StringUtils.isBlank(url) || !GitHubHelper.isArchive(url)
+                    ? R.string.url_invalid : R.string.view_archive_file_error), null, null, fileModel.getHtmlUrl());
+            return;
+        }
+        if (GitHubHelper.isImage(url)) {
+            loadImageUrl(fileModel.getDownloadUrl());
+            return;
+        }
+        stopLoading();
+        showWaiting();
+        RepoService service = GitHubApi.service(RepoService.class);
+        boolean markdown = GitHubHelper.isMarkdown(url);
+        fileText = keptFirst ? null : fileText;
+        loading = Loads.of(force -> Loads.text(markdown ? service.getFileAsHtmlStream(force, url)
+                        : service.getFileAsStream(force, url)), keptFirst)
+                .distinctUntilChanged((kept, now) -> Objects.equals(kept.body(), now.body()))
+                .subscribe(answer -> {
+                    fileText = answer.body();
+                    if (markdown) loadMdText(fileText, fileModel.getHtmlUrl());
+                    else loadCode(fileText, GitHubHelper.getExtension(url));
+                }, error -> {
+                    loader.setVisibility(View.GONE);
+                    pullDone();
+                    if (fileText != null && isOffline(error)) {
+                        // the kept file stays; only a reload the user asked for says why
+                        if (!keptFirst) showErrorToast(ErrorTexts.of(error));
+                        return;
+                    }
+                    explain(error);
+                });
+    }
+
+    private void stopLoading() {
+        if (loading != null) loading.dispose();
+        if (lookup != null) lookup.dispose();
+    }
+
+    @Override
+    public void onDestroyView() {
+        stopLoading();
+        super.onDestroyView();
+    }
+
+    /** Network trouble (no answer from GitHub), not an answer that says "no". */
+    private static boolean isOffline(@NonNull Throwable error) {
+        Throwable t = error;
+        for (int i = 0; t != null && i < 10; i++, t = t.getCause()) {
+            if (t instanceof UnknownHostException || t instanceof SocketTimeoutException
+                    || t instanceof ConnectException || t instanceof NoRouteToHostException
+                    || t instanceof SSLException) {
+                return true;
+            }
+            if (t instanceof HttpError && !(t instanceof HttpPageNoFoundError)
+                    && ((HttpError) t).getErrorCode() == HttpErrorCode.NO_CACHE_AND_NETWORK) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A file that could not be loaded: the reason in the page, and what can be done. */
+    private void explain(@NonNull Throwable error) {
+        String htmlUrl = fileModel.getHtmlUrl();
+        GitHubLinks.Blob blob = GitHubLinks.blob(htmlUrl);
+        if (isOffline(error)) {
+            showFileProblem(getString(R.string.viewer_offline), getString(R.string.splash_try_again),
+                    () -> load(false), null);
+        } else if (!(error instanceof HttpPageNoFoundError)) {
+            showFileProblem(getString(R.string.viewer_load_failed, ErrorTexts.of(error)),
+                    getString(R.string.splash_try_again), () -> load(false), htmlUrl);
+        } else if (blob == null) {
+            showFileProblem(getString(R.string.viewer_no_file_plain, fileModel.getPath() != null
+                    ? fileModel.getPath() : fileModel.getName()), null, null, htmlUrl);
+        } else {
+            showWaiting();
+            lookup = Single.fromCallable(() -> BlobLookup.resolve(blob))
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(answer -> {
+                        loader.setVisibility(View.GONE);
+                        explain(blob, answer);
+                    }, failed -> {
+                        loader.setVisibility(View.GONE);
+                        if (failed instanceof HttpPageNoFoundError) { // never asked twice
+                            showFileProblem(getString(R.string.viewer_load_failed, ErrorTexts.of(failed)),
+                                    null, null, htmlUrl);
+                        } else {
+                            explain(failed);
+                        }
+                    });
+        }
+    }
+
+    private void explain(@NonNull GitHubLinks.Blob blob, @NonNull BlobLookup.Answer answer) {
+        String repoName = blob.owner + "/" + blob.repo;
+        if (answer.noRepo) {
+            showFileProblem(getString(R.string.viewer_no_repo, repoName), null, null, blob.htmlUrl());
+            return;
+        }
+        List<String> s = answer.segments;
+        if (answer.refLength > 0) {
+            String ref = BlobRefs.join(s, 0, answer.refLength);
+            if (!ref.equals(blob.ref)) {
+                // the branch name has a "/" in it: the same link, read correctly
+                openFile(BlobLookup.fileAt(blob, ref, BlobRefs.join(s, answer.refLength, s.size())));
+                return;
+            }
+        }
+        String text = answer.refLength > 0 || BlobRefs.looksLikeSha(blob.ref)
+                ? getString(R.string.viewer_no_file, blob.path, blob.ref, repoName)
+                : getString(R.string.viewer_no_ref, blob.ref + "/" + blob.path, repoName);
+        String defaultBranch = answer.defaultBranch;
+        if (defaultBranch == null || defaultBranch.equals(blob.ref)) {
+            showFileProblem(text, null, null, blob.htmlUrl());
+        } else {
+            showFileProblem(text, getString(R.string.viewer_open_default_branch),
+                    () -> openFile(BlobLookup.fileAt(blob, defaultBranch, blob.path)), blob.htmlUrl());
+        }
+    }
+
+    // ---- page
+
     public void refresh() {
-        mPresenter.load(true);
+        load(false);
     }
 
     /** Pull down reloads a file of a repository (other kinds of pages have nothing to reload). */
     @Override
     protected PullRefresh createPullRefresh(@NonNull View root) {
-        if (mPresenter == null
-                || !ViewerActivity.ViewerType.RepoFile.equals(mPresenter.getViewerType())) {
+        if (!ViewerActivity.ViewerType.RepoFile.equals(viewerType)) {
             return null;
         }
         return PullRefresh.wrap(root, this::refresh).scrollTarget(webView).follow(loader);

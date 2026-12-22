@@ -2,19 +2,9 @@
 
 package com.thirtydegreesray.openhub.ui.activity;
 
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.util.HelpPage;
-
 import android.content.Intent;
 import android.content.res.TypedArray;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import com.google.android.material.tabs.TabLayout;
-import androidx.fragment.app.Fragment;
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.widget.AppCompatImageView;
-import androidx.appcompat.widget.Toolbar;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -22,19 +12,22 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.widget.AppCompatImageView;
+import androidx.appcompat.widget.Toolbar;
+import androidx.fragment.app.Fragment;
+
+import com.google.android.material.tabs.TabLayout;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
-import com.thirtydegreesray.openhub.ui.widget.MainMenuDrawer;
 import com.thirtydegreesray.openhub.dao.AuthUser;
+import com.thirtydegreesray.openhub.http.core.AppRetrofit;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerActivityComponent;
-import com.thirtydegreesray.openhub.inject.module.ActivityModule;
-import com.thirtydegreesray.openhub.mvp.contract.IMainContract;
+import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.User;
 import com.thirtydegreesray.openhub.mvp.model.filter.RepositoriesFilter;
-import com.thirtydegreesray.openhub.mvp.presenter.MainPresenter;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseDrawerActivity;
 import com.thirtydegreesray.openhub.ui.fragment.ActivityFragment;
 import com.thirtydegreesray.openhub.ui.fragment.BookmarksFragment;
@@ -43,18 +36,24 @@ import com.thirtydegreesray.openhub.ui.fragment.RepositoriesFragment;
 import com.thirtydegreesray.openhub.ui.fragment.TopicsFragment;
 import com.thirtydegreesray.openhub.ui.fragment.TraceFragment;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
+import com.thirtydegreesray.openhub.ui.widget.MainMenuDrawer;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.AppUpdater;
+import com.thirtydegreesray.openhub.util.HelpPage;
+import com.thirtydegreesray.openhub.util.InboxSurfaces;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.util.SignOut;
 import com.thirtydegreesray.openhub.util.StringUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 
-public class MainActivity extends BaseDrawerActivity<MainPresenter>
-        implements IMainContract.View {
+public class MainActivity extends BaseDrawerActivity<IBaseContract.Presenter> {
 
     Toolbar toolbar;
     TabLayout tabLayout;
@@ -98,18 +97,8 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     }
 
 
-    /**
-     * 依赖注入的入口
-     *
-     * @param appComponent appComponent
-     */
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
-        DaggerActivityComponent.builder()
-                .appComponent(appComponent)
-                .activityModule(new ActivityModule(getActivity()))
-                .build()
-                .inject(this);
     }
 
     @Override
@@ -142,7 +131,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         if (savedInstanceState == null) AppUpdater.checkOnStart(this);
         updateStartDrawerContent(R.menu.activity_main_drawer);
         removeEndDrawer();
-        if (mPresenter.isFirstUseAndNoNewsUser()) {
+        if (startsWithoutNews()) {
             selectedPage = R.id.nav_public_news;
             homePage = selectedPage;
             updateFragmentByNavId(selectedPage);
@@ -451,11 +440,6 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         }
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-    }
-
     private boolean isManageAccount = false;
     private void toggleAccountLay(){
         isManageAccount = !isManageAccount;
@@ -471,12 +455,12 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
 
         if(!isAccountsAdded){
             isAccountsAdded = true;
-            List<AuthUser> users = mPresenter.getLoggedUserList();
+            List<AuthUser> users = otherAccounts();
             for(AuthUser user : users){
-                MenuItem menuItem = menu.add(R.id.manage_accounts, Menu.NONE, 1, user.getLoginId())
+                menu.add(R.id.manage_accounts, Menu.NONE, 1, user.getLoginId())
                         .setIcon(R.drawable.ic_menu_person)
                         .setOnMenuItemClickListener(item -> {
-                            mPresenter.toggleAccount(item.getTitle().toString());
+                            switchAccount(item.getTitle().toString());
                             return true;
                         });
             }
@@ -492,8 +476,38 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
 
     }
 
-    @Override
-    public void restartApp() {
+    /** The first start of someone who follows nobody and has nothing: News would be empty. */
+    private boolean startsWithoutNews() {
+        User user = AppData.INSTANCE.getLoggedUser();
+        if (user.getFollowing() != 0 || user.getPublicRepos() != 0 || user.getPublicGists() != 0
+                || !PrefUtils.isFirstUse()) {
+            return false;
+        }
+        PrefUtils.set(PrefUtils.FIRST_USE, false);
+        return true;
+    }
+
+    /** The accounts on the phone without the one in use. */
+    @NonNull
+    private List<AuthUser> otherAccounts() {
+        List<AuthUser> others = new ArrayList<>();
+        String me = AppData.INSTANCE.getLoggedUser().getLogin();
+        for (AuthUser account : getAppComponent().getDatabase().authUserDao().loadAll()) {
+            if (!me.equalsIgnoreCase(account.getLoginId())) others.add(account);
+        }
+        return others;
+    }
+
+    private void switchAccount(@NonNull String login) {
+        getAppComponent().getDatabase().authUserDao().select(login);
+        AppRetrofit.INSTANCE.clearClients();
+        InboxSurfaces.accountChanged();
+        AppData.INSTANCE.setAuthUser(null);
+        AppData.INSTANCE.setLoggedUser(null);
+        restartApp();
+    }
+
+    private void restartApp() {
         getActivity().finishAffinity();
         Intent intent = new Intent(getActivity(), SplashActivity.class);
         startActivity(intent);
@@ -506,7 +520,8 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
                 .setMessage(R.string.logout_warning)
                 .setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss())
                 .setPositiveButton(R.string.logout, (dialog, which) -> {
-                    mPresenter.logout();
+                    SignOut.signOut(getAppComponent().getDatabase());
+                    restartApp();
                 })
                 .show();
     }

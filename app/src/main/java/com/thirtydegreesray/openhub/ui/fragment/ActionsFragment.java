@@ -2,49 +2,60 @@ package com.thirtydegreesray.openhub.ui.fragment;
 
 import android.os.Bundle;
 import android.text.InputType;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.BaseAdapter;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerFragmentComponent;
-import com.thirtydegreesray.openhub.inject.module.FragmentModule;
-import com.thirtydegreesray.openhub.mvp.contract.IActionsContract;
-import com.thirtydegreesray.openhub.mvp.model.Artifact;
+import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.mvp.model.Workflow;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowRun;
-import com.thirtydegreesray.openhub.mvp.presenter.ActionsPresenter;
+import com.thirtydegreesray.openhub.mvp.model.WorkflowRunsResult;
 import com.thirtydegreesray.openhub.ui.activity.ActionsActivity;
 import com.thirtydegreesray.openhub.ui.activity.WorkflowRunActivity;
 import com.thirtydegreesray.openhub.ui.adapter.ActionsAdapter;
-import com.thirtydegreesray.openhub.ui.fragment.base.ListFragment;
+import com.thirtydegreesray.openhub.ui.fragment.base.PagedListFragment;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.RunChanges;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.WindowUtil;
+import com.thirtydegreesray.openhub.util.WorkflowChanges;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import io.reactivex.rxjava3.core.Observable;
+import okhttp3.ResponseBody;
+import retrofit2.Response;
+
 /**
- * Workflow runs of a repository. Tap a run to see and download its artifacts,
- * long tap to open it on GitHub.
+ * Workflow runs of a repository. Tap a run to see it with its artifacts, long tap to open it
+ * on GitHub.
  */
-public class ActionsFragment extends ListFragment<ActionsPresenter, ActionsAdapter>
-        implements IActionsContract.View {
+public class ActionsFragment extends PagedListFragment<WorkflowRun, ActionsAdapter> {
+
+    @AutoAccess String owner;
+    @AutoAccess String repo;
+    @AutoAccess String defaultBranch;
+    @AutoAccess boolean successfulOnly;
+    /** 0 = all workflows */
+    @AutoAccess long workflowId;
+    @AutoAccess String workflowName;
+
+    @Nullable private ArrayList<Workflow> workflows;
+    /** WorkflowChanges.stamp() when {@link #workflows} was asked for */
+    private long workflowsStamp;
 
     public static ActionsFragment create(@NonNull String owner, @NonNull String repo,
                                          @Nullable String defaultBranch) {
@@ -54,41 +65,30 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, ActionsAdapt
         return fragment;
     }
 
+    @NonNull
+    private static RepoService service() {
+        return GitHubApi.service(RepoService.class);
+    }
+
+    @NonNull
     @Override
-    protected int getLayoutId() {
-        return R.layout.fragment_list;
+    protected ActionsAdapter createAdapter() {
+        return new ActionsAdapter(requireContext(), this);
+    }
+
+    @NonNull
+    @Override
+    protected Observable<Response<ArrayList<WorkflowRun>>> request(boolean forceNetwork, int page) {
+        String status = successfulOnly ? "success" : null;
+        return listIn(workflowId == 0 ? service().getWorkflowRuns(forceNetwork, owner, repo, status, page)
+                        : service().getWorkflowRunsOf(forceNetwork, owner, repo, workflowId, status, page),
+                WorkflowRunsResult::getWorkflowRuns);
     }
 
     @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
-        DaggerFragmentComponent.builder()
-                .appComponent(appComponent)
-                .fragmentModule(new FragmentModule(this))
-                .build()
-                .inject(this);
-    }
-
-    @Override
-    protected void initFragment(Bundle savedInstanceState) {
-        super.initFragment(savedInstanceState);
-        setLoadMoreEnable(true);
-    }
-
-    @Override
-    public void showRuns(ArrayList<WorkflowRun> runs) {
-        adapter.setData(runs);
-        postNotifyDataSetChanged();
-    }
-
-    @Override
-    protected void onReLoadData() {
-        mPresenter.loadRuns(1, true);
-    }
-
-    @Override
-    protected void onLoadMore(int page) {
-        super.onLoadMore(page);
-        mPresenter.loadRuns(page, false);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        if (workflowName != null) showFilter();
     }
 
     @Override
@@ -98,10 +98,9 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, ActionsAdapt
 
     @Override
     public void onItemClick(int position, @NonNull View view) {
-        super.onItemClick(position, view);
         WorkflowRun run = adapter.getData().get(position);
-        startActivity(WorkflowRunActivity.createIntent(requireContext(), mPresenter.getOwner(),
-                mPresenter.getRepoName(), run.getId()));
+        startActivity(WorkflowRunActivity.createIntent(requireContext(), owner,
+                repo, run.getId()));
     }
 
     @Override
@@ -122,89 +121,40 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, ActionsAdapt
     }
 
     public void setSuccessfulOnly(boolean successfulOnly) {
-        if (mPresenter != null) mPresenter.setSuccessfulOnly(successfulOnly);
+        if (this.successfulOnly == successfulOnly) return;
+        this.successfulOnly = successfulOnly;
+        restart();
     }
 
     public boolean isSuccessfulOnly() {
-        return mPresenter != null && mPresenter.isSuccessfulOnly();
-    }
-
-    @Override
-    public void showArtifacts(final WorkflowRun run, final ArrayList<Artifact> artifacts) {
-        if (getActivity() == null) return;
-        String title = StringUtils.isBlank(run.getName()) ? "#" + run.getRunNumber()
-                : run.getName() + " #" + run.getRunNumber();
-        AlertDialog.Builder builder = new ScreenDialog.Builder(getActivity())
-                .setTitle(title)
-                .setNegativeButton(R.string.close, null)
-                .setNeutralButton(R.string.open_in_browser, (dialog, which) ->
-                        AppOpener.openInCustomTabsOrBrowser(getActivity(), run.getHtmlUrl()));
-        if (artifacts.isEmpty()) {
-            builder.setMessage(R.string.actions_no_artifacts);
-        } else {
-            builder.setAdapter(new ArtifactListAdapter(artifacts),
-                    (dialog, which) -> downloadArtifact(run, artifacts.get(which)));
-        }
-        builder.show();
-    }
-
-    /** Artifact rows: name, size (or "expired") and a download arrow. */
-    private class ArtifactListAdapter extends BaseAdapter {
-        private final ArrayList<Artifact> artifacts;
-
-        ArtifactListAdapter(ArrayList<Artifact> artifacts) {
-            this.artifacts = artifacts;
-        }
-
-        @Override
-        public int getCount() {
-            return artifacts.size();
-        }
-
-        @Override
-        public Object getItem(int position) {
-            return artifacts.get(position);
-        }
-
-        @Override
-        public long getItemId(int position) {
-            return artifacts.get(position).getId();
-        }
-
-        @Override
-        public boolean isEnabled(int position) {
-            return !artifacts.get(position).isExpired();
-        }
-
-        @Override
-        public View getView(int position, View convertView, ViewGroup parent) {
-            View row = convertView != null ? convertView : LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.layout_item_artifact, parent, false);
-            Artifact artifact = artifacts.get(position);
-            ((TextView) row.findViewById(R.id.artifact_name)).setText(artifact.getName());
-            ((TextView) row.findViewById(R.id.artifact_size)).setText(artifact.isExpired()
-                    ? getString(R.string.actions_artifact_expired)
-                    : StringUtils.getSizeString(artifact.getSizeInBytes()));
-            ImageView download = row.findViewById(R.id.artifact_download);
-            download.setVisibility(artifact.isExpired() ? View.INVISIBLE : View.VISIBLE);
-            row.setAlpha(artifact.isExpired() ? 0.5f : 1f);
-            return row;
-        }
+        return successfulOnly;
     }
 
     // ---- workflows ----
 
     /** From the Workflows screen ("Show runs"). */
     public void selectWorkflow(long workflowId, @Nullable String workflowName) {
-        if (mPresenter != null) mPresenter.selectWorkflow(workflowId, workflowName);
+        if (this.workflowId == workflowId) return;
+        this.workflowId = workflowId;
+        this.workflowName = workflowId == 0 ? null : workflowName;
+        showFilter();
+        restart();
     }
 
     public void pickWorkflow(boolean forRun) {
-        if (mPresenter != null) mPresenter.pickWorkflow(forRun);
+        if (workflows != null && workflowsStamp == WorkflowChanges.stamp()) {
+            showWorkflowPicker(workflows, forRun);
+            return;
+        }
+        long asked = WorkflowChanges.stamp();
+        perform(() -> GitHubApi.call(service().getWorkflows(true, owner, repo)), answer -> {
+            workflows = answer.getWorkflows();
+            workflowsStamp = asked;
+            showWorkflowPicker(workflows, forRun);
+        });
     }
 
-    @Override
-    public void showWorkflowPicker(final ArrayList<Workflow> workflows, final boolean forRun) {
+    private void showWorkflowPicker(final ArrayList<Workflow> workflows, final boolean forRun) {
         if (getActivity() == null) return;
         if (workflows.isEmpty()) {
             showInfoToast(getString(R.string.actions_no_workflows));
@@ -223,11 +173,12 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, ActionsAdapt
                 .setTitle(forRun ? R.string.actions_run_workflow : R.string.actions_filter_workflow)
                 .setItems(items, (dialog, which) -> {
                     if (!forRun && which == 0) {
-                        mPresenter.selectWorkflow(null);
+                        selectWorkflow(0, null);
                     } else if (forRun) {
                         showRunDialog(workflows.get(which));
                     } else {
-                        mPresenter.selectWorkflow(workflows.get(which - offset));
+                        Workflow picked = workflows.get(which - offset);
+                        selectWorkflow(picked.getId(), picked.getName());
                     }
                 })
                 .setNegativeButton(R.string.cancel, null)
@@ -243,7 +194,7 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, ActionsAdapt
         final EditText refEt = new com.thirtydegreesray.openhub.ui.widget.OhEditText(getActivity());
         refEt.setSingleLine(true);
         refEt.setHint(R.string.actions_branch);
-        refEt.setText(mPresenter.getDefaultBranch());
+        refEt.setText(defaultBranch);
         content.addView(refEt);
 
         final EditText inputsEt = new com.thirtydegreesray.openhub.ui.widget.OhEditText(getActivity());
@@ -260,9 +211,9 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, ActionsAdapt
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.actions_run, (dialog, which) -> {
                     String ref = refEt.getText().toString().trim();
-                    if (ref.isEmpty()) ref = mPresenter.getDefaultBranch();
+                    if (ref.isEmpty()) ref = defaultBranch;
                     if (StringUtils.isBlank(ref)) ref = "main";
-                    mPresenter.dispatchWorkflow(workflow, ref, parseInputs(inputsEt.getText().toString()));
+                    dispatch(workflow, ref, parseInputs(inputsEt.getText().toString()));
                 })
                 .show();
     }
@@ -278,25 +229,43 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, ActionsAdapt
         return inputs;
     }
 
-    @Override
-    public void onWorkflowFilterChanged(@Nullable String workflowName) {
+    private void showFilter() {
         if (getActivity() instanceof ActionsActivity) {
             ((ActionsActivity) getActivity()).onWorkflowFilterChanged(workflowName);
         }
     }
 
-    @Override
-    public void onWorkflowDispatched(@NonNull String workflowName, @NonNull String ref, long runId) {
+    private void dispatch(@NonNull Workflow workflow, @NonNull String ref, @NonNull Map<String, String> inputs) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("ref", ref);
+        if (!inputs.isEmpty()) body.put("inputs", inputs);
+        perform(() -> runId(GitHubApi.call(service().dispatchWorkflow(owner, repo, workflow.getId(), body))),
+                runId -> onDispatched(workflow.getName(), ref, runId));
+    }
+
+    /** The id of the started run: {"workflow_run_id", "run_url", "html_url"}, or 0 (old 204). */
+    private static long runId(@Nullable ResponseBody answer) {
+        if (answer == null) return 0;
+        try (ResponseBody body = answer) {
+            JsonObject json = JsonParser.parseString(body.string()).getAsJsonObject();
+            return json.has("workflow_run_id") && !json.get("workflow_run_id").isJsonNull()
+                    ? json.get("workflow_run_id").getAsLong() : 0;
+        } catch (Exception e) {
+            return 0; // the run was started all the same
+        }
+    }
+
+    private void onDispatched(@NonNull String workflowName, @NonNull String ref, long runId) {
         showSuccessToast(getString(R.string.actions_workflow_started, workflowName, ref));
         if (runId > 0 && getActivity() != null) {
             // straight to the new run, it updates itself while it runs
             startActivity(com.thirtydegreesray.openhub.ui.activity.WorkflowRunActivity.createIntent(
-                    getActivity(), mPresenter.getOwner(), mPresenter.getRepoName(), runId));
+                    getActivity(), owner, repo, runId));
         }
         if (getContext() != null) {
             // announce the end of the run, even if the user leaves the app
             com.thirtydegreesray.openhub.util.ActionsWatcher.followOnce(getContext(),
-                    mPresenter.getOwner() + "/" + mPresenter.getRepoName());
+                    owner + "/" + repo);
             if (getActivity() instanceof ActionsActivity) {
                 ((ActionsActivity) getActivity()).askNotificationPermission();
             }
@@ -304,19 +273,8 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, ActionsAdapt
         // the new run shows up in the API after a few seconds
         if (recyclerView != null) {
             recyclerView.postDelayed(() -> {
-                if (mPresenter != null && isAdded()) mPresenter.loadRuns(1, true);
+                if (started()) reload();
             }, 4000);
         }
     }
-
-    private void downloadArtifact(WorkflowRun run, Artifact artifact) {
-        if (artifact.isExpired()) {
-            showWarningToast(getString(R.string.actions_artifact_expired));
-            return;
-        }
-        String fileName = mPresenter.getRepoName() + "-" + artifact.getName()
-                + "-run" + run.getRunNumber() + ".zip";
-        AppOpener.startDownload(getActivity(), artifact.getArchiveDownloadUrl(), fileName);
-    }
-
 }

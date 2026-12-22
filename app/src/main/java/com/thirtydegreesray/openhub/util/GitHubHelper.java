@@ -1,8 +1,9 @@
 package com.thirtydegreesray.openhub.util;
 
+import android.webkit.MimeTypeMap;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import android.webkit.MimeTypeMap;
 
 import java.util.regex.Pattern;
 
@@ -60,6 +61,11 @@ public class GitHubHelper {
                 return true;
         }
         return false;
+    }
+
+    /** A file that is shown as text with its lines. */
+    public static boolean isCode(String url) {
+        return !isArchive(url) && !isImage(url) && !isMarkdown(url);
     }
 
     public static boolean isMarkdown(@Nullable String name) {

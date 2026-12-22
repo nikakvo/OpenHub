@@ -16,11 +16,8 @@ import com.thirtydegreesray.openhub.util.StringUtils;
 
 import java.util.List;
 
-import javax.inject.Inject;
-
 public class GistsAdapter extends BaseAdapter<GistsAdapter.ViewHolder, Gist> {
 
-    @Inject
     public GistsAdapter(Context context, BaseFragment fragment) {
         super(context, fragment);
     }

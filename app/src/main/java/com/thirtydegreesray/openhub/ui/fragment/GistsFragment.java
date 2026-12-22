@@ -1,32 +1,34 @@
 package com.thirtydegreesray.openhub.ui.fragment;
 
-import android.os.Bundle;
 import android.view.View;
 
 import androidx.annotation.NonNull;
 
+import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerFragmentComponent;
-import com.thirtydegreesray.openhub.inject.module.FragmentModule;
-import com.thirtydegreesray.openhub.mvp.contract.IGistsContract;
+import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.UserService;
 import com.thirtydegreesray.openhub.mvp.model.Gist;
-import com.thirtydegreesray.openhub.mvp.presenter.GistsPresenter;
+import com.thirtydegreesray.openhub.mvp.model.User;
 import com.thirtydegreesray.openhub.ui.activity.GistActivity;
 import com.thirtydegreesray.openhub.ui.adapter.GistsAdapter;
-import com.thirtydegreesray.openhub.ui.fragment.base.ListFragment;
+import com.thirtydegreesray.openhub.ui.fragment.base.PagedListFragment;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.GistChanges;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
 
-/**
- * Gists of a user, or the gists the logged in user starred. Tap: the gist screen,
- * long tap: open the gist on GitHub.
- */
-public class GistsFragment extends ListFragment<GistsPresenter, GistsAdapter>
-        implements IGistsContract.View {
+import io.reactivex.rxjava3.core.Observable;
+import retrofit2.Response;
+
+/** The gists of a user (secret ones only of the signed-in user), or the ones the user starred. */
+public class GistsFragment extends PagedListFragment<Gist, GistsAdapter> {
+
+    @AutoAccess String user;
+    /** The gists the signed-in user starred, instead of the gists of {@link #user}. */
+    @AutoAccess boolean starred;
 
     public static GistsFragment create(@NonNull String user, boolean starred) {
         GistsFragment fragment = new GistsFragment();
@@ -34,41 +36,29 @@ public class GistsFragment extends ListFragment<GistsPresenter, GistsAdapter>
         return fragment;
     }
 
+    @NonNull
     @Override
-    protected int getLayoutId() {
-        return R.layout.fragment_list;
+    protected GistsAdapter createAdapter() {
+        return new GistsAdapter(requireContext(), this);
+    }
+
+    private boolean mine() {
+        User me = AppData.INSTANCE.getLoggedUser();
+        return me != null && me.getLogin().equalsIgnoreCase(user);
+    }
+
+    @NonNull
+    @Override
+    protected Observable<Response<ArrayList<Gist>>> request(boolean forceNetwork, int page) {
+        UserService service = GitHubApi.service(UserService.class);
+        if (starred) return service.getStarredGists(forceNetwork, page);
+        return mine() ? service.getMyGists(forceNetwork, page) : service.getUserGists(forceNetwork, user, page);
     }
 
     @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
-        DaggerFragmentComponent.builder()
-                .appComponent(appComponent)
-                .fragmentModule(new FragmentModule(this))
-                .build()
-                .inject(this);
-    }
-
-    @Override
-    protected void initFragment(Bundle savedInstanceState) {
-        super.initFragment(savedInstanceState);
-        setLoadMoreEnable(true);
-    }
-
-    @Override
-    public void showGists(ArrayList<Gist> gists) {
-        adapter.setData(gists);
-        postNotifyDataSetChanged();
-    }
-
-    @Override
-    protected void onReLoadData() {
-        mPresenter.loadGists(1, true);
-    }
-
-    @Override
-    protected void onLoadMore(int page) {
-        super.onLoadMore(page);
-        mPresenter.loadGists(page, false);
+    protected long changeStamp() {
+        // created, edited, deleted, starred or forked on the gist screens
+        return GistChanges.stamp();
     }
 
     @Override
@@ -78,14 +68,7 @@ public class GistsFragment extends ListFragment<GistsPresenter, GistsAdapter>
 
     @Override
     public void onItemClick(int position, @NonNull View view) {
-        super.onItemClick(position, view);
         startActivity(GistActivity.createIntent(requireContext(), adapter.getData().get(position).getId()));
-    }
-
-    @Override
-    protected long changeStamp() {
-        // created, edited, deleted, starred or forked on the gist screens
-        return GistChanges.stamp();
     }
 
     @Override

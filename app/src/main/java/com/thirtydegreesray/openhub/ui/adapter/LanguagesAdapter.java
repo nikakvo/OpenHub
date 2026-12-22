@@ -2,10 +2,11 @@ package com.thirtydegreesray.openhub.ui.adapter;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.AppCompatImageView;
 import android.view.View;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatImageView;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.model.TrendingLanguage;
@@ -14,8 +15,6 @@ import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.util.LanguageColorsHelper;
 
-import javax.inject.Inject;
-
 
 /**
  * Created by ThirtyDegreesRay on 2017/11/28 18:45:27
@@ -23,7 +22,6 @@ import javax.inject.Inject;
 
 public class LanguagesAdapter extends BaseAdapter<LanguagesAdapter.ViewHolder, TrendingLanguage> {
 
-    @Inject
     public LanguagesAdapter(Context context, BaseFragment fragment) {
         super(context, fragment);
     }

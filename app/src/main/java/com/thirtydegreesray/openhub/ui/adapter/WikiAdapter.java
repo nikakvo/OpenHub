@@ -1,17 +1,16 @@
 package com.thirtydegreesray.openhub.ui.adapter;
 
 import android.content.Context;
-import androidx.annotation.NonNull;
 import android.view.View;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.model.WikiModel;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
-
-import javax.inject.Inject;
 
 
 /**
@@ -20,7 +19,6 @@ import javax.inject.Inject;
 
 public class WikiAdapter extends BaseAdapter<WikiAdapter.ViewHolder, WikiModel> {
 
-    @Inject
     public WikiAdapter(Context context, BaseFragment fragment) {
         super(context, fragment);
     }

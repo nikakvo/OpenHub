@@ -1,78 +1,69 @@
 package com.thirtydegreesray.openhub.ui.fragment;
 
-import android.view.MenuInflater;
-import android.view.Menu;
-import androidx.annotation.Nullable;
-import androidx.core.view.MenuProvider;
 import android.app.Activity;
+import android.content.Context;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import com.google.android.material.snackbar.Snackbar;
-import androidx.recyclerview.widget.ItemTouchHelper;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.EditText;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.view.MenuProvider;
+import androidx.recyclerview.widget.ItemTouchHelper;
+
+import com.google.android.material.snackbar.Snackbar;
+import com.thirtydegreesray.openhub.AppConfig;
+import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerFragmentComponent;
-import com.thirtydegreesray.openhub.inject.module.FragmentModule;
-import com.thirtydegreesray.openhub.mvp.contract.ILanguagesEditorContract;
+import com.thirtydegreesray.openhub.http.GitHubWebPageService;
+import com.thirtydegreesray.openhub.http.Loads;
+import com.thirtydegreesray.openhub.http.core.AppRetrofit;
 import com.thirtydegreesray.openhub.mvp.model.TrendingLanguage;
-import com.thirtydegreesray.openhub.mvp.presenter.LanguagesEditorPresenter;
 import com.thirtydegreesray.openhub.ui.activity.LanguagesEditorActivity;
 import com.thirtydegreesray.openhub.ui.adapter.LanguagesAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.ItemTouchHelperCallback;
-import com.thirtydegreesray.openhub.ui.fragment.base.ListFragment;
+import com.thirtydegreesray.openhub.ui.fragment.base.PagedListFragment;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.util.TrendingLanguages;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
+import io.reactivex.rxjava3.core.Observable;
+import retrofit2.Response;
 
-/**
- * Created by ThirtyDegreesRay on 2017/11/28 18:57:52
- */
+/** The languages of Trending: put in order and removed (Sort), or picked from all (Choose). */
+public class LanguagesEditorFragment extends PagedListFragment<TrendingLanguage, LanguagesAdapter>
+        implements ItemTouchHelperCallback.ItemGestureListener {
 
-public class LanguagesEditorFragment extends ListFragment<LanguagesEditorPresenter, LanguagesAdapter>
-        implements ILanguagesEditorContract.View, ItemTouchHelperCallback.ItemGestureListener{
+    @AutoAccess LanguagesEditorActivity.LanguageEditorMode mode;
+    /** What the Sort screen has at the moment; the Choose screen starts with it. */
+    @AutoAccess ArrayList<TrendingLanguage> selectedLanguages;
 
-    public static LanguagesEditorFragment create(@NonNull LanguagesEditorActivity.LanguageEditorMode mode){
-        LanguagesEditorFragment fragment = new LanguagesEditorFragment();
-        fragment.setArguments(BundleHelper.builder().put("mode", mode).build());
-        return fragment;
+    private EditText searchEditText;
+    @NonNull private String search = "";
+
+    public static LanguagesEditorFragment create(@NonNull LanguagesEditorActivity.LanguageEditorMode mode) {
+        return createForChoose(mode, new ArrayList<>());
     }
 
     public static LanguagesEditorFragment createForChoose(@NonNull LanguagesEditorActivity.LanguageEditorMode mode,
-            @NonNull ArrayList<TrendingLanguage> selectedLanguages){
+                                                          @NonNull ArrayList<TrendingLanguage> selectedLanguages) {
         LanguagesEditorFragment fragment = new LanguagesEditorFragment();
         fragment.setArguments(BundleHelper.builder().put("mode", mode)
                 .put("selectedLanguages", selectedLanguages).build());
         return fragment;
     }
 
-    private ItemTouchHelper itemTouchHelper;
-    EditText searchEditText;
-
-    @Override
-    protected void initFragment(Bundle savedInstanceState) {
-        super.initFragment(savedInstanceState);
-        setCanLoadMore(false);
-        if(LanguagesEditorActivity.LanguageEditorMode.Sort.equals(mPresenter.getMode())){
-            ItemTouchHelperCallback callback = new ItemTouchHelperCallback(
-                    ItemTouchHelper.UP | ItemTouchHelper.DOWN,
-                    ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT, this);
-            itemTouchHelper = new ItemTouchHelper(callback);
-            itemTouchHelper.attachToRecyclerView(recyclerView);
-            if(PrefUtils.isLanguagesEditorTipAble()){
-                showOperationTip(R.string.languages_editor_tip);
-                PrefUtils.set(PrefUtils.LANGUAGES_EDITOR_TIP_ABLE, false);
-            }
-        }
-        addVerticalDivider();
-        initSearchEditText();
+    private boolean sorts() {
+        return mode == LanguagesEditorActivity.LanguageEditorMode.Sort;
     }
 
     @Override
@@ -81,49 +72,155 @@ public class LanguagesEditorFragment extends ListFragment<LanguagesEditorPresent
     }
 
     @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
-        DaggerFragmentComponent.builder()
-                .appComponent(appComponent)
-                .fragmentModule(new FragmentModule(this))
-                .build()
-                .inject(this);
+    protected void bindViews(@NonNull View root) {
+        super.bindViews(root);
+        searchEditText = root.findViewById(R.id.search_edit_text);
+    }
+
+    @NonNull
+    @Override
+    protected LanguagesAdapter createAdapter() {
+        return new LanguagesAdapter(requireContext(), this);
     }
 
     @Override
-    protected void onReLoadData() {
-        mPresenter.loadLanguages();
+    protected void initFragment(Bundle savedInstanceState) {
+        super.initFragment(savedInstanceState);
+        addVerticalDivider();
+        if (!sorts()) return;
+        searchEditText.setVisibility(View.GONE);
+        new ItemTouchHelper(new ItemTouchHelperCallback(ItemTouchHelper.UP | ItemTouchHelper.DOWN,
+                ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT, this)).attachToRecyclerView(recyclerView);
+    }
+
+    @Override
+    public void onViewStateRestored(@Nullable Bundle savedInstanceState) {
+        super.onViewStateRestored(savedInstanceState);
+        if (sorts()) return;
+        // after a rotation the text is back by now
+        search(searchEditText.getText().toString());
+        searchEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                search(s.toString());
+            }
+        });
+    }
+
+    private void search(@NonNull String text) {
+        search = text.trim().toLowerCase(Locale.ROOT);
+        visibleChanged();
+    }
+
+    // ---- list
+
+    @NonNull
+    @Override
+    protected Observable<Response<ArrayList<TrendingLanguage>>> request(boolean forceNetwork, int page) {
+        Context context = requireContext();
+        if (sorts()) {
+            return Loads.answer(() -> TrendingLanguages.chosen(context, getAppComponent().getDatabase()));
+        }
+        return listIn(Loads.text(AppRetrofit.INSTANCE.getRetrofit(AppConfig.GITHUB_BASE_URL,
+                        AppData.INSTANCE.getAccessToken(), false)
+                .create(GitHubWebPageService.class).getTrendingLanguages()), html -> {
+            ArrayList<TrendingLanguage> all = TrendingLanguages.read(context, html);
+            for (TrendingLanguage language : all) language.setSelected(selectedLanguages.contains(language));
+            return all;
+        });
+    }
+
+    @Override
+    protected boolean paged() {
+        return false;
+    }
+
+    @Override
+    protected boolean keepsAnswers() {
+        return false;
+    }
+
+    @Override
+    protected boolean usesNetwork() {
+        return !sorts();
+    }
+
+    @NonNull
+    @Override
+    protected ArrayList<TrendingLanguage> visible(@NonNull ArrayList<TrendingLanguage> items) {
+        if (search.isEmpty()) return items;
+        ArrayList<TrendingLanguage> found = new ArrayList<>();
+        for (TrendingLanguage language : items) {
+            if (language.getName().toLowerCase(Locale.ROOT).contains(search)) found.add(language);
+        }
+        return found;
+    }
+
+    @Override
+    protected void rowsShown() {
+        if (!sorts() || !PrefUtils.isLanguagesEditorTipAble()) return;
+        showOperationTip(R.string.languages_editor_tip);
+        PrefUtils.set(PrefUtils.LANGUAGES_EDITOR_TIP_ABLE, false);
     }
 
     @Override
     protected String getEmptyTip() {
-        return null;
+        return getString(R.string.no_languages);
     }
 
-    @Override
-    public void showLanguages(ArrayList<TrendingLanguage> languages) {
-        adapter.setData(languages);
-        postNotifyDataSetChanged();
+    /** The Choose screen saved: read the list again. */
+    public void updateLanguages() {
+        reload();
     }
 
-    @Override
-    public void notifyItemInserted(int position) {
-        adapter.notifyItemInserted(position);
+    @NonNull
+    public ArrayList<TrendingLanguage> getSelectedLanguages() {
+        return new ArrayList<>(rows());
     }
+
+    // ---- changes, kept until the check mark
 
     @Override
     public void onItemClick(int position, @NonNull View view) {
-        super.onItemClick(position, view);
-        if(LanguagesEditorActivity.LanguageEditorMode.Choose.equals(mPresenter.getMode())){
-            boolean selected = adapter.getData().get(position).isSelected();
-            adapter.getData().get(position).setSelected(!selected);
-            adapter.notifyItemChanged(position);
-        }
+        if (sorts()) return;
+        TrendingLanguage language = adapter.getData().get(position);
+        language.setSelected(!language.isSelected());
+        adapter.notifyItemChanged(position);
+    }
+
+    @Override
+    public boolean onItemMoved(int fromPosition, int toPosition) {
+        rows().add(toPosition, rows().remove(fromPosition));
+        adapter.notifyItemMoved(fromPosition, toPosition);
+        return false;
+    }
+
+    @Override
+    public void onItemSwiped(int position, int direction) {
+        TrendingLanguage removed = rows().remove(position);
+        adapter.notifyItemRemoved(position);
+        Snackbar.make(recyclerView, getString(R.string.language_removed, removed.getName()), Snackbar.LENGTH_SHORT)
+                .setAction(R.string.undo, v -> {
+                    if (getView() == null) return;
+                    int place = Math.min(position, rows().size());
+                    rows().add(place, removed);
+                    adapter.notifyItemInserted(place);
+                })
+                .show();
     }
 
     @Nullable
     @Override
     protected MenuProvider menuProvider() {
-        // the commit item belongs to the screen's menu
+        // the check mark belongs to the screen's menu
         return new MenuProvider() {
             @Override
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
@@ -131,82 +228,37 @@ public class LanguagesEditorFragment extends ListFragment<LanguagesEditorPresent
 
             @Override
             public boolean onMenuItemSelected(@NonNull MenuItem item) {
-                return onCommitSelected(item);
+                if (item.getItemId() != R.id.action_commit) return false;
+                save();
+                return true;
             }
         };
     }
 
-    private boolean onCommitSelected(@NonNull MenuItem item) {
-        if(item.getItemId() == R.id.action_commit){
-            if(mPresenter.getListSelectedLanguageCount() < 1){
-                showWarningToast(getString(R.string.no_choose_language_warning));
-            } else {
-                mPresenter.saveSelectedLanguages();
-                getActivity().setResult(Activity.RESULT_OK);
-                getActivity().finish();
-            }
-            return true;
+    private void save() {
+        ArrayList<TrendingLanguage> chosen = sorts() ? rows() : picked();
+        if (chosen.isEmpty()) {
+            showWarningToast(getString(R.string.no_choose_language_warning));
+            return;
         }
-        return false;
+        TrendingLanguages.save(getAppComponent().getDatabase(), chosen);
+        requireActivity().setResult(Activity.RESULT_OK);
+        requireActivity().finish();
     }
 
-    public void updateLanguages(){
-        mPresenter.loadLanguages();
-    }
-
-    @Override
-    public boolean onItemMoved(int fromPosition, int toPosition) {
-        TrendingLanguage fromLanguage = adapter.getData().remove(fromPosition);
-        adapter.getData().add(toPosition, fromLanguage);
-        adapter.notifyItemMoved(fromPosition, toPosition);
-        return false;
-    }
-
-    @Override
-    public void onItemSwiped(int position, int direction) {
-        TrendingLanguage removedLanguage = mPresenter.removeLanguage(position);
-        if(adapter.getData().size() == 0){
-            postNotifyDataSetChanged();
-        } else {
-            adapter.notifyItemRemoved(position);
+    /** The languages chosen before in their order, then the new ones. */
+    @NonNull
+    private ArrayList<TrendingLanguage> picked() {
+        ArrayList<TrendingLanguage> all = rows();
+        ArrayList<TrendingLanguage> chosen = new ArrayList<>();
+        for (TrendingLanguage language : selectedLanguages) {
+            int position = all.indexOf(language);
+            // GitHub no longer lists it: not the user's decision to lose it
+            if (position < 0 || all.get(position).isSelected()) chosen.add(language);
         }
-        String tip = String.format(getString(R.string.language_removed), removedLanguage.getName());
-        Snackbar.make(recyclerView, tip, Snackbar.LENGTH_SHORT)
-                .setAction(R.string.undo, v -> mPresenter.undoRemoveLanguage() )
-                .show();
-    }
-
-    public ArrayList<TrendingLanguage> getSelectedLanguages(){
-        return adapter.getData();
-    }
-
-    private void initSearchEditText(){
-        if(LanguagesEditorActivity.LanguageEditorMode.Sort.equals(mPresenter.getMode())){
-            searchEditText.setVisibility(View.GONE);
-        } else {
-            searchEditText.addTextChangedListener(new TextWatcher() {
-                @Override
-                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
-                }
-
-                @Override
-                public void onTextChanged(CharSequence s, int start, int before, int count) {
-
-                }
-
-                @Override
-                public void afterTextChanged(Editable s) {
-                    mPresenter.searchLanguages(searchEditText.getText().toString());
-                }
-            });
+        for (TrendingLanguage language : all) {
+            if (language.isSelected() && !chosen.contains(language)) chosen.add(language);
         }
-    }
-
-
-    @Override
-    protected void bindViews(View root) {
-        super.bindViews(root);
-        searchEditText = root.findViewById(R.id.search_edit_text);
+        return chosen;
     }
 }

@@ -3,12 +3,12 @@ package com.thirtydegreesray.openhub.ui.activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import android.view.Menu;
 import android.view.MenuItem;
 
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
@@ -18,7 +18,10 @@ import com.thirtydegreesray.openhub.ui.fragment.ViewerFragment;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.RepoAccess;
 import com.thirtydegreesray.openhub.util.StringUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
+
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/19 15:05:44
@@ -148,8 +151,7 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
                 .subscribeOn(io.reactivex.rxjava3.schedulers.Schedulers.io())
                 .observeOn(io.reactivex.rxjava3.android.schedulers.AndroidSchedulers.mainThread())
                 .subscribe(repository -> {
-                    canEdit = com.thirtydegreesray.openhub.mvp.presenter.ReleaseInfoPresenter
-                            .hasPushAccess(repository);
+                    canEdit = RepoAccess.canPush(repository);
                     if (fileRef[3] == null) fileRef[3] = repository.getDefaultBranch();
                     invalidateOptionsMenu();
                 }, error -> { });

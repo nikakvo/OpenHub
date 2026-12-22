@@ -4,11 +4,12 @@ package com.thirtydegreesray.openhub.ui.adapter;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
-import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
-import androidx.appcompat.widget.AppCompatImageView;
 import android.view.View;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatImageView;
+import androidx.core.content.ContextCompat;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
@@ -20,8 +21,6 @@ import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 
 import java.util.Locale;
 
-import javax.inject.Inject;
-
 
 /**
  * Created by ThirtyDegreesRay on 2017/10/18 15:09:19
@@ -30,7 +29,6 @@ import javax.inject.Inject;
 public class CommitFilesAdapter extends BaseAdapter<BaseViewHolder,
         DoubleTypesModel<CommitFilesPathModel, CommitFile>> {
 
-    @Inject
     public CommitFilesAdapter(Context context, BaseFragment fragment) {
         super(context, fragment);
     }

@@ -3,25 +3,23 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
 import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.ViewAnimationUtils;
+import android.view.ViewGroup;
 
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
+import androidx.annotation.NonNull;
+
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerActivityComponent;
-import com.thirtydegreesray.openhub.inject.module.ActivityModule;
-import com.thirtydegreesray.openhub.mvp.contract.ISettingsContract;
-import com.thirtydegreesray.openhub.mvp.presenter.SettingsPresenter;
+import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.SingleFragmentActivity;
 import com.thirtydegreesray.openhub.ui.fragment.SettingsFragment;
 import com.thirtydegreesray.openhub.util.MatrixScreen;
+import com.thirtydegreesray.openhub.util.SignOut;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 
 /**
@@ -30,9 +28,8 @@ import com.thirtydegreesray.openhub.util.MatrixScreen;
  * @author ThirtyDegreesRay
  */
 
-public class SettingsActivity extends SingleFragmentActivity<SettingsPresenter, SettingsFragment>
-        implements ISettingsContract.View ,
-        SettingsFragment.SettingsCallBack{
+public class SettingsActivity extends SingleFragmentActivity<IBaseContract.Presenter, SettingsFragment>
+        implements SettingsFragment.SettingsCallBack{
 
     public static void show(@NonNull Activity activity, int requestCode){
         Intent intent = new Intent(activity, SettingsActivity.class);
@@ -46,11 +43,6 @@ public class SettingsActivity extends SingleFragmentActivity<SettingsPresenter, 
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
-        DaggerActivityComponent.builder()
-                .appComponent(appComponent)
-                .activityModule(new ActivityModule(getActivity()))
-                .build()
-                .inject(this);
     }
 
     @Override
@@ -62,12 +54,7 @@ public class SettingsActivity extends SingleFragmentActivity<SettingsPresenter, 
                     getString(R.string.matrix_settings_title), getString(R.string.matrix_settings_subtitle));
         }
         if(recreated){
-            rootLayout.post(new Runnable() {
-                @Override
-                public void run() {
-                    startAnimation();
-                }
-            });
+            rootLayout.post(this::startAnimation);
             setResult(Activity.RESULT_OK);
             recreated = false;
         }
@@ -84,12 +71,6 @@ public class SettingsActivity extends SingleFragmentActivity<SettingsPresenter, 
         int cy = rootLayout.getHeight() / 2;
         float finalRadius = (float) Math.hypot(cx, cy);
         Animator anim = ViewAnimationUtils.createCircularReveal(rootLayout, cx, cy, 0f, finalRadius);
-        anim.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                super.onAnimationEnd(animation);
-            }
-        });
         rootLayout.setVisibility(View.VISIBLE);
         anim.start();
     }
@@ -103,18 +84,14 @@ public class SettingsActivity extends SingleFragmentActivity<SettingsPresenter, 
          * set RESULT_CANCELED can solve the problem
          */
         setResult(Activity.RESULT_CANCELED);
-        mPresenter.logout();
+        SignOut.signOut(getAppComponent().getDatabase());
+        showLoginPage();
     }
 
     @Override
     public void onRecreate() {
         recreated = true;
         recreate();
-    }
-
-    @Override
-    public void finishActivity() {
-        super.finishActivity();
     }
 
     @Override

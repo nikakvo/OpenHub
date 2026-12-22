@@ -1,59 +1,56 @@
 package com.thirtydegreesray.openhub.ui.fragment;
 
-import android.os.Bundle;
-import androidx.annotation.NonNull;
 import android.view.View;
 
+import androidx.annotation.NonNull;
+
+import com.thirtydegreesray.openhub.AppConfig;
+import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerFragmentComponent;
-import com.thirtydegreesray.openhub.inject.module.FragmentModule;
-import com.thirtydegreesray.openhub.mvp.contract.IWikiContract;
+import com.thirtydegreesray.openhub.http.GitHubWebPageService;
+import com.thirtydegreesray.openhub.http.core.AppRetrofit;
+import com.thirtydegreesray.openhub.mvp.model.WikiFeedModel;
 import com.thirtydegreesray.openhub.mvp.model.WikiModel;
-import com.thirtydegreesray.openhub.mvp.presenter.WikiPresenter;
 import com.thirtydegreesray.openhub.ui.activity.ViewerActivity;
 import com.thirtydegreesray.openhub.ui.adapter.WikiAdapter;
-import com.thirtydegreesray.openhub.ui.fragment.base.ListFragment;
+import com.thirtydegreesray.openhub.ui.fragment.base.PagedListFragment;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
 
-/**
- * Created by ThirtyDegreesRay on 2017/12/6 16:43:16
- */
+import io.reactivex.rxjava3.core.Observable;
+import retrofit2.Response;
 
-public class WikiFragment extends ListFragment<WikiPresenter, WikiAdapter>
-        implements IWikiContract.View {
+/** The latest changes of a repository's wiki; a page opens in the viewer. */
+public class WikiFragment extends PagedListFragment<WikiModel, WikiAdapter> {
 
-    public static WikiFragment create(@NonNull String owner, @NonNull String repo){
+    @AutoAccess String owner;
+    @AutoAccess String repo;
+
+    public static WikiFragment create(@NonNull String owner, @NonNull String repo) {
         WikiFragment fragment = new WikiFragment();
         fragment.setArguments(BundleHelper.builder().put("owner", owner).put("repo", repo).build());
         return fragment;
     }
 
+    @NonNull
     @Override
-    protected int getLayoutId() {
-        return R.layout.fragment_list;
+    protected WikiAdapter createAdapter() {
+        return new WikiAdapter(requireContext(), this);
+    }
+
+    @NonNull
+    @Override
+    protected Observable<Response<ArrayList<WikiModel>>> request(boolean forceNetwork, int page) {
+        return listIn(AppRetrofit.INSTANCE.getRetrofit(AppConfig.GITHUB_BASE_URL,
+                        AppData.INSTANCE.getAccessToken(), false)
+                .create(GitHubWebPageService.class).getWiki(forceNetwork, owner, repo), WikiFeedModel::getWikiList);
     }
 
     @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
-        DaggerFragmentComponent.builder()
-                .appComponent(appComponent)
-                .fragmentModule(new FragmentModule(this))
-                .build()
-                .inject(this);
-    }
-
-    @Override
-    protected void initFragment(Bundle savedInstanceState) {
-        super.initFragment(savedInstanceState);
-        setCanLoadMore(false);
-    }
-
-    @Override
-    protected void onReLoadData() {
-        mPresenter.loadWiki(true);
+    protected boolean paged() {
+        return false;
     }
 
     @Override
@@ -62,16 +59,8 @@ public class WikiFragment extends ListFragment<WikiPresenter, WikiAdapter>
     }
 
     @Override
-    public void showWiki(ArrayList<WikiModel> wikiList) {
-        adapter.setData(wikiList);
-        postNotifyDataSetChanged();
-    }
-
-    @Override
     public void onItemClick(int position, @NonNull View view) {
-        super.onItemClick(position, view);
-        WikiModel wikiModel = adapter.getData().get(position);
-        ViewerActivity.showMdSource(getActivity(), wikiModel.getName(), wikiModel.getContentWithTitle());
+        WikiModel page = adapter.getData().get(position);
+        ViewerActivity.showMdSource(requireContext(), page.getName(), page.getContentWithTitle());
     }
-
 }

@@ -1,12 +1,13 @@
 package com.thirtydegreesray.openhub.ui.adapter;
 
-import androidx.core.content.ContextCompat;
 import android.content.Context;
 import android.content.res.ColorStateList;
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.AppCompatImageView;
 import android.view.View;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatImageView;
+import androidx.core.content.ContextCompat;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
@@ -19,8 +20,6 @@ import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.WindowUtil;
 
-import javax.inject.Inject;
-
 
 /**
  * Created by ThirtyDegreesRay on 2017/12/29 11:11:24
@@ -28,7 +27,6 @@ import javax.inject.Inject;
 
 public class TopicsAdapter extends BaseAdapter<TopicsAdapter.ViewHolder, Topic> {
 
-    @Inject
     public TopicsAdapter(Context context, BaseFragment fragment) {
         super(context, fragment);
     }

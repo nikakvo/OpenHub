@@ -16,15 +16,14 @@ import androidx.fragment.app.Fragment;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerActivityComponent;
-import com.thirtydegreesray.openhub.inject.module.ActivityModule;
-import com.thirtydegreesray.openhub.mvp.contract.ITrendingContract;
 import com.thirtydegreesray.openhub.mvp.model.TrendingLanguage;
 import com.thirtydegreesray.openhub.mvp.model.filter.TrendingSince;
-import com.thirtydegreesray.openhub.mvp.presenter.TrendingPresenter;
+import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
 import com.thirtydegreesray.openhub.ui.activity.base.PagerActivity;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentPagerModel;
+import com.thirtydegreesray.openhub.ui.adapter.base.FragmentViewPagerAdapter;
 import com.thirtydegreesray.openhub.ui.fragment.RepositoriesFragment;
+import com.thirtydegreesray.openhub.util.TrendingLanguages;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
@@ -33,8 +32,7 @@ import java.util.ArrayList;
  * Created by ThirtyDegreesRay on 2017/8/26 16:56:35
  */
 
-public class TrendingActivity extends PagerActivity<TrendingPresenter>
-        implements ITrendingContract.View {
+public class TrendingActivity extends PagerActivity<BasePresenter> {
 
     public static void show(@NonNull Context context){
         Intent intent = new Intent(context, TrendingActivity.class);
@@ -43,20 +41,18 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
 
     private final int SORT_LANGUAGE_REQUEST_CODE = 100;
     @AutoAccess TrendingLanguage selectedLanguage;
+    /** The entries of the language menu. */
+    private ArrayList<TrendingLanguage> languages = new ArrayList<>();
 
     @Override
     protected void initActivity() {
         super.initActivity();
+        pagerAdapter = new FragmentViewPagerAdapter(this);
         setEndDrawerEnable(true);
     }
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
-        DaggerActivityComponent.builder()
-                .appComponent(appComponent)
-                .activityModule(new ActivityModule(this))
-                .build()
-                .inject(this);
     }
 
     @Nullable
@@ -109,7 +105,7 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
     @Override
     protected void onNavItemSelected(@NonNull MenuItem item, boolean isStartDrawer) {
         super.onNavItemSelected(item, isStartDrawer);
-        TrendingLanguage curSelectedLanguage = mPresenter.getLanguages().get(item.getOrder() - 1);
+        TrendingLanguage curSelectedLanguage = languages.get(item.getOrder() - 1);
         if(!curSelectedLanguage.equals(selectedLanguage)){
             selectedLanguage = curSelectedLanguage;
             notifyLanguageUpdate();
@@ -143,7 +139,7 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
     private void updateLanguagesDrawer(){
         if(navViewEnd == null) return;
         updateEndDrawerContent(R.menu.drawer_menu_trending);
-        ArrayList<TrendingLanguage> languages = mPresenter.getLanguagesFromLocal();
+        languages = TrendingLanguages.forMenu(this, getAppComponent().getDatabase());
         Menu menu = navViewEnd.getMenu();
         for(TrendingLanguage language : languages){
             menu.add(R.id.group_languages, language.getOrder(), language.getOrder(), language.getName());

@@ -1,6 +1,5 @@
 package com.thirtydegreesray.openhub.http;
 
-import com.thirtydegreesray.openhub.http.core.FreshTokenInterceptor;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -10,6 +9,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.thirtydegreesray.openhub.AppData;
+import com.thirtydegreesray.openhub.http.core.FreshTokenInterceptor;
 import com.thirtydegreesray.openhub.mvp.model.Collection;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
 import com.thirtydegreesray.openhub.mvp.model.Topic;
@@ -95,7 +95,8 @@ public final class GitHubExplore {
         ArrayList<Collection> result = new ArrayList<>();
         for (Collection c : loaded) if (c != null) result.add(c);
         Collections.sort(result, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
-        cachedCollections = result;
+        if (result.isEmpty() && !ids.isEmpty()) throw new IOException("GitHub's collections could not be read");
+        if (result.size() == ids.size()) cachedCollections = result; // some may have failed: not kept
         return new ArrayList<>(result);
     }
 

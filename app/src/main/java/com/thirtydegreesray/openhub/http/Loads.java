@@ -9,12 +9,13 @@ import com.thirtydegreesray.openhub.http.error.UnauthorizedError;
 import com.thirtydegreesray.openhub.util.NetHelper;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 
-import java.io.IOException;
+import java.util.concurrent.Callable;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.ObservableEmitter;
 import io.reactivex.rxjava3.schedulers.Schedulers;
+import okhttp3.ResponseBody;
 import retrofit2.Response;
 
 /**
@@ -63,11 +64,13 @@ public final class Loads {
     }
 
     @NonNull
-    private static <T> Response<T> answer(@NonNull Request<T> request, boolean forceNetwork) throws IOException {
+    private static <T> Response<T> answer(@NonNull Request<T> request, boolean forceNetwork) throws Exception {
         try {
             return request.with(forceNetwork).blockingFirst();
         } catch (RuntimeException e) {
-            if (e.getCause() instanceof IOException) throw (IOException) e.getCause();
+            if (e.getClass() == RuntimeException.class && e.getCause() instanceof Exception) {
+                throw (Exception) e.getCause(); // RxJava wrapped it
+            }
             throw e;
         }
     }
@@ -81,6 +84,20 @@ public final class Loads {
             case 504: throw new HttpError(HttpErrorCode.NO_CACHE_AND_NETWORK);
             default: throw new GitHubApi.ApiException(answer.code(), GitHubApi.errorMessage(answer));
         }
+    }
+
+    /** The text of a page or a file, read in the background. */
+    @NonNull
+    public static Observable<Response<String>> text(@NonNull Observable<Response<ResponseBody>> request) {
+        return request.map(answer -> answer.isSuccessful() && answer.body() != null
+                ? Response.success(answer.body().string(), answer.raw())
+                : Response.<String>error(answer.errorBody(), answer.raw()));
+    }
+
+    /** The list some work gives, as an answer: for lists that are no single request. */
+    @NonNull
+    public static <T> Observable<Response<T>> answer(@NonNull Callable<T> work) {
+        return Observable.fromCallable(() -> Response.success(work.call()));
     }
 
     /** Whether GitHub has a page after this one (its Link header says so). */

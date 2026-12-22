@@ -57,6 +57,7 @@ import com.thirtydegreesray.openhub.util.ForkSync;
 import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.PullChanges;
 import com.thirtydegreesray.openhub.util.PullRefresh;
+import com.thirtydegreesray.openhub.util.RepoAccess;
 import com.thirtydegreesray.openhub.util.RepoChanges;
 import com.thirtydegreesray.openhub.util.RepoCommitter;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -76,7 +77,6 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
-import retrofit2.Response;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/11 11:35:39
@@ -188,11 +188,8 @@ public class RepoInfoFragment extends BaseFragment<IBaseContract.Presenter>
         readmeLoader.setVisibility(View.VISIBLE);
         readmeLoader.setIndeterminate(true);
         webView.setVisibility(View.GONE);
-        readmeLoad = Loads.<String>of(force -> GitHubApi.service(RepoService.class)
-                        .getFileAsHtmlStream(force, url)
-                        .map(answer -> answer.isSuccessful() && answer.body() != null
-                                ? Response.success(answer.body().string(), answer.raw())
-                                : Response.<String>error(answer.errorBody(), answer.raw())), keptFirst)
+        readmeLoad = Loads.of(force -> Loads.text(GitHubApi.service(RepoService.class)
+                        .getFileAsHtmlStream(force, url)), keptFirst)
                 .distinctUntilChanged((kept, now) -> Objects.equals(kept.body(), now.body()))
                 .subscribe(answer -> {
                     isReadmeSetted = true;
@@ -273,8 +270,7 @@ public class RepoInfoFragment extends BaseFragment<IBaseContract.Presenter>
     /** The pencil next to README, for users who can push to the repository. */
     private void updateReadmeEdit(boolean hasReadme) {
         if (readmeEdit == null) return;
-        boolean canPush = repository != null && repository.getPermissions() != null
-                && (repository.getPermissions().isPush() || repository.getPermissions().isAdmin());
+        boolean canPush = RepoAccess.canPush(repository);
         readmeEdit.setVisibility(hasReadme && canPush ? View.VISIBLE : View.GONE);
     }
 

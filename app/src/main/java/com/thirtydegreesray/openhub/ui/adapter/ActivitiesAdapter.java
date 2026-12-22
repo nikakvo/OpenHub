@@ -5,8 +5,6 @@ package com.thirtydegreesray.openhub.ui.adapter;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Typeface;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.style.StyleSpan;
@@ -14,6 +12,10 @@ import android.text.style.TextAppearanceSpan;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
@@ -28,12 +30,10 @@ import com.thirtydegreesray.openhub.ui.widget.EllipsizeLineSpan;
 import com.thirtydegreesray.openhub.util.GitHubHelper;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
+import com.thirtydegreesray.openhub.util.ViewUtils;
 
 import java.util.ArrayList;
 import java.util.regex.Matcher;
-
-import javax.inject.Inject;
-import com.thirtydegreesray.openhub.util.ViewUtils;
 
 
 /**
@@ -42,9 +42,16 @@ import com.thirtydegreesray.openhub.util.ViewUtils;
 
 public class ActivitiesAdapter extends BaseAdapter<ActivitiesAdapter.ViewHolder, Event> {
 
-    @Inject
-    public ActivitiesAdapter(Context context, BaseFragment fragment) {
+    /** GitHub no longer sends the commits of a push with it: asked for when the row is shown. */
+    public interface PushListener {
+        void onPushShown(@NonNull Event push);
+    }
+
+    @NonNull private final PushListener pushes;
+
+    public ActivitiesAdapter(Context context, BaseFragment fragment, @NonNull PushListener pushes) {
         super(context, fragment);
+        this.pushes = pushes;
     }
 
     @Override
@@ -99,10 +106,15 @@ public class ActivitiesAdapter extends BaseAdapter<ActivitiesAdapter.ViewHolder,
             EventPayload.RefType refType = model.getPayload().getRefType();
             String action = model.getPayload() != null ? model.getPayload().getAction() : null;
 
+            if (model.getType() == null) { // a kind GitHub added later
+                showAction(getString(R.string.activity_other), fullName == null ? "GitHub" : fullName);
+                desc.setVisibility(View.GONE);
+                return;
+            }
             switch (model.getType()) {
                 case CommitCommentEvent:
                     actionStr = String.format(getString(R.string.created_comment_on_commit), fullName);
-                    descSpan = new SpannableStringBuilder(model.getPayload().getComment().getBody());
+                    descSpan = comment(model);
                     break;
                 case CreateEvent:
                     if (EventPayload.RefType.repository.equals(refType)) {
@@ -126,11 +138,12 @@ public class ActivitiesAdapter extends BaseAdapter<ActivitiesAdapter.ViewHolder,
                     break;
                 case ForkEvent:
                     String oriRepo = model.getRepo().getFullName();
-                    String newRepo = model.getActor().getLogin() + "/" + model.getRepo().getName();
+                    String newRepo = model.getPayload().getForkName();
+                    if (newRepo == null) newRepo = model.getActor().getLogin() + "/" + model.getRepo().getName();
                     actionStr = String.format(getString(R.string.forked_to), oriRepo, newRepo);
                     break;
                 case GollumEvent:
-                    actionStr = action + " a wiki page ";
+                    actionStr = String.format(getString(R.string.edited_wiki_of), fullName);
                     break;
 
                 case InstallationEvent:
@@ -141,14 +154,15 @@ public class ActivitiesAdapter extends BaseAdapter<ActivitiesAdapter.ViewHolder,
                     break;
                 case IssueCommentEvent:
                     actionStr = String.format(getString(R.string.created_comment_on_issue),
-                            model.getPayload().getIssue().getNumber(), model.getRepo().getFullName());
-                    descSpan = new SpannableStringBuilder(model.getPayload().getComment().getBody());
+                            issueNumber(model), model.getRepo().getFullName());
+                    descSpan = comment(model);
                     break;
                 case IssuesEvent:
                     String issueEventStr = getIssueEventStr(action);
                     actionStr = String.format(issueEventStr,
-                            model.getPayload().getIssue().getNumber(), model.getRepo().getFullName());
-                    descSpan = new SpannableStringBuilder(model.getPayload().getIssue().getTitle());
+                            issueNumber(model), model.getRepo().getFullName());
+                    descSpan = text(model.getPayload().getIssue() == null ? null
+                            : model.getPayload().getIssue().getTitle());
                     break;
 
                 case MarketplacePurchaseEvent:
@@ -184,7 +198,9 @@ public class ActivitiesAdapter extends BaseAdapter<ActivitiesAdapter.ViewHolder,
                     actionStr = String.format(getString(R.string.made_repo_public), fullName);
                     break;
                 case PullRequestEvent:
-                    actionStr = action + " pull request " + model.getRepo().getFullName();
+                    actionStr = String.format(getString(R.string.pull_request_event),
+                            action == null ? getString(R.string.updated_action) : action.replace('_', ' '),
+                            model.getPayload().getPullNumber(), fullName);
                     break;
                 case PullRequestReviewEvent:
                     String pullRequestReviewStr = getPullRequestReviewEventStr(action);
@@ -193,10 +209,11 @@ public class ActivitiesAdapter extends BaseAdapter<ActivitiesAdapter.ViewHolder,
                 case PullRequestReviewCommentEvent:
                     String pullRequestCommentStr = getPullRequestReviewCommentEventStr(action);
                     actionStr = String.format(pullRequestCommentStr, fullName);
-                    descSpan = new SpannableStringBuilder(model.getPayload().getComment().getBody());
+                    descSpan = comment(model);
                     break;
 
                 case PushEvent:
+                    pushes.onPushShown(model);
                     String branch = model.getPayload().getBranch();
                     actionStr = String.format(getString(R.string.push_to), branch, fullName);
 
@@ -244,16 +261,51 @@ public class ActivitiesAdapter extends BaseAdapter<ActivitiesAdapter.ViewHolder,
             }else{
                 desc.setVisibility(View.GONE);
             }
+            showAction(actionStr);
+        }
 
-            actionStr = StringUtils.upCaseFirstChar(actionStr);
-            actionStr = actionStr == null ? "" : actionStr;
-            SpannableStringBuilder span = new SpannableStringBuilder(actionStr);
-            Matcher matcher = GitHubHelper.REPO_FULL_NAME_PATTERN.matcher(actionStr);
+        private void showAction(@NonNull String format, @NonNull String name) {
+            this.action.setVisibility(View.VISIBLE);
+            showAction(String.format(format, name));
+        }
+
+        /** The sentence, with the names of repositories in bold. */
+        private void showAction(@Nullable String sentence) {
+            String str = sentence == null ? "" : StringUtils.upCaseFirstChar(sentence);
+            SpannableStringBuilder span = new SpannableStringBuilder(str);
+            Matcher matcher = GitHubHelper.REPO_FULL_NAME_PATTERN.matcher(str);
             while (matcher.find()) {
                 span.setSpan(new StyleSpan(Typeface.BOLD), matcher.start(), matcher.end(),
                         Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             this.action.setText(span);
+        }
+
+        @Nullable
+        private SpannableStringBuilder text(@Nullable String text) {
+            return text == null ? null : new SpannableStringBuilder(text);
+        }
+
+        @Nullable
+        private SpannableStringBuilder comment(@NonNull Event model) {
+            return model.getPayload().getComment() == null ? null
+                    : text(model.getPayload().getComment().getBody());
+        }
+
+        private int issueNumber(@NonNull Event model) {
+            return model.getPayload().getIssue() == null ? 0 : model.getPayload().getIssue().getNumber();
+        }
+
+        /** GitHub adds actions from time to time; an unknown one is no reason to fail. */
+        @NonNull
+        private <E extends Enum<E>> E actionOf(@NonNull Class<E> actions, @Nullable String action,
+                                               @NonNull E otherwise) {
+            if (action == null) return otherwise;
+            try {
+                return Enum.valueOf(actions, action);
+            } catch (IllegalArgumentException e) {
+                return otherwise;
+            }
         }
 
         private String getFirstLine(String str){
@@ -263,7 +315,8 @@ public class ActivitiesAdapter extends BaseAdapter<ActivitiesAdapter.ViewHolder,
 
         private String getPullRequestReviewEventStr(String action){
             EventPayload.PullRequestReviewEventActionType actionType =
-                    EventPayload.PullRequestReviewEventActionType.valueOf(action);
+                    actionOf(EventPayload.PullRequestReviewEventActionType.class, action,
+                            EventPayload.PullRequestReviewEventActionType.submitted);
             switch (actionType){
                 case created:
                     return getString(R.string.created_pull_request_review_at);
@@ -282,7 +335,8 @@ public class ActivitiesAdapter extends BaseAdapter<ActivitiesAdapter.ViewHolder,
 
         private String getPullRequestReviewCommentEventStr(String action){
             EventPayload.PullRequestReviewCommentEventActionType actionType =
-                    EventPayload.PullRequestReviewCommentEventActionType.valueOf(action);
+                    actionOf(EventPayload.PullRequestReviewCommentEventActionType.class, action,
+                            EventPayload.PullRequestReviewCommentEventActionType.created);
             switch (actionType){
                 case created:
                     return getString(R.string.created_pull_request_comment_at);
@@ -296,7 +350,8 @@ public class ActivitiesAdapter extends BaseAdapter<ActivitiesAdapter.ViewHolder,
         }
 
         private String getMemberEventStr(String action){
-            EventPayload.MemberEventActionType actionType = EventPayload.MemberEventActionType.valueOf(action);
+            EventPayload.MemberEventActionType actionType = actionOf(EventPayload.MemberEventActionType.class, action,
+                            EventPayload.MemberEventActionType.added);
             switch (actionType){
                 case added:
                     return getString(R.string.added_member_to);
@@ -310,7 +365,8 @@ public class ActivitiesAdapter extends BaseAdapter<ActivitiesAdapter.ViewHolder,
         }
 
         private String getIssueEventStr(String action){
-            EventPayload.IssueEventActionType actionType = EventPayload.IssueEventActionType.valueOf(action);
+            EventPayload.IssueEventActionType actionType = actionOf(EventPayload.IssueEventActionType.class, action,
+                            EventPayload.IssueEventActionType.edited);
             switch (actionType){
                 case assigned:
                     return getString(R.string.assigned_issue_at);

@@ -21,7 +21,6 @@ import com.thirtydegreesray.openhub.mvp.model.Branch;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.mvp.model.FilePath;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
-import com.thirtydegreesray.openhub.mvp.presenter.ReleaseInfoPresenter;
 import com.thirtydegreesray.openhub.ui.activity.BlameActivity;
 import com.thirtydegreesray.openhub.ui.activity.CommitsListActivity;
 import com.thirtydegreesray.openhub.ui.activity.EditFileActivity;
@@ -38,6 +37,7 @@ import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.ContentFiles;
 import com.thirtydegreesray.openhub.util.GitHubHelper;
+import com.thirtydegreesray.openhub.util.RepoAccess;
 import com.thirtydegreesray.openhub.util.RepoChanges;
 import com.thirtydegreesray.openhub.util.RepoCommitter;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -172,7 +172,7 @@ public class RepoFilesFragment extends PagedListFragment<FileModel, RepoFilesAda
     // ---------------------------------------------------------------------------------
 
     private boolean canEdit() {
-        return repo != null && ReleaseInfoPresenter.hasPushAccess(repo);
+        return repo != null && RepoAccess.canPush(repo);
     }
 
     private String owner() {

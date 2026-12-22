@@ -35,7 +35,6 @@ import com.thirtydegreesray.openhub.mvp.model.ReleaseAsset;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
 import com.thirtydegreesray.openhub.mvp.model.UploadItem;
 import com.thirtydegreesray.openhub.mvp.model.User;
-import com.thirtydegreesray.openhub.mvp.presenter.ReleaseInfoPresenter;
 import com.thirtydegreesray.openhub.service.UploadService;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.RepoFileActions;
@@ -43,6 +42,7 @@ import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.TextInputDialog;
 import com.thirtydegreesray.openhub.util.ContentFiles;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.RepoAccess;
 import com.thirtydegreesray.openhub.util.RepoCommitter;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.TokenCrypto;
@@ -199,7 +199,7 @@ public class ShareUploadActivity extends BaseActivity<IBaseContract.Presenter> {
                 List<Repository> list = GitHubApi.call(service.getMyRepos(true, page));
                 if (list == null || list.isEmpty()) break;
                 for (Repository repository : list) {
-                    if (ReleaseInfoPresenter.hasPushAccess(repository)) all.add(repository);
+                    if (RepoAccess.canPush(repository)) all.add(repository);
                 }
                 if (list.size() < 100) break;
             }

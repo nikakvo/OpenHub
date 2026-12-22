@@ -5,44 +5,55 @@ package com.thirtydegreesray.openhub.ui.activity;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import androidx.core.app.ActivityOptionsCompat;
-import androidx.fragment.app.Fragment;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import com.thirtydegreesray.openhub.ui.widget.LoadFailed;
-import com.thirtydegreesray.openhub.ui.widget.HeaderBelowToolbar;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.app.ActivityOptionsCompat;
+import androidx.fragment.app.Fragment;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
+import com.thirtydegreesray.openhub.http.CommitService;
+import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.Loads;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerActivityComponent;
-import com.thirtydegreesray.openhub.inject.module.ActivityModule;
-import com.thirtydegreesray.openhub.mvp.contract.ICommitDetailContract;
+import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
+import com.thirtydegreesray.openhub.mvp.model.CommitFile;
+import com.thirtydegreesray.openhub.mvp.model.GitHubName;
 import com.thirtydegreesray.openhub.mvp.model.RepoCommit;
 import com.thirtydegreesray.openhub.mvp.model.RepoCommitExt;
-import com.thirtydegreesray.openhub.mvp.presenter.CommitDetailPresenter;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.fragment.CommitFilesFragment;
+import com.thirtydegreesray.openhub.ui.widget.CircleImageView;
+import com.thirtydegreesray.openhub.ui.widget.HeaderBelowToolbar;
+import com.thirtydegreesray.openhub.ui.widget.LoadFailed;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.GitHubHelper;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
-
-import com.thirtydegreesray.openhub.ui.widget.CircleImageView;
 import com.thirtydegreesray.openhub.util.ViewUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
+
+import java.util.ArrayList;
+
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.disposables.Disposable;
+import retrofit2.Response;
 
 /**
  * Created by ThirtyDegreesRay on 2017/10/18 11:50:11
  */
 
-public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
-        implements ICommitDetailContract.View {
+public class CommitDetailActivity extends BaseActivity<IBaseContract.Presenter> {
 
     public static void show(@NonNull Activity activity, @NonNull String commitUrl) {
         Intent intent = new Intent(activity, CommitDetailActivity.class);
@@ -85,6 +96,19 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
 
     }
 
+    @AutoAccess String user;
+    @AutoAccess String repo;
+    /** The commit as a list had it, without its files. */
+    @AutoAccess RepoCommit commit;
+    @AutoAccess String commitSha;
+    @AutoAccess String userAvatarUrl;
+    /** An address of the commit instead of the names above. */
+    @AutoAccess String commitUrl;
+
+    /** GitHub's answer; not kept over a rotation, its files can be too big for that. */
+    @Nullable private RepoCommitExt loaded;
+    @Nullable private Disposable loading;
+
     CircleImageView userAvatar;
     TextView commitMessage;
     TextView changedFileCount;
@@ -96,11 +120,6 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
-        DaggerActivityComponent.builder()
-                .appComponent(appComponent)
-                .activityModule(new ActivityModule(this))
-                .build()
-                .inject(this);
     }
 
     @Override
@@ -110,6 +129,83 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
         setToolbarTitle(getString(R.string.commit));
         HeaderBelowToolbar.keep(toolbarLayout, toolbar, findViewById(R.id.commit_header_info));
         commentBn.setVisibility(View.GONE);
+        if (user == null && !readUrl()) return;
+        if (commit != null) {
+            commitSha = commit.getSha();
+            showCommit(commit);
+        } else if (userAvatarUrl != null) {
+            showAvatar(userAvatarUrl);
+        }
+        // after the picture has flown in
+        userAvatar.postDelayed(() -> {
+            if (!isDestroyed()) load(true);
+        }, savedInstanceState == null ? 400 : 0);
+    }
+
+    /** https://github.com/owner/repo/commit/sha, or the same commit at api.github.com. */
+    private boolean readUrl() {
+        String url = commitUrl == null ? "" : commitUrl.replace("api.github.com/repos", "github.com");
+        GitHubName name = GitHubName.fromUrl(url);
+        if (name == null || !GitHubHelper.isCommitUrl(url)) {
+            showErrorToast(getString(R.string.invalid_url));
+            finish();
+            return false;
+        }
+        user = name.getUserName();
+        repo = name.getRepoName();
+        commitSha = name.getCommitShaName();
+        return true;
+    }
+
+    private void load(boolean keptFirst) {
+        LoadFailed.hide(this);
+        showLoading();
+        if (loading != null) loading.dispose();
+        loading = Loads.of(force -> request(force, null), keptFirst)
+                .concatMap(first -> Loads.hasNextPage(first)
+                        ? Observable.concat(Observable.just(first), otherFiles(first)) : Observable.just(first))
+                .subscribe(answer -> {
+                    loaded = answer.body();
+                    showFiles(loaded);
+                }, error -> {
+                    hideLoading();
+                    if (loaded != null) showErrorToast(ErrorTexts.of(error));
+                    else LoadFailed.show(this, ErrorTexts.of(error), () -> load(false));
+                }, this::hideLoading);
+    }
+
+    @NonNull
+    private Observable<Response<RepoCommitExt>> request(boolean forceNetwork, @Nullable Integer page) {
+        return GitHubApi.service(CommitService.class).getCommitInfo(forceNetwork, user, repo, commitSha, page);
+    }
+
+    /** A commit with more than 300 files comes in parts, 3000 at most: the first answer grows with each. */
+    @NonNull
+    private Observable<Response<RepoCommitExt>> otherFiles(@NonNull Response<RepoCommitExt> first) {
+        return Observable.range(2, 9)
+                .concatMap(page -> Loads.of(force -> request(force, page), false), 1)
+                .takeUntil(part -> !Loads.hasNextPage(part))
+                .map(part -> {
+                    files(first.body()).addAll(files(part.body()));
+                    return first;
+                });
+    }
+
+    @NonNull
+    private static ArrayList<CommitFile> files(@NonNull RepoCommitExt commit) {
+        return commit.getFiles() == null ? new ArrayList<>() : commit.getFiles();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (loading != null) loading.dispose();
+        super.onDestroy();
+    }
+
+    /** What is known of the commit, null before the first answer to a link. */
+    @Nullable
+    private RepoCommit shown() {
+        return commit != null ? commit : loaded;
     }
 
     @Override
@@ -117,14 +213,10 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
         return R.layout.activity_commit_detail;
     }
 
-    @Override
-    public void showCommit(RepoCommit commit) {
+    private void showCommit(@NonNull RepoCommit commit) {
         setToolbarTitle(getString(R.string.commit).concat(" ").concat(commit.getShortSha()));
         if (commit.getAuthor() != null) {
-            GlideApp.with(getActivity())
-                    .load(commit.getAuthor().getAvatarUrl())
-                    .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
-                    .into(userAvatar);
+            showAvatar(commit.getAuthor().getAvatarUrl());
         } else {
             userAvatar.setImageDrawable(null); // no GitHub account: the neutral person
         }
@@ -136,22 +228,21 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
 
     private CommitFilesFragment commitFilesFragment;
 
-    @Override
-    public void showCommitInfo(RepoCommitExt commitExt) {
+    private void showFiles(@NonNull RepoCommitExt commitExt) {
         showCommit(commitExt);
-
-        changedFileCount.setText(String.valueOf(commitExt.getFiles().size()));
+        ArrayList<CommitFile> files = files(commitExt);
+        changedFileCount.setText(String.valueOf(files.size()));
         addtionsCount.setText(String.valueOf(commitExt.getStats().getAdditions()));
         deletionsCount.setText(String.valueOf(commitExt.getStats().getDeletions()));
 
         if (commitFilesFragment == null) {
-            commitFilesFragment = CommitFilesFragment.create(commitExt.getFiles());
+            commitFilesFragment = CommitFilesFragment.create(files);
             getSupportFragmentManager()
                     .beginTransaction()
                     .add(R.id.container, commitFilesFragment)
                     .commitAllowingStateLoss();
         } else {
-            commitFilesFragment.showCommitFiles(commitExt.getFiles());
+            commitFilesFragment.showCommitFiles(files);
         }
 
     }
@@ -164,21 +255,11 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
         }
     }
 
-    @Override
-    public void showLoadFailed(@NonNull String reason) {
-        LoadFailed.show(this, reason, () -> mPresenter.loadCommitInfo());
-    }
-
-    @Override
-    public void showUserAvatar(String userAvatarUrl) {
+    private void showAvatar(@NonNull String url) {
         GlideApp.with(getActivity())
-                .load(userAvatarUrl)
+                .load(url)
                 .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
                 .into(userAvatar);
-    }
-
-    public void onViewClicked() {
-
     }
 
     @Override
@@ -202,13 +283,13 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == R.id.action_open_in_browser) {
-            AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getCommit().getHtmlUrl());
+            AppOpener.openInCustomTabsOrBrowser(getActivity(), shown().getHtmlUrl());
             return true;
         } else if (itemId == R.id.action_share) {
-            AppOpener.shareText(getActivity(), mPresenter.getCommit().getHtmlUrl());
+            AppOpener.shareText(getActivity(), shown().getHtmlUrl());
             return true;
         } else if (itemId == R.id.action_copy_url) {
-            AppUtils.copyToClipboard(getActivity(), mPresenter.getCommit().getHtmlUrl());
+            AppUtils.copyToClipboard(getActivity(), shown().getHtmlUrl());
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -216,7 +297,7 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        if (mPresenter.getCommit() != null)
+        if (shown() != null)
             getMenuInflater().inflate(R.menu.menu_commit_detail, menu);
         return true;
     }
@@ -226,8 +307,8 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
     }
 
     public void onUserAvatarClick() {
-        if (mPresenter.getCommit() != null && mPresenter.getCommit().getAuthor() != null) {
-            RepoCommit commit = mPresenter.getCommit();
+        if (shown() != null && shown().getAuthor() != null) {
+            RepoCommit commit = shown();
             ProfileActivity.show(getActivity(), userAvatar,
                     commit.getAuthor().getLogin(), commit.getAuthor().getAvatarUrl());
         }
@@ -250,7 +331,6 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
         deletionsCount = root.findViewById(R.id.deletions_count);
         loader = root.findViewById(R.id.loader);
         commentBn = root.findViewById(R.id.comment_bn);
-        ViewUtils.setOnClick(root, R.id.comment_bn, v -> onViewClicked());
         ViewUtils.setOnClick(root, R.id.commit_message, v -> onCommitMessageClick());
         ViewUtils.setOnClick(root, R.id.user_avatar, v -> onUserAvatarClick());
     }

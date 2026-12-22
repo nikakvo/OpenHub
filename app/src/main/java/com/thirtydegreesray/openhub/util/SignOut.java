@@ -1,9 +1,13 @@
 package com.thirtydegreesray.openhub.util;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.AppConfig;
+import com.thirtydegreesray.openhub.AppData;
+import com.thirtydegreesray.openhub.dao.AppDatabase;
+import com.thirtydegreesray.openhub.dao.AuthUser;
 import com.thirtydegreesray.openhub.http.core.AppRetrofit;
 
 import java.util.concurrent.TimeUnit;
@@ -25,6 +29,19 @@ import okhttp3.Response;
 public final class SignOut {
 
     private SignOut() {
+    }
+
+    /** Signs the account in use out; what comes next on the screen is up to the caller. */
+    public static void signOut(@NonNull AppDatabase database) {
+        AuthUser account = AppData.INSTANCE.getAuthUser();
+        String token = AppData.INSTANCE.getAccessToken();
+        String login = account == null ? null : account.getLoginId();
+        if (account != null) database.authUserDao().delete(account);
+        // also by login name, so no row can stay behind whatever form its token has
+        if (login != null) database.authUserDao().deleteByLogin(login);
+        cleanUp(login, token);
+        AppData.INSTANCE.setAuthUser(null);
+        AppData.INSTANCE.setLoggedUser(null);
     }
 
     /**

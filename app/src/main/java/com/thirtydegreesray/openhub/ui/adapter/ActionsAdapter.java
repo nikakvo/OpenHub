@@ -1,13 +1,10 @@
 package com.thirtydegreesray.openhub.ui.adapter;
 
 import android.content.Context;
-import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.widget.TextView;
 
-import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
-import androidx.annotation.StringRes;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.model.WorkflowRun;
@@ -17,15 +14,12 @@ import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.util.RunStatus;
 import com.thirtydegreesray.openhub.util.StringUtils;
 
-import javax.inject.Inject;
-
 /**
  * Workflow runs: title, workflow / run number / branch, status and time.
  */
 public class ActionsAdapter extends BaseAdapter<ActionsAdapter.ViewHolder, WorkflowRun> {
 
 
-    @Inject
     public ActionsAdapter(Context context, BaseFragment fragment) {
         super(context, fragment);
     }

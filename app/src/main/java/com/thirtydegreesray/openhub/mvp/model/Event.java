@@ -2,10 +2,6 @@
 
 package com.thirtydegreesray.openhub.mvp.model;
 
-import androidx.core.os.ParcelCompat;
-import android.os.Parcel;
-import android.os.Parcelable;
-
 import com.google.gson.annotations.SerializedName;
 
 import java.util.Date;
@@ -14,7 +10,7 @@ import java.util.Date;
  * Created by ThirtyDegreesRay on 2017/8/23 21:11:20
  */
 
-public class Event implements Parcelable {
+public class Event {
 
     public enum EventType{
 
@@ -179,49 +175,4 @@ public class Event implements Parcelable {
     public void setCreatedAt(Date createdAt) {
         this.createdAt = createdAt;
     }
-
-    @Override
-    public int describeContents() {
-        return 0;
-    }
-
-    @Override
-    public void writeToParcel(Parcel dest, int flags) {
-        dest.writeString(this.id);
-        dest.writeInt(this.type == null ? -1 : this.type.ordinal());
-        dest.writeParcelable(this.actor, flags);
-        dest.writeParcelable(this.repo, flags);
-        dest.writeParcelable(this.org, flags);
-        dest.writeParcelable(this.payload, flags);
-        dest.writeByte(this.isPublic ? (byte) 1 : (byte) 0);
-        dest.writeLong(this.createdAt != null ? this.createdAt.getTime() : -1);
-    }
-
-    public Event() {
-    }
-
-    protected Event(Parcel in) {
-        this.id = in.readString();
-        int tmpType = in.readInt();
-        this.type = tmpType == -1 ? null : EventType.values()[tmpType];
-        this.actor = ParcelCompat.readParcelable(in, User.class.getClassLoader(), User.class);
-        this.repo = ParcelCompat.readParcelable(in, Repository.class.getClassLoader(), Repository.class);
-        this.org = ParcelCompat.readParcelable(in, User.class.getClassLoader(), User.class);
-        this.payload = ParcelCompat.readParcelable(in, EventPayload.class.getClassLoader(), EventPayload.class);
-        this.isPublic = in.readByte() != 0;
-        long tmpCreatedAt = in.readLong();
-        this.createdAt = tmpCreatedAt == -1 ? null : new Date(tmpCreatedAt);
-    }
-
-    public static final Parcelable.Creator<Event> CREATOR = new Parcelable.Creator<Event>() {
-        @Override
-        public Event createFromParcel(Parcel source) {
-            return new Event(source);
-        }
-
-        @Override
-        public Event[] newArray(int size) {
-            return new Event[size];
-        }
-    };
 }

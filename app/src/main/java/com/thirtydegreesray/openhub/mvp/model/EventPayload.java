@@ -2,9 +2,7 @@
 
 package com.thirtydegreesray.openhub.mvp.model;
 
-import androidx.core.os.ParcelCompat;
-import android.os.Parcel;
-import android.os.Parcelable;
+import androidx.annotation.Nullable;
 
 import com.google.gson.annotations.SerializedName;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -15,7 +13,7 @@ import java.util.ArrayList;
  * Created by ThirtyDegreesRay on 2017/8/23 21:33:09
  */
 
-public class EventPayload implements Parcelable {
+public class EventPayload {
 
     public enum RefType{
         repository, branch, tag
@@ -72,7 +70,36 @@ public class EventPayload implements Parcelable {
     private User organization;
     @SerializedName("blocked_user") private User blockedUser;
 
-    //ForkEvent,PublicEvent None
+    //PullRequestEvent, PullRequestReviewEvent, PullRequestReviewCommentEvent
+    @SerializedName("pull_request") private Target pullRequest;
+    //ForkEvent
+    private Target forkee;
+
+    /** What GitHub still sends of a pull request or a fork: enough to open it. */
+    private static final class Target {
+        int number;
+        @SerializedName("full_name") String fullName;
+    }
+
+    /** Number of the pull request, 0 = none. */
+    public int getPullNumber() {
+        return pullRequest == null ? 0 : pullRequest.number;
+    }
+
+    /** owner/repo of the new fork. */
+    @Nullable
+    public String getForkName() {
+        return forkee == null ? null : forkee.fullName;
+    }
+
+    /** Whether the push has two commits that can be compared (a new or deleted branch has not). */
+    public boolean isComparable() {
+        return !none(before) && !none(head);
+    }
+
+    private static boolean none(@Nullable String sha) {
+        return StringUtils.isBlank(sha) || sha.matches("0+");
+    }
 
 
     public String getPushId() {
@@ -104,7 +131,8 @@ public class EventPayload implements Parcelable {
     }
 
     public String getBranch(){
-        return StringUtils.isBlank(ref) ? null : ref.substring(ref.lastIndexOf("/") + 1);
+        // refs/heads/feature/login: the name of a branch may have a "/" in it
+        return StringUtils.isBlank(ref) ? null : ref.replaceFirst("^refs/(heads|tags)/", "");
     }
 
     public void setRef(String ref) {
@@ -222,68 +250,4 @@ public class EventPayload implements Parcelable {
     public void setBlockedUser(User blockedUser) {
         this.blockedUser = blockedUser;
     }
-
-    public EventPayload() {
-    }
-
-    @Override
-    public int describeContents() {
-        return 0;
-    }
-
-    @Override
-    public void writeToParcel(Parcel dest, int flags) {
-        dest.writeString(this.pushId);
-        dest.writeInt(this.size);
-        dest.writeInt(this.distinctSize);
-        dest.writeString(this.ref);
-        dest.writeString(this.head);
-        dest.writeString(this.before);
-        dest.writeTypedList(this.commits);
-        dest.writeString(this.action);
-        dest.writeInt(this.refType == null ? -1 : this.refType.ordinal());
-        dest.writeString(this.masterBranch);
-        dest.writeString(this.description);
-        dest.writeString(this.pusherType);
-        dest.writeParcelable(this.release, flags);
-        dest.writeParcelable(this.issue, flags);
-        dest.writeParcelable(this.comment, flags);
-        dest.writeParcelable(this.member, flags);
-        dest.writeParcelable(this.organization, flags);
-        dest.writeParcelable(this.blockedUser, flags);
-    }
-
-    protected EventPayload(Parcel in) {
-        this.pushId = in.readString();
-        this.size = in.readInt();
-        this.distinctSize = in.readInt();
-        this.ref = in.readString();
-        this.head = in.readString();
-        this.before = in.readString();
-        this.commits = in.createTypedArrayList(PushEventCommit.CREATOR);
-        this.action = in.readString();
-        int tmpRefType = in.readInt();
-        this.refType = tmpRefType == -1 ? null : RefType.values()[tmpRefType];
-        this.masterBranch = in.readString();
-        this.description = in.readString();
-        this.pusherType = in.readString();
-        this.release = ParcelCompat.readParcelable(in, Release.class.getClassLoader(), Release.class);
-        this.issue = ParcelCompat.readParcelable(in, Issue.class.getClassLoader(), Issue.class);
-        this.comment = ParcelCompat.readParcelable(in, IssueEvent.class.getClassLoader(), IssueEvent.class);
-        this.member = ParcelCompat.readParcelable(in, User.class.getClassLoader(), User.class);
-        this.organization = ParcelCompat.readParcelable(in, User.class.getClassLoader(), User.class);
-        this.blockedUser = ParcelCompat.readParcelable(in, User.class.getClassLoader(), User.class);
-    }
-
-    public static final Creator<EventPayload> CREATOR = new Creator<EventPayload>() {
-        @Override
-        public EventPayload createFromParcel(Parcel source) {
-            return new EventPayload(source);
-        }
-
-        @Override
-        public EventPayload[] newArray(int size) {
-            return new EventPayload[size];
-        }
-    };
 }

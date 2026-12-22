@@ -220,7 +220,7 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
         else items.addAll(rows);
         added = rows.size();
         lastPage = page;
-        setMore(paged() && Loads.hasNextPage(answer));
+        setMore(paged() && hasMore(answer));
         adapter.setData(visible(items));
         if (replaced) recyclerView.scrollToPosition(0);
         replaced = false;
@@ -245,6 +245,11 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
         } else if (items.isEmpty() && more) {
             showRows(); // enough pages read for nothing
         }
+    }
+
+    /** Whether there is a page after this answer: GitHub says so in its Link header. */
+    protected boolean hasMore(@NonNull Response<ArrayList<T>> answer) {
+        return Loads.hasNextPage(answer);
     }
 
     protected void setMore(boolean more) {
