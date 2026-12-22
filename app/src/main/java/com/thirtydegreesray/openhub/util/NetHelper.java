@@ -119,23 +119,36 @@ public enum NetHelper {
 	/** The listeners know about the network of now. */
 	private volatile boolean mTold = true;
 	private final android.os.Handler mMain = new android.os.Handler(android.os.Looper.getMainLooper());
-	private final Runnable mTell = () -> {
-		for (Runnable listener : mOnline) listener.run();
+	/** The listeners hear of a new network every {@link #TELL_EVERY_MS}, {@link #TELL_TIMES} times. */
+	private static final long TELL_EVERY_MS = 4_000L;
+	private static final int TELL_TIMES = 16;
+	private int mTellsLeft; // main thread
+	private final Runnable mTell = new Runnable() {
+		@Override
+		public void run() {
+			if (mCurNetStatus == TYPE_DISCONNECT) return;
+			for (Runnable listener : mOnline) listener.run();
+			if (--mTellsLeft > 0) mMain.postDelayed(this, TELL_EVERY_MS);
+		}
 	};
 	/** Android has not said that the network works: some never get that far, tried anyway. */
 	private final Runnable mTellAnyway = () -> online(true);
 
 	/**
 	 * A new network works some seconds after it is there: Android checks it first (VALIDATED).
-	 * Told twice, the names of servers may need a moment more; who has loaded by then ignores it.
+	 * Behind a VPN it can take another 15 seconds, while the first try fails. So the listeners
+	 * are told again for a minute; who is loading or has loaded ignores it.
 	 */
 	private synchronized void online(boolean works) {
 		if (!works || mTold || mCurNetStatus == TYPE_DISCONNECT) return;
 		mTold = true;
 		mMain.removeCallbacks(mTellAnyway);
 		mMain.removeCallbacks(mTell);
-		mMain.post(mTell);
-		mMain.postDelayed(mTell, 4_000L);
+		mMain.post(() -> {
+			mMain.removeCallbacks(mTell);
+			mTellsLeft = TELL_TIMES;
+			mTell.run();
+		});
 	}
 
 	/** Runs on the main thread each time the phone has a working network after it had none. */

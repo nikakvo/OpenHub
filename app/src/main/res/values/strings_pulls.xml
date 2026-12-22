@@ -105,6 +105,7 @@
     <string name="pulls_tile">Pulls</string>
     <string name="open_links_title">Open GitHub links in OpenHub</string>
     <string name="open_links_summary_on">On: github.com links from other apps open here</string>
+    <string name="open_links_summary_all">On for all %1$d addresses: links from other apps open here</string>
     <string name="open_links_summary_off">Off: github.com links from other apps open in the browser. Tap to allow</string>
     <string name="open_links_summary_old">Android asks which app opens github.com links. Tap for the app settings</string>
     <string name="open_links_hint">Open supported links on, then Add link: tick the addresses</string>

@@ -130,7 +130,8 @@ public final class GitHubLinkOwner {
                     if (host.getValue()) on.add(host.getKey());
                     else all = false;
                 }
-                return all || on.isEmpty() ? context.getString(R.string.open_links_summary_on)
+                return on.isEmpty() ? context.getString(R.string.open_links_summary_on)
+                        : all ? context.getString(R.string.open_links_summary_all, on.size())
                         : context.getString(R.string.open_links_summary_some, String.join(", ", on));
             case OTHER_APP:
                 return context.getString(R.string.open_links_summary_other, result.label);
