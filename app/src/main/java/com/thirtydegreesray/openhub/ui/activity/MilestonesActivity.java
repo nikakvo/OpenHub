@@ -1,9 +1,5 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
-import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.PullRefresh;
 import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -36,13 +32,15 @@ import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.MilestoneService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
+import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.MilestoneDates;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
@@ -63,7 +61,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * due date, with the progress of their issues. People who can push create, edit, close,
  * reopen and delete them; everyone can open the issues of a milestone.
  */
-public class MilestonesActivity extends BaseActivity<IBaseContract.Presenter> {
+public class MilestonesActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner,
@@ -91,10 +89,6 @@ public class MilestonesActivity extends BaseActivity<IBaseContract.Presenter> {
     private final CompositeDisposable disposables = new CompositeDisposable();
     private ColorStateList tabNormalColor;
     private int page = 1;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

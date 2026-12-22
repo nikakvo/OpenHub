@@ -19,7 +19,7 @@ import okhttp3.ResponseBody;
 import retrofit2.Response;
 
 /**
- * Small helpers for code that talks to the GitHub API outside a presenter, usually in
+ * Small helpers for code that talks to the GitHub API, usually in
  * a sequence of dependent calls on a background thread (save a release, then delete
  * and rename its assets, ...).
  */

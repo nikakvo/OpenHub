@@ -4,8 +4,8 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.net.Uri;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -20,19 +20,15 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.ActionsService;
 import com.thirtydegreesray.openhub.http.GitHubApi;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
@@ -66,7 +62,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * their size and last use; people with write access delete one or all of them.
  * Every state shown is what GitHub answered; a change is read back before it is shown.
  */
-public class WorkflowsActivity extends BaseActivity<IBaseContract.Presenter> {
+public class WorkflowsActivity extends BaseActivity {
 
     /** Result extras for "Show runs": the Actions screen filters its runs by this workflow. */
     public static final String RESULT_WORKFLOW_ID = "workflowId";
@@ -107,10 +103,6 @@ public class WorkflowsActivity extends BaseActivity<IBaseContract.Presenter> {
     private ColorStateList tabNormalColor;
     private int cachePage = 1;
     private int cacheRows = 0;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

@@ -33,8 +33,6 @@ import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.WebhookService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
@@ -51,7 +49,6 @@ import com.thirtydegreesray.openhub.util.Webhooks;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -72,7 +69,7 @@ import retrofit2.Response;
  * deliveries of that webhook instead: their result, details and Redeliver.
  * Every state shown is GitHub's answer; after a change it is read again.
  */
-public class WebhooksActivity extends BaseActivity<IBaseContract.Presenter> {
+public class WebhooksActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo) {
@@ -108,10 +105,6 @@ public class WebhooksActivity extends BaseActivity<IBaseContract.Presenter> {
     @Nullable private Button olderBn;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

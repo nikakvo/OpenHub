@@ -5,7 +5,6 @@ import android.content.Intent;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 
 import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.AppData;
@@ -31,7 +30,7 @@ public final class AccountActions {
 
     @NonNull
     private static AuthUserDao dao() {
-        return AppApplication.get().getAppComponent().getDatabase().authUserDao();
+        return AppApplication.get().getDatabase().authUserDao();
     }
 
     /** The saved accounts except the one in use. */

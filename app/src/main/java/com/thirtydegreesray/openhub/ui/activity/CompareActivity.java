@@ -19,8 +19,6 @@ import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.PullService;
 import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.http.RepoSettingsService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.Branch;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
@@ -49,7 +47,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * how far the second is ahead of and behind the first, its commits, and the changed files
  * with their diffs. With write access, an open pull request can be started from here.
  */
-public class CompareActivity extends BaseActivity<IBaseContract.Presenter>
+public class CompareActivity extends BaseActivity
         implements CommitFilesFragment.Host {
 
     /** @param base the branch or tag to compare against (null: the default branch) */
@@ -88,10 +86,6 @@ public class CompareActivity extends BaseActivity<IBaseContract.Presenter>
     private final List<String> tags = new ArrayList<>();
     private boolean refsLoaded;
     private boolean canPush;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

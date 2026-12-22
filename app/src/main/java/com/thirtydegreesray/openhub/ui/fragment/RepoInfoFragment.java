@@ -32,8 +32,6 @@ import com.thirtydegreesray.openhub.http.PullService;
 import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.http.RepoSettingsService;
 import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.Branch;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
 import com.thirtydegreesray.openhub.ui.activity.ActionsActivity;
@@ -82,7 +80,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * Created by ThirtyDegreesRay on 2017/8/11 11:35:39
  */
 
-public class RepoInfoFragment extends BaseFragment<IBaseContract.Presenter>
+public class RepoInfoFragment extends BaseFragment
         implements CodeWebView.ContentChangedListener,
         RepositoryActivity.RepositoryListener {
 
@@ -136,10 +134,6 @@ public class RepoInfoFragment extends BaseFragment<IBaseContract.Presenter>
     @Override
     protected int getLayoutId() {
         return R.layout.fragment_repo_info;
-    }
-
-    @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
     }
 
     @Override

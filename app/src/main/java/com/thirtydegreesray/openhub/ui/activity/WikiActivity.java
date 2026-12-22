@@ -3,20 +3,20 @@ package com.thirtydegreesray.openhub.ui.activity;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.SingleFragmentActivity;
 import com.thirtydegreesray.openhub.ui.fragment.WikiFragment;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 /**
  * Created by ThirtyDegreesRay on 2017/12/6 16:22:02
  */
 
-public class WikiActivity extends SingleFragmentActivity<IBaseContract.Presenter, WikiFragment> {
+public class WikiActivity extends SingleFragmentActivity<WikiFragment> {
 
     public static void show(@NonNull Activity activity, @NonNull String owner,
                             @NonNull String repo){

@@ -17,6 +17,7 @@ import androidx.core.view.MenuProvider;
 import androidx.recyclerview.widget.ItemTouchHelper;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.AppConfig;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
@@ -127,7 +128,7 @@ public class LanguagesEditorFragment extends PagedListFragment<TrendingLanguage,
     protected Observable<Response<ArrayList<TrendingLanguage>>> request(boolean forceNetwork, int page) {
         Context context = requireContext();
         if (sorts()) {
-            return Loads.answer(() -> TrendingLanguages.chosen(context, getAppComponent().getDatabase()));
+            return Loads.answer(() -> TrendingLanguages.chosen(context, AppApplication.get().getDatabase()));
         }
         return listIn(Loads.text(AppRetrofit.INSTANCE.getRetrofit(AppConfig.GITHUB_BASE_URL,
                         AppData.INSTANCE.getAccessToken(), false)
@@ -241,7 +242,7 @@ public class LanguagesEditorFragment extends PagedListFragment<TrendingLanguage,
             showWarningToast(getString(R.string.no_choose_language_warning));
             return;
         }
-        TrendingLanguages.save(getAppComponent().getDatabase(), chosen);
+        TrendingLanguages.save(AppApplication.get().getDatabase(), chosen);
         requireActivity().setResult(Activity.RESULT_OK);
         requireActivity().finish();
     }

@@ -10,7 +10,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.ui.activity.base.SingleFragmentActivity;
@@ -27,7 +26,7 @@ import com.thirtydegreesray.openhub.util.state.AutoAccess;
  * Created by ThirtyDegreesRay on 2017/8/19 15:05:44
  */
 
-public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Presenter, ViewerFragment> {
+public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
 
     public enum ViewerType{
         RepoFile, MarkDown, DiffFile, Image, HtmlSource, Code

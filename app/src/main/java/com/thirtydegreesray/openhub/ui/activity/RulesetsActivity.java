@@ -16,7 +16,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.PopupMenu;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -27,8 +26,6 @@ import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.RepoSettingsService;
 import com.thirtydegreesray.openhub.http.RulesetService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
@@ -38,7 +35,6 @@ import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.RulesetForm;
-import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
@@ -56,7 +52,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * own and those of its organization that apply to it. Admins can create, switch on and
  * off, edit and delete the repository's own rulesets; everybody else can look at them.
  */
-public class RulesetsActivity extends BaseActivity<IBaseContract.Presenter> {
+public class RulesetsActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo) {
@@ -82,10 +78,6 @@ public class RulesetsActivity extends BaseActivity<IBaseContract.Presenter> {
             new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK) load();
             });
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

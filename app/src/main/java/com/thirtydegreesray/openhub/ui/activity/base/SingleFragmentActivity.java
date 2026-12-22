@@ -2,22 +2,21 @@
 
 package com.thirtydegreesray.openhub.ui.activity.base;
 
-import androidx.annotation.NonNull;
 import android.os.Bundle;
+
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
-import com.thirtydegreesray.openhub.util.AppLog;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
+import com.thirtydegreesray.openhub.util.AppLog;
 
 /**
  * Created by ThirtyDegreesRay on 2017/10/21 10:03:15
  */
 
-public abstract class SingleFragmentActivity<P extends IBaseContract.Presenter, F extends Fragment>
-        extends BaseDrawerActivity<P> implements IBaseContract.View{
+public abstract class SingleFragmentActivity<F extends Fragment>
+        extends BaseDrawerActivity {
 
     private F mFragment;
     private final String FRAGMENT_TAG = "mFragment";
@@ -55,11 +54,6 @@ public abstract class SingleFragmentActivity<P extends IBaseContract.Presenter, 
     protected void onFragmentAttached(@NonNull Fragment fragment) {
         super.onFragmentAttached(fragment);
         AppLog.d("SingleFragmentActivity", "onAttachFragment");
-    }
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-
     }
 
     @Override

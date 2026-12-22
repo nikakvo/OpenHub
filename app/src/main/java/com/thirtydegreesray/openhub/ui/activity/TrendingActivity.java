@@ -14,11 +14,10 @@ import androidx.annotation.Nullable;
 import androidx.core.os.BundleCompat;
 import androidx.fragment.app.Fragment;
 
+import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.mvp.model.TrendingLanguage;
 import com.thirtydegreesray.openhub.mvp.model.filter.TrendingSince;
-import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
 import com.thirtydegreesray.openhub.ui.activity.base.PagerActivity;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentPagerModel;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentViewPagerAdapter;
@@ -32,7 +31,7 @@ import java.util.ArrayList;
  * Created by ThirtyDegreesRay on 2017/8/26 16:56:35
  */
 
-public class TrendingActivity extends PagerActivity<BasePresenter> {
+public class TrendingActivity extends PagerActivity {
 
     public static void show(@NonNull Context context){
         Intent intent = new Intent(context, TrendingActivity.class);
@@ -49,10 +48,6 @@ public class TrendingActivity extends PagerActivity<BasePresenter> {
         super.initActivity();
         pagerAdapter = new FragmentViewPagerAdapter(this);
         setEndDrawerEnable(true);
-    }
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
     }
 
     @Nullable
@@ -139,7 +134,7 @@ public class TrendingActivity extends PagerActivity<BasePresenter> {
     private void updateLanguagesDrawer(){
         if(navViewEnd == null) return;
         updateEndDrawerContent(R.menu.drawer_menu_trending);
-        languages = TrendingLanguages.forMenu(this, getAppComponent().getDatabase());
+        languages = TrendingLanguages.forMenu(this, AppApplication.get().getDatabase());
         Menu menu = navViewEnd.getMenu();
         for(TrendingLanguage language : languages){
             menu.add(R.id.group_languages, language.getOrder(), language.getOrder(), language.getName());

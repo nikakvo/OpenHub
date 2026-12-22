@@ -1,7 +1,5 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
-import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.PullRefresh;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
@@ -29,14 +27,14 @@ import com.thirtydegreesray.openhub.AppConfig;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.ActionsService;
 import com.thirtydegreesray.openhub.http.GitHubApi;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.TextInputDialog;
 import com.thirtydegreesray.openhub.util.ActionsLog;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.Json;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.RunStatus;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
@@ -62,7 +60,7 @@ import retrofit2.Response;
  * with errors open), error and warning lines coloured, find, jump to the next error.
  * A job that is still running is checked again every few seconds.
  */
-public class JobLogActivity extends BaseActivity<IBaseContract.Presenter> {
+public class JobLogActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo,
@@ -106,10 +104,6 @@ public class JobLogActivity extends BaseActivity<IBaseContract.Presenter> {
     private final LogAdapter adapter = new LogAdapter();
     private int primaryColor;
     private int secondaryColor;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

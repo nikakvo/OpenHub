@@ -92,7 +92,7 @@ public class SubIssuesBox {
     private static final int MODE_BLOCKING = 2;
     private static final int MODE_RELATES = 3;
 
-    private final BaseActivity<?> activity;
+    private final BaseActivity activity;
     private final Host host;
     private final CompositeDisposable disposables = new CompositeDisposable();
     @Nullable private Disposable loading;
@@ -115,7 +115,7 @@ public class SubIssuesBox {
     private boolean permissionsKnown;
     private long loadedStamp = -1;
 
-    public SubIssuesBox(@NonNull BaseActivity<?> activity, @NonNull Host host) {
+    public SubIssuesBox(@NonNull BaseActivity activity, @NonNull Host host) {
         this.activity = activity;
         this.host = host;
     }

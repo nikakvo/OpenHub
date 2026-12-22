@@ -18,27 +18,23 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.util.AccountChanges;
 import com.thirtydegreesray.openhub.common.GlideApp;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.RepoAdminService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.GitignoreTemplate;
 import com.thirtydegreesray.openhub.mvp.model.LicenseTemplate;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
 import com.thirtydegreesray.openhub.mvp.model.User;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.GitignorePickerDialog;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
+import com.thirtydegreesray.openhub.util.AccountChanges;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
@@ -61,7 +57,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * organizations), name with a live check whether it is free, description, public or
  * private, and an optional first commit with a README, a .gitignore and a license.
  */
-public class CreateRepositoryActivity extends BaseActivity<IBaseContract.Presenter> {
+public class CreateRepositoryActivity extends BaseActivity {
 
     public static void show(@NonNull Activity activity) {
         activity.startActivity(new Intent(activity, CreateRepositoryActivity.class));
@@ -110,10 +106,6 @@ public class CreateRepositoryActivity extends BaseActivity<IBaseContract.Present
     private volatile String gitignoreError;
 
     private final Runnable checkNameRunnable = this::checkNameAvailable;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

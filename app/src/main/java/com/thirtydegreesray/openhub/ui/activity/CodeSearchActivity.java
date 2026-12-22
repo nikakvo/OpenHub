@@ -1,8 +1,5 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
-import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
-import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.PullRefresh;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
@@ -31,13 +28,14 @@ import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.SearchService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
+import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.Json;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
@@ -52,7 +50,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * found fragments with the matches marked, and opens a file with a tap.
  * GitHub qualifiers such as path:src or extension:java can be typed after the words.
  */
-public class CodeSearchActivity extends BaseActivity<IBaseContract.Presenter> {
+public class CodeSearchActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo) {
@@ -77,10 +75,6 @@ public class CodeSearchActivity extends BaseActivity<IBaseContract.Presenter> {
     private final CompositeDisposable disposables = new CompositeDisposable();
     private int page;
     private int shown;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

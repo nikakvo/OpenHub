@@ -11,7 +11,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -22,8 +21,6 @@ import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.PullService;
 import com.thirtydegreesray.openhub.http.RepoSettingsService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.MarkdownWritePreview;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
@@ -33,7 +30,6 @@ import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.PullChanges;
 import com.thirtydegreesray.openhub.util.RepoChanges;
 import com.thirtydegreesray.openhub.util.RepoCommitter;
-import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
@@ -55,7 +51,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * branch with the changes, see how many commits and files differ, then write the
  * title and description and create it, optionally as a draft.
  */
-public class NewPullRequestActivity extends BaseActivity<IBaseContract.Presenter> {
+public class NewPullRequestActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo) {
@@ -92,10 +88,6 @@ public class NewPullRequestActivity extends BaseActivity<IBaseContract.Presenter
     private Button branchesBn;
     private long branchesStamp;
     private boolean canCreate;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

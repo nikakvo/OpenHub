@@ -3,22 +3,22 @@ package com.thirtydegreesray.openhub.ui.activity;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
 import android.view.Menu;
 import android.view.View;
 
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
+import androidx.annotation.NonNull;
+
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.TrendingLanguage;
 import com.thirtydegreesray.openhub.ui.activity.base.SingleFragmentActivity;
 import com.thirtydegreesray.openhub.ui.fragment.LanguagesEditorFragment;
 import com.thirtydegreesray.openhub.ui.fragment.base.ListFragment;
 import com.thirtydegreesray.openhub.ui.widget.ZoomAbleFloatingActionButton;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.ViewUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
-import com.thirtydegreesray.openhub.util.ViewUtils;
 
 
 /**
@@ -26,7 +26,7 @@ import com.thirtydegreesray.openhub.util.ViewUtils;
  */
 
 public class LanguagesEditorActivity extends
-        SingleFragmentActivity<IBaseContract.Presenter, LanguagesEditorFragment>
+        SingleFragmentActivity<LanguagesEditorFragment>
         implements ListFragment.ListScrollListener{
 
     public static void showForChoose(@NonNull Activity activity, @NonNull LanguageEditorMode mode,

@@ -8,10 +8,6 @@ import android.database.DataSetObserver;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.appcompat.widget.SearchView;
 import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Menu;
@@ -20,25 +16,27 @@ import android.view.View;
 import android.view.ViewTreeObserver;
 import android.widget.AutoCompleteTextView;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SearchView;
+import androidx.fragment.app.Fragment;
 
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.AppEventBus;
 import com.thirtydegreesray.openhub.common.Event;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.mvp.model.SearchModel;
-import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
 import com.thirtydegreesray.openhub.ui.activity.base.PagerActivity;
 import com.thirtydegreesray.openhub.ui.adapter.SearchHistoryAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentPagerModel;
+import com.thirtydegreesray.openhub.ui.adapter.base.FragmentViewPagerAdapter;
 import com.thirtydegreesray.openhub.ui.fragment.RepositoriesFragment;
 import com.thirtydegreesray.openhub.ui.fragment.UserListFragment;
-import com.thirtydegreesray.openhub.util.SearchHistory;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.PrefUtils;
-import com.thirtydegreesray.openhub.ui.adapter.base.FragmentViewPagerAdapter;
+import com.thirtydegreesray.openhub.util.SearchHistory;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -46,7 +44,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Search for repositories and users, with the earlier searches under the search box. */
-public class SearchActivity extends PagerActivity<BasePresenter>
+public class SearchActivity extends PagerActivity
         implements MenuItem.OnActionExpandListener,
         SearchView.OnQueryTextListener {
 
@@ -73,10 +71,6 @@ public class SearchActivity extends PagerActivity<BasePresenter>
         }
         MENU_ID_MAP.put(0, SearchModel.REPO_SORT_ID_LIST);
         MENU_ID_MAP.put(1, SearchModel.USER_SORT_ID_LIST);
-    }
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
     }
 
     @Nullable

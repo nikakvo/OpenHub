@@ -12,6 +12,7 @@ import android.view.ViewTreeObserver;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.dao.AppDatabase;
@@ -20,8 +21,6 @@ import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.Loads;
 import com.thirtydegreesray.openhub.http.UserService;
 import com.thirtydegreesray.openhub.http.error.UnauthorizedError;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.SignInPrompt;
@@ -38,7 +37,7 @@ import io.reactivex.rxjava3.disposables.Disposable;
  *
  * @author ThirtyDegreesRay
  */
-public class SplashActivity extends BaseActivity<IBaseContract.Presenter> {
+public class SplashActivity extends BaseActivity {
 
     /** Kept shorter than the 3 s after which InterceptionNotice may show its dialog here. */
     private static final long SYSTEM_SPLASH_MAX_MS = 2500;
@@ -80,7 +79,7 @@ public class SplashActivity extends BaseActivity<IBaseContract.Presenter> {
 
     /** The account of the last time, or the sign-in screen when there is none. */
     private void start() {
-        AppDatabase database = getAppComponent().getDatabase();
+        AppDatabase database = AppApplication.get().getDatabase();
         // accounts saved by older versions: encrypt their tokens now (once)
         TokenCrypto.migrate(database);
         AuthUser account = database.authUserDao().loadSelectedOrFirst();
@@ -167,10 +166,6 @@ public class SplashActivity extends BaseActivity<IBaseContract.Presenter> {
     public void showLoginPage() {
         delayFinish();
         startActivity(new Intent(getActivity(), LoginActivity.class));
-    }
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
     }
 
     @Override

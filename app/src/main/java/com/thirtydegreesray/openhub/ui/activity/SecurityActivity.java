@@ -1,9 +1,5 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
-import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.PullRefresh;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -37,16 +33,18 @@ import com.thirtydegreesray.openhub.http.ActionsSettingsService;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.SecurityService;
 import com.thirtydegreesray.openhub.http.SecuritySettingsService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
+import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
 import com.thirtydegreesray.openhub.ui.widget.TextInputDialog;
 import com.thirtydegreesray.openhub.util.ActionsScopes;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.DependabotDetails;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.Json;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.SealedBox;
 import com.thirtydegreesray.openhub.util.SecretNames;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -75,7 +73,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * Actions (secret values are sealed on the phone
  * with the repository's public key, as GitHub requires).
  */
-public class SecurityActivity extends BaseActivity<IBaseContract.Presenter> {
+public class SecurityActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner,
@@ -127,10 +125,6 @@ public class SecurityActivity extends BaseActivity<IBaseContract.Presenter> {
     @Nullable private Disposable loading;
     private final List<String> secretNames = new ArrayList<>();
     private final List<String> variableNames = new ArrayList<>();
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

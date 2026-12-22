@@ -6,19 +6,18 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.SingleFragmentActivity;
 import com.thirtydegreesray.openhub.ui.fragment.UserListFragment;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.StringUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/16 17:22:44
  */
 
-public class UserListActivity extends SingleFragmentActivity<IBaseContract.Presenter, UserListFragment> {
+public class UserListActivity extends SingleFragmentActivity<UserListFragment> {
 
     public static void show(Activity context, UserListFragment.UserListType type,
                             String user){

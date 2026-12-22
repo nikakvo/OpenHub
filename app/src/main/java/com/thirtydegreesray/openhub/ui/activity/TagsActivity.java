@@ -38,8 +38,6 @@ import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.ReleaseService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
@@ -76,7 +74,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * below, the source code downloads; people with write access delete tags.
  * Everything shown is GitHub's answer; after a delete the list is read again.
  */
-public class TagsActivity extends BaseActivity<IBaseContract.Presenter> {
+public class TagsActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo) {
@@ -108,10 +106,6 @@ public class TagsActivity extends BaseActivity<IBaseContract.Presenter> {
     /** the filter the shown rows belong to */
     @NonNull private String shownQuery = "";
     private long seenReleaseStamp;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

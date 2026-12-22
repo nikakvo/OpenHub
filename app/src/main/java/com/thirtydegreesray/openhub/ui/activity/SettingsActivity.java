@@ -12,9 +12,8 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 
+import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.SingleFragmentActivity;
 import com.thirtydegreesray.openhub.ui.fragment.SettingsFragment;
 import com.thirtydegreesray.openhub.util.MatrixScreen;
@@ -28,7 +27,7 @@ import com.thirtydegreesray.openhub.util.state.AutoAccess;
  * @author ThirtyDegreesRay
  */
 
-public class SettingsActivity extends SingleFragmentActivity<IBaseContract.Presenter, SettingsFragment>
+public class SettingsActivity extends SingleFragmentActivity<SettingsFragment>
         implements SettingsFragment.SettingsCallBack{
 
     public static void show(@NonNull Activity activity, int requestCode){
@@ -40,10 +39,6 @@ public class SettingsActivity extends SingleFragmentActivity<IBaseContract.Prese
     @AutoAccess boolean recreated = false;
     // Settings no longer finishes itself when it goes to the background (the old color dialog
     // that could not be saved is gone): Back from a system page returns here.
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected void initView(Bundle savedInstanceState) {
@@ -84,7 +79,7 @@ public class SettingsActivity extends SingleFragmentActivity<IBaseContract.Prese
          * set RESULT_CANCELED can solve the problem
          */
         setResult(Activity.RESULT_CANCELED);
-        SignOut.signOut(getAppComponent().getDatabase());
+        SignOut.signOut(AppApplication.get().getDatabase());
         showLoginPage();
     }
 

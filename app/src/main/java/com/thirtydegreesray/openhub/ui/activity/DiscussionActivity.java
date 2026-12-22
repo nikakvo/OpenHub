@@ -1,13 +1,8 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.util.CommentDrafts;
-import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.PullRefresh;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -20,29 +15,30 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.PopupMenu;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.AttachFlow;
 import com.thirtydegreesray.openhub.ui.widget.ComposeDialog;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.AppOpener;
-import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.util.AppUtils;
-import com.thirtydegreesray.openhub.util.CommentQuote;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.CommentDrafts;
+import com.thirtydegreesray.openhub.util.CommentQuote;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.GraphQl;
 import com.thirtydegreesray.openhub.util.Json;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.StringUtils;
-import com.thirtydegreesray.openhub.util.richtext.RichText;
 import com.thirtydegreesray.openhub.util.ViewUtils;
+import com.thirtydegreesray.openhub.util.richtext.RichText;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
@@ -62,7 +58,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * One discussion: the post, its comments with their replies, the answer, upvotes.
  * Comment, reply, mark as answer, upvote, edit and delete your own.
  */
-public class DiscussionActivity extends BaseActivity<IBaseContract.Presenter> {
+public class DiscussionActivity extends BaseActivity {
 
     private static final Pattern WEB_URL = Pattern.compile("github\\.com/([^/]+)/([^/]+)/discussions/(\\d+)");
     private static final Pattern LIST_URL = Pattern.compile("github\\.com/([^/]+)/([^/?#]+)/discussions/?(?:[?#].*)?$");
@@ -129,10 +125,6 @@ public class DiscussionActivity extends BaseActivity<IBaseContract.Presenter> {
 
     private final CompositeDisposable disposables = new CompositeDisposable();
     @Nullable private JsonObject discussion;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

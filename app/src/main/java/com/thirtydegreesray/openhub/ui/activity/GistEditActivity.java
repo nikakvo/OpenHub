@@ -10,7 +10,6 @@ import android.widget.Button;
 import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.SwitchCompat;
 
 import com.google.android.material.textfield.TextInputEditText;
@@ -19,8 +18,6 @@ import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GistService;
 import com.thirtydegreesray.openhub.http.GitHubApi;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.MarkdownWritePreview;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
@@ -45,7 +42,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * Writes a gist: a new gist (description, public or secret, its first file), a new file
  * of a gist, or a changed file (content and name). Markdown files have a preview.
  */
-public class GistEditActivity extends BaseActivity<IBaseContract.Presenter> {
+public class GistEditActivity extends BaseActivity {
 
     private static final String MODE_NEW = "new";
     private static final String MODE_ADD = "add";
@@ -91,10 +88,6 @@ public class GistEditActivity extends BaseActivity<IBaseContract.Presenter> {
     private boolean dirty;
     private boolean saving;
     private boolean loading;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

@@ -1,8 +1,6 @@
 package com.thirtydegreesray.openhub.ui.fragment;
 
 import android.os.Bundle;
-import androidx.annotation.Nullable;
-import androidx.appcompat.widget.PopupMenu;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
@@ -10,22 +8,24 @@ import android.view.Menu;
 import android.view.View;
 import android.widget.EditText;
 
-import com.thirtydegreesray.openhub.ui.widget.SavedRepliesDialog;
-import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
+import androidx.annotation.Nullable;
+import androidx.appcompat.widget.PopupMenu;
+
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.ui.activity.MarkdownEditorCallback;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.ui.widget.AttachFlow;
+import com.thirtydegreesray.openhub.ui.widget.SavedRepliesDialog;
+import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
 import com.thirtydegreesray.openhub.ui.widget.ToastAbleImageButton;
 import com.thirtydegreesray.openhub.util.Attachments;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.MarkdownDetails;
 import com.thirtydegreesray.openhub.util.StringUtils;
+import com.thirtydegreesray.openhub.util.ViewUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
-import com.thirtydegreesray.openhub.util.ViewUtils;
 
 
 /**
@@ -52,11 +52,6 @@ public class MarkdownEditorFragment extends BaseFragment
     @Override
     protected int getLayoutId() {
         return R.layout.fragment_markdown_editor;
-    }
-
-    @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
-
     }
 
     @Override

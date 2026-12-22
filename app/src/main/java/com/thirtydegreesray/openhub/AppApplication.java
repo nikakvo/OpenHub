@@ -1,20 +1,21 @@
 package com.thirtydegreesray.openhub;
 
-import com.thirtydegreesray.openhub.util.ReleaseWatcher;
-import io.reactivex.rxjava3.plugins.RxJavaPlugins;
-
 import android.app.Application;
 import android.content.Context;
 import android.net.ConnectivityManager;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.thirtydegreesray.openhub.dao.AppDatabase;
 import com.thirtydegreesray.openhub.util.AppLog;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerAppComponent;
-import com.thirtydegreesray.openhub.inject.module.AppModule;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.NetHelper;
+import com.thirtydegreesray.openhub.util.ReleaseWatcher;
 import com.thirtydegreesray.openhub.util.ScreenMenus;
 import com.thirtydegreesray.openhub.util.SignInWatch;
+
+import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 /**
  * AppApplication
@@ -25,7 +26,7 @@ public class AppApplication extends Application {
     private final String TAG = AppApplication.class.getSimpleName();
 
     private static AppApplication application;
-    private AppComponent mAppComponent;
+    @Nullable private AppDatabase database;
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -42,9 +43,6 @@ public class AppApplication extends Application {
         //apply language for application context
         AppUtils.applyAppLanguage(this);
         AppLog.i(TAG, "startTime:" + startTime);
-        mAppComponent = DaggerAppComponent.builder()
-                .appModule(new AppModule(this))
-                .build();
         initNetwork();
         // "Sign in again" on the screen in front when GitHub stops accepting the account
         SignInWatch.install(this);
@@ -76,7 +74,10 @@ public class AppApplication extends Application {
         return application;
     }
 
-    public AppComponent getAppComponent(){
-        return mAppComponent;
+    /** The Room database, opened when it is needed first. */
+    @NonNull
+    public synchronized AppDatabase getDatabase() {
+        if (database == null) database = AppDatabase.open(this);
+        return database;
     }
 }

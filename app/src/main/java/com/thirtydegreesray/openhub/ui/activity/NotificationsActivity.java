@@ -2,18 +2,18 @@
 
 package com.thirtydegreesray.openhub.ui.activity;
 
-import androidx.core.os.BundleCompat;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
-import androidx.annotation.NonNull;
-import androidx.fragment.app.Fragment;
 import android.view.View;
 
+import androidx.annotation.NonNull;
+import androidx.core.os.BundleCompat;
+import androidx.fragment.app.Fragment;
+
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.ui.activity.base.PagerActivity;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentPagerModel;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentViewPagerAdapter;
@@ -28,11 +28,6 @@ public class NotificationsActivity extends PagerActivity {
     public static void show(@NonNull Activity activity){
         Intent intent = new Intent(activity, NotificationsActivity.class);
         activity.startActivity(intent);
-    }
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-
     }
 
     @Override

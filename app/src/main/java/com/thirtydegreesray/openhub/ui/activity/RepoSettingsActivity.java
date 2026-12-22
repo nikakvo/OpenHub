@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -26,16 +25,14 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.util.AccountChanges;
-import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.RepoSettingsService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
+import com.thirtydegreesray.openhub.util.AccountChanges;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
@@ -61,7 +58,7 @@ import retrofit2.Response;
  * pull request merge options; commit sign-off; release immutability; branches;
  * and the danger zone (visibility, archive, transfer, delete).
  */
-public class RepoSettingsActivity extends BaseActivity<IBaseContract.Presenter> {
+public class RepoSettingsActivity extends BaseActivity {
 
     /** Result: the repository moved (renamed); extras "owner" and "repo" hold the new name. */
     public static final int RESULT_MOVED = Activity.RESULT_FIRST_USER + 1;
@@ -95,10 +92,6 @@ public class RepoSettingsActivity extends BaseActivity<IBaseContract.Presenter> 
     private boolean canDeleteWithToken = true;
     /** RESULT_CANCELED until something changed, then RESULT_OK or RESULT_MOVED */
     private int resultCode = RESULT_CANCELED;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

@@ -11,8 +11,6 @@ import androidx.lifecycle.ViewModelProvider;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.Loads;
 import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseAdapter;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.state.DataAutoAccess;
@@ -33,13 +31,13 @@ import retrofit2.Response;
 /**
  * A list that comes from GitHub page by page. A screen only says which request gives a page
  * ({@link #request}) and which adapter draws it ({@link #createAdapter}); loading, the cached
- * first page, pull to refresh, more pages and errors are done here. No presenter, no Dagger.
+ * first page, pull to refresh, more pages and errors are done here.
  *
  * Fields with {@code @AutoAccess} are filled from the arguments and keep their last value when
  * the screen is rebuilt.
  */
 public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
-        extends ListFragment<IBaseContract.Presenter, A> {
+        extends ListFragment<A> {
 
     /** What GitHub has sent so far; null before the first answer. */
     @Nullable private ArrayList<T> items;
@@ -98,13 +96,9 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
     }
 
     @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
-        adapter = createAdapter();
-    }
-
-    @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        adapter = createAdapter();
         // the arguments were read last: what this screen had changed wins over them
         DataAutoAccess.getData(this, savedInstanceState);
         restoreRows();

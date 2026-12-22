@@ -39,8 +39,6 @@ import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.DeployKeyService;
 import com.thirtydegreesray.openhub.http.GitHubApi;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
@@ -80,7 +78,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * or from a .pub file; private keys are refused on the phone); delete a key. Every state
  * shown is GitHub's answer; after a change the list is read again.
  */
-public class DeployKeysActivity extends BaseActivity<IBaseContract.Presenter> {
+public class DeployKeysActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo) {
@@ -109,10 +107,6 @@ public class DeployKeysActivity extends BaseActivity<IBaseContract.Presenter> {
 
     private final ActivityResultLauncher<String[]> filePicker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), this::onFilePicked);
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

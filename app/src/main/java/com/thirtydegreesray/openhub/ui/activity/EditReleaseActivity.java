@@ -1,6 +1,5 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Paint;
@@ -21,7 +20,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -29,8 +27,6 @@ import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.ReleaseService;
 import com.thirtydegreesray.openhub.http.RepoService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.Branch;
 import com.thirtydegreesray.openhub.mvp.model.GeneratedNotes;
 import com.thirtydegreesray.openhub.mvp.model.Release;
@@ -56,7 +52,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
@@ -75,7 +70,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * with new files first saves a draft, uploads, and publishes when every file arrived,
  * so nobody sees a half-uploaded release and immutable releases work.
  */
-public class EditReleaseActivity extends BaseActivity<IBaseContract.Presenter> {
+public class EditReleaseActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo) {
@@ -167,10 +162,6 @@ public class EditReleaseActivity extends BaseActivity<IBaseContract.Presenter> {
                     }
                 }
             });
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

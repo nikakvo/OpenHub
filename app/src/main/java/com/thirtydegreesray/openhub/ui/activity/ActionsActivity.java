@@ -20,7 +20,6 @@ import androidx.core.content.ContextCompat;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.thirtydegreesray.openhub.AppConfig;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.SingleFragmentActivity;
 import com.thirtydegreesray.openhub.ui.fragment.ActionsFragment;
 import com.thirtydegreesray.openhub.util.ActionsWatcher;
@@ -33,7 +32,7 @@ import com.thirtydegreesray.openhub.util.state.AutoAccess;
  * GitHub Actions of a repository: workflow runs, their build artifacts, a filter by
  * workflow, and (with push access) starting a workflow by hand.
  */
-public class ActionsActivity extends SingleFragmentActivity<IBaseContract.Presenter, ActionsFragment> {
+public class ActionsActivity extends SingleFragmentActivity<ActionsFragment> {
 
     /**
      * @param canRun the user has push access, so workflow_dispatch is allowed

@@ -23,8 +23,6 @@ import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.http.error.HttpError;
 import com.thirtydegreesray.openhub.http.error.HttpErrorCode;
 import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.ui.activity.ViewerActivity;
@@ -59,7 +57,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * Created by ThirtyDegreesRay on 2017/8/19 15:59:55
  */
 
-public class ViewerFragment extends BaseFragment<IBaseContract.Presenter>
+public class ViewerFragment extends BaseFragment
         implements CodeWebView.ContentChangedListener{
 
     CodeWebView webView;
@@ -136,10 +134,6 @@ public class ViewerFragment extends BaseFragment<IBaseContract.Presenter>
     @Override
     protected int getLayoutId() {
         return R.layout.fragment_viewer;
-    }
-
-    @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
     }
 
     @Override

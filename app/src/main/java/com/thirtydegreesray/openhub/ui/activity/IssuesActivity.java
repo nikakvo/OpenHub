@@ -15,11 +15,9 @@ import androidx.core.os.BundleCompat;
 import androidx.fragment.app.Fragment;
 
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.mvp.model.Issue;
 import com.thirtydegreesray.openhub.mvp.model.filter.IssuesFilter;
 import com.thirtydegreesray.openhub.mvp.model.filter.SortDirection;
-import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
 import com.thirtydegreesray.openhub.ui.activity.base.PagerActivity;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentPagerModel;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentViewPagerAdapter;
@@ -39,7 +37,7 @@ import java.util.List;
  * Created by ThirtyDegreesRay on 2017/9/20 14:42:31
  */
 
-public class IssuesActivity extends PagerActivity<BasePresenter>
+public class IssuesActivity extends PagerActivity
     implements ListFragment.ListScrollListener{
 
     public static void showForRepo(@NonNull Activity activity, @NonNull String userId,
@@ -93,10 +91,6 @@ public class IssuesActivity extends PagerActivity<BasePresenter>
         super.initActivity();
         pagerAdapter = new FragmentViewPagerAdapter(this);
         setEndDrawerEnable(true);
-    }
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
     }
 
     @Nullable

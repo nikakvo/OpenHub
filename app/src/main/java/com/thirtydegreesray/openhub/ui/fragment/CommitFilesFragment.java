@@ -7,8 +7,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
 import com.thirtydegreesray.openhub.mvp.model.CommitFilesPathModel;
 import com.thirtydegreesray.openhub.ui.activity.ViewerActivity;
@@ -21,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** The changed files of a commit or a comparison, by folder. The screen around it has them. */
-public class CommitFilesFragment extends ListFragment<IBaseContract.Presenter, CommitFilesAdapter> {
+public class CommitFilesFragment extends ListFragment<CommitFilesAdapter> {
 
     /** A screen whose file list can change (Compare) reloads it on a pull. */
     public interface Host {
@@ -42,7 +40,8 @@ public class CommitFilesFragment extends ListFragment<IBaseContract.Presenter, C
     }
 
     @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
         adapter = new CommitFilesAdapter(requireContext(), this);
     }
 

@@ -5,21 +5,21 @@ package com.thirtydegreesray.openhub.ui.activity;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.SingleFragmentActivity;
 import com.thirtydegreesray.openhub.ui.fragment.CommitsFragment;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 /**
  * Created by ThirtyDegreesRay on 2017/10/20 11:30:58
  */
 
-public class CommitsListActivity extends SingleFragmentActivity<IBaseContract.Presenter, CommitsFragment> {
+public class CommitsListActivity extends SingleFragmentActivity<CommitsFragment> {
 
     public static void showForRepo(@NonNull Activity activity, @NonNull String user,
                                    @NonNull String repo, @Nullable String branch) {

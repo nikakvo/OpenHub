@@ -28,8 +28,6 @@ import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.IssueService;
 import com.thirtydegreesray.openhub.http.Loads;
 import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.Issue;
 import com.thirtydegreesray.openhub.mvp.model.IssueEvent;
 import com.thirtydegreesray.openhub.mvp.model.request.CommentRequestModel;
@@ -69,7 +67,7 @@ import okhttp3.RequestBody;
  * Created by ThirtyDegreesRay on 2017/9/26 19:27:11
  */
 
-public class IssueDetailActivity extends BaseActivity<IBaseContract.Presenter>
+public class IssueDetailActivity extends BaseActivity
         implements ListFragment.ListScrollListener, SubIssuesBox.Host,
         com.thirtydegreesray.openhub.ui.widget.IssueFieldsBox.Host {
 
@@ -138,10 +136,6 @@ public class IssueDetailActivity extends BaseActivity<IBaseContract.Presenter>
     public static final int EDIT_COMMENT_REQUEST_CODE = 101;
     public static final int EDIT_ISSUE_REQUEST_CODE = 102;
     private static final int NEW_SUB_ISSUE_REQUEST_CODE = 103;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

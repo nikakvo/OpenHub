@@ -1,27 +1,26 @@
 package com.thirtydegreesray.openhub.ui.activity.base;
 
-import android.os.Looper;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
+import android.view.MenuItem;
+import android.view.View;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import com.google.android.material.navigation.NavigationView;
+import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.appcompat.app.ActionBarDrawerToggle;
-import android.view.MenuItem;
 
+import com.google.android.material.navigation.NavigationView;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.util.ViewUtils;
-import android.view.View;
 
 /**
  * Created by ThirtyDegreesRay on 2017/11/9 12:50:41
  */
 
-public abstract class BaseDrawerActivity<P extends IBaseContract.Presenter> extends BaseActivity<P>
-        implements IBaseContract.View {
+public abstract class BaseDrawerActivity extends BaseActivity {
 
     @Nullable protected NavigationView navViewStart;
     @Nullable protected NavigationView navViewEnd;

@@ -22,8 +22,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
 import com.thirtydegreesray.openhub.util.AppOpener;
@@ -52,7 +50,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * lines the commit that changed them last (message, author, when), with a colored bar for
  * the age (orange = newest changes). Tap a header to open the commit.
  */
-public class BlameActivity extends BaseActivity<IBaseContract.Presenter> {
+public class BlameActivity extends BaseActivity {
 
     /** @param ref branch, tag or commit; null = the default branch */
     @NonNull
@@ -89,10 +87,6 @@ public class BlameActivity extends BaseActivity<IBaseContract.Presenter> {
     private final RowAdapter adapter = new RowAdapter();
     @Nullable private String note;
     private int numberDigits = 1;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

@@ -17,6 +17,7 @@ import androidx.annotation.Nullable;
 import androidx.core.app.ActivityOptionsCompat;
 import androidx.fragment.app.Fragment;
 
+import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
@@ -26,9 +27,7 @@ import com.thirtydegreesray.openhub.dao.Trace;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.Loads;
 import com.thirtydegreesray.openhub.http.UserService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.mvp.model.User;
-import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
 import com.thirtydegreesray.openhub.ui.activity.base.PagerActivity;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentPagerModel;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentViewPagerAdapter;
@@ -61,7 +60,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * Created by ThirtyDegreesRay on 2017/8/23 11:39:13
  */
 
-public class ProfileActivity extends PagerActivity<BasePresenter> {
+public class ProfileActivity extends PagerActivity {
 
     public static void show(@NonNull Activity activity, @NonNull String loginId) {
         show(activity, loginId, null);
@@ -112,10 +111,6 @@ public class ProfileActivity extends PagerActivity<BasePresenter> {
     private boolean bookmarked;
     @Nullable private Disposable loading;
     private final CompositeDisposable actions = new CompositeDisposable();
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     ImageView userImageViewBg;
     ImageView userImageView;
@@ -288,7 +283,7 @@ public class ProfileActivity extends PagerActivity<BasePresenter> {
 
     @NonNull
     private AppDatabase database() {
-        return getAppComponent().getDatabase();
+        return AppApplication.get().getDatabase();
     }
 
     private void bookmark(boolean bookmark) {

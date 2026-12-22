@@ -11,8 +11,6 @@ import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 
 import java.util.List;
 
-import javax.inject.Inject;
-
 /**
  * The pages of a screen with tabs (ViewPager2). The page fragments are made up front by
  * {@link FragmentPagerModel} (the screen talks to them directly), so this adapter only
@@ -25,7 +23,6 @@ public class FragmentViewPagerAdapter extends FragmentStateAdapter {
 
     private int curPosition;
 
-    @Inject
     public FragmentViewPagerAdapter(@NonNull BaseActivity activity) {
         super(activity);
     }

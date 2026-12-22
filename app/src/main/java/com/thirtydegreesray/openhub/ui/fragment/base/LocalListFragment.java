@@ -7,6 +7,7 @@ import androidx.annotation.StringRes;
 import androidx.recyclerview.widget.ItemTouchHelper;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.dao.AppDatabase;
 import com.thirtydegreesray.openhub.http.Loads;
@@ -53,7 +54,7 @@ public abstract class LocalListFragment<T, A extends BaseAdapter<?, T>> extends 
 
     @NonNull
     protected AppDatabase database() {
-        return getAppComponent().getDatabase();
+        return AppApplication.get().getDatabase();
     }
 
     @NonNull

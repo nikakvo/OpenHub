@@ -21,8 +21,6 @@ import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
 import com.thirtydegreesray.openhub.http.CollaboratorService;
 import com.thirtydegreesray.openhub.http.GitHubApi;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.Collaborators;
@@ -42,7 +40,7 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 /** Repositories the user is invited to work in: accept or decline. */
-public class InvitationsActivity extends BaseActivity<IBaseContract.Presenter> {
+public class InvitationsActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context) {
@@ -58,10 +56,6 @@ public class InvitationsActivity extends BaseActivity<IBaseContract.Presenter> {
     private ProgressBar loader;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

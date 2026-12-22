@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatButton;
 
+import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.AppConfig;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
@@ -23,8 +24,6 @@ import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.LoginService;
 import com.thirtydegreesray.openhub.http.UserService;
 import com.thirtydegreesray.openhub.http.core.AppRetrofit;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.BasicToken;
 import com.thirtydegreesray.openhub.mvp.model.User;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
@@ -54,7 +53,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * @author ThirtyDegreesRay
  */
 
-public class LoginActivity extends BaseActivity<IBaseContract.Presenter> {
+public class LoginActivity extends BaseActivity {
 
     AppCompatButton loginBn;
     AppCompatButton tokenLoginBn;
@@ -88,10 +87,6 @@ public class LoginActivity extends BaseActivity<IBaseContract.Presenter> {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
-    }
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
     }
 
     @Override
@@ -176,7 +171,7 @@ public class LoginActivity extends BaseActivity<IBaseContract.Presenter> {
         run(() -> {
             User user = GitHubApi.call(AppRetrofit.INSTANCE.getRetrofit(AppConfig.GITHUB_API_BASE_URL,
                     token.getToken()).create(UserService.class).getPersonInfo(true));
-            save(getAppComponent().getDatabase(), token, user);
+            save(AppApplication.get().getDatabase(), token, user);
             return user;
         }, user -> openApp());
     }

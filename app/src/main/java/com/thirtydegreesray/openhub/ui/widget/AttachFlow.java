@@ -25,12 +25,12 @@ import com.thirtydegreesray.openhub.util.Attachments;
 import com.thirtydegreesray.openhub.util.ContentFiles;
 import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.StringUtils;
+import com.thirtydegreesray.openhub.util.Toasts;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.concurrent.TimeUnit;
 
-import com.thirtydegreesray.openhub.util.Toasts;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
@@ -69,7 +69,7 @@ public final class AttachFlow {
     private static final String[] TYPES = {"image/*", "video/*"};
     private static OkHttpClient client;
 
-    private final BaseActivity<?> activity;
+    private final BaseActivity activity;
     private Host host;
     private final ActivityResultLauncher<String[]> picker;
     private final CompositeDisposable disposables = new CompositeDisposable();
@@ -81,7 +81,7 @@ public final class AttachFlow {
     private long repositoryId;
     private boolean writeAccess;
 
-    public AttachFlow(@NonNull BaseActivity<?> activity, @NonNull Host host) {
+    public AttachFlow(@NonNull BaseActivity activity, @NonNull Host host) {
         this.activity = activity;
         this.host = host;
         this.picker = activity.registerForActivityResult(

@@ -1,10 +1,5 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.util.CommentDrafts;
-import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.PullLinks;
-import com.thirtydegreesray.openhub.util.PullRefresh;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -43,32 +38,35 @@ import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.PullService;
 import com.thirtydegreesray.openhub.http.RepoSettingsService;
 import com.thirtydegreesray.openhub.http.RulesetService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.AttachFlow;
 import com.thirtydegreesray.openhub.ui.widget.ComposeDialog;
 import com.thirtydegreesray.openhub.ui.widget.ReviewDialog;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
-import com.thirtydegreesray.openhub.util.CommentQuote;
-import com.thirtydegreesray.openhub.util.BundleHelper;
-import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.ArchivedPulls;
 import com.thirtydegreesray.openhub.util.AsyncMerge;
-import com.thirtydegreesray.openhub.util.MergeRules;
-import com.thirtydegreesray.openhub.util.PullStacks;
-import com.thirtydegreesray.openhub.util.ReviewDrafts;
-import com.thirtydegreesray.openhub.util.ReviewThreads;
+import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.CommentDrafts;
+import com.thirtydegreesray.openhub.util.CommentQuote;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.MarkdownHtml;
+import com.thirtydegreesray.openhub.util.MergeRules;
 import com.thirtydegreesray.openhub.util.PullChanges;
+import com.thirtydegreesray.openhub.util.PullLinks;
+import com.thirtydegreesray.openhub.util.PullRefresh;
+import com.thirtydegreesray.openhub.util.PullStacks;
 import com.thirtydegreesray.openhub.util.RepoChanges;
 import com.thirtydegreesray.openhub.util.RepoCommitter;
+import com.thirtydegreesray.openhub.util.ReviewDrafts;
+import com.thirtydegreesray.openhub.util.ReviewThreads;
 import com.thirtydegreesray.openhub.util.RuleLabels;
 import com.thirtydegreesray.openhub.util.StringUtils;
-import com.thirtydegreesray.openhub.util.richtext.RichText;
 import com.thirtydegreesray.openhub.util.ViewUtils;
+import com.thirtydegreesray.openhub.util.richtext.RichText;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
@@ -92,7 +90,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * closes, reopens, marks ready for review and deletes the branch; everyone who can
  * see it comments and reviews.
  */
-public class PullRequestActivity extends BaseActivity<IBaseContract.Presenter> {
+public class PullRequestActivity extends BaseActivity {
 
     private static final Pattern WEB_URL = Pattern.compile(
             "github\\.com/([^/]+)/([^/]+)/pull/(\\d+)");
@@ -181,10 +179,6 @@ public class PullRequestActivity extends BaseActivity<IBaseContract.Presenter> {
     /** After Archive / Unarchive: the state GitHub confirmed, until search shows it (it lags). */
     @Nullable private Boolean expectArchived;
     private boolean archiveRetried;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

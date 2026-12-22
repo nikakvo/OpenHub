@@ -19,13 +19,12 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.tabs.TabLayout;
+import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
 import com.thirtydegreesray.openhub.dao.AuthUser;
 import com.thirtydegreesray.openhub.http.core.AppRetrofit;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.User;
 import com.thirtydegreesray.openhub.mvp.model.filter.RepositoriesFilter;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseDrawerActivity;
@@ -53,7 +52,7 @@ import java.util.List;
 import java.util.Map;
 
 
-public class MainActivity extends BaseDrawerActivity<IBaseContract.Presenter> {
+public class MainActivity extends BaseDrawerActivity {
 
     Toolbar toolbar;
     TabLayout tabLayout;
@@ -96,10 +95,6 @@ public class MainActivity extends BaseDrawerActivity<IBaseContract.Presenter> {
         }
     }
 
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected void initActivity() {
@@ -492,14 +487,14 @@ public class MainActivity extends BaseDrawerActivity<IBaseContract.Presenter> {
     private List<AuthUser> otherAccounts() {
         List<AuthUser> others = new ArrayList<>();
         String me = AppData.INSTANCE.getLoggedUser().getLogin();
-        for (AuthUser account : getAppComponent().getDatabase().authUserDao().loadAll()) {
+        for (AuthUser account : AppApplication.get().getDatabase().authUserDao().loadAll()) {
             if (!me.equalsIgnoreCase(account.getLoginId())) others.add(account);
         }
         return others;
     }
 
     private void switchAccount(@NonNull String login) {
-        getAppComponent().getDatabase().authUserDao().select(login);
+        AppApplication.get().getDatabase().authUserDao().select(login);
         AppRetrofit.INSTANCE.clearClients();
         InboxSurfaces.accountChanged();
         AppData.INSTANCE.setAuthUser(null);
@@ -520,7 +515,7 @@ public class MainActivity extends BaseDrawerActivity<IBaseContract.Presenter> {
                 .setMessage(R.string.logout_warning)
                 .setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss())
                 .setPositiveButton(R.string.logout, (dialog, which) -> {
-                    SignOut.signOut(getAppComponent().getDatabase());
+                    SignOut.signOut(AppApplication.get().getDatabase());
                     restartApp();
                 })
                 .show();

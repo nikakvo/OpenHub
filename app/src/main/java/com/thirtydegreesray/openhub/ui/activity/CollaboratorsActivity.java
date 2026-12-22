@@ -31,8 +31,6 @@ import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
 import com.thirtydegreesray.openhub.http.CollaboratorService;
 import com.thirtydegreesray.openhub.http.GitHubApi;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.OhEditText;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
@@ -69,7 +67,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * github.com/owner/repo/settings/access (admins): invite, cancel, remove; in an
  * organization's repository also the role. After a change the list is read again.
  */
-public class CollaboratorsActivity extends BaseActivity<IBaseContract.Presenter> {
+public class CollaboratorsActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo,
@@ -96,10 +94,6 @@ public class CollaboratorsActivity extends BaseActivity<IBaseContract.Presenter>
     private static final class Answer {
         List<Collaborators.Person> people;
         final List<JsonObject> invitations = new ArrayList<>();
-    }
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
     }
 
     @Override

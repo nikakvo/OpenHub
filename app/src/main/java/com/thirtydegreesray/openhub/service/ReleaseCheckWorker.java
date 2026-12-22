@@ -1,6 +1,5 @@
 package com.thirtydegreesray.openhub.service;
 
-import com.thirtydegreesray.openhub.http.core.FreshTokenInterceptor;
 import android.Manifest;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -24,6 +23,7 @@ import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.AppConfig;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.dao.AuthUser;
+import com.thirtydegreesray.openhub.http.core.FreshTokenInterceptor;
 import com.thirtydegreesray.openhub.ui.activity.BrowserFilterActivity;
 import com.thirtydegreesray.openhub.util.ReleaseWatcher;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -110,7 +110,7 @@ public class ReleaseCheckWorker extends Worker {
     @Nullable
     static AuthUser loadUser() {
         try {
-            AuthUser user = AppApplication.get().getAppComponent().getDatabase()
+            AuthUser user = AppApplication.get().getDatabase()
                     .authUserDao().loadSelectedOrFirst();
             // GitHub refused this sign-in: background work runs without it (public data
             // only) instead of asking GitHub again and again with a dead token

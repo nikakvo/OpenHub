@@ -18,8 +18,6 @@ import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.Loads;
 import com.thirtydegreesray.openhub.http.UserService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.User;
 import com.thirtydegreesray.openhub.ui.activity.GistsActivity;
 import com.thirtydegreesray.openhub.ui.activity.ProfileActivity;
@@ -46,7 +44,7 @@ import io.reactivex.rxjava3.disposables.Disposable;
  * Created by ThirtyDegreesRay on 2017/8/23 14:39:19
  */
 
-public class ProfileInfoFragment extends BaseFragment<IBaseContract.Presenter> {
+public class ProfileInfoFragment extends BaseFragment {
 
     @AutoAccess User user;
     /** The organizations were asked for (the tab waits until it is shown). */
@@ -85,10 +83,6 @@ public class ProfileInfoFragment extends BaseFragment<IBaseContract.Presenter> {
     @Override
     protected int getLayoutId() {
         return R.layout.fragment_profile_info;
-    }
-
-    @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
     }
 
     @Override

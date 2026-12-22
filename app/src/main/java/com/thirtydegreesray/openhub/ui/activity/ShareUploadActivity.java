@@ -18,6 +18,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.material.textfield.TextInputEditText;
+import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.dao.AppDatabase;
@@ -27,8 +28,6 @@ import com.thirtydegreesray.openhub.http.ReleaseService;
 import com.thirtydegreesray.openhub.http.RepoAdminService;
 import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.http.UserService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.mvp.model.Release;
 import com.thirtydegreesray.openhub.mvp.model.ReleaseAsset;
@@ -65,7 +64,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * shared files to a release. Pick one of your repositories (the last used one comes
  * first), then an existing release or a new one.
  */
-public class ShareUploadActivity extends BaseActivity<IBaseContract.Presenter> {
+public class ShareUploadActivity extends BaseActivity {
 
     private static final String PREFS = "share_upload";
     private static final String KEY_LAST_REPO = "last_repo";
@@ -86,10 +85,6 @@ public class ShareUploadActivity extends BaseActivity<IBaseContract.Presenter> {
     private final ArrayList<Repository> repos = new ArrayList<>();
     private final ArrayList<Repository> shown = new ArrayList<>();
     private RepoAdapter adapter;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {
@@ -155,7 +150,7 @@ public class ShareUploadActivity extends BaseActivity<IBaseContract.Presenter> {
         }
         AuthUser account = null;
         try {
-            AppDatabase database = getAppComponent().getDatabase();
+            AppDatabase database = AppApplication.get().getDatabase();
             TokenCrypto.migrate(database);
             account = database.authUserDao().loadSelectedOrFirst();
         } catch (Exception ignored) {

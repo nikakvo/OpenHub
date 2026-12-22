@@ -8,18 +8,16 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
-import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebViewClient;
 
 import androidx.annotation.NonNull;
 
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
+import com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUpdater;
 import com.thirtydegreesray.openhub.util.GitHubLinkOwner;
@@ -37,17 +35,13 @@ import java.util.Locale;
  * The in-app help: assets/help.html in the colors of the chosen theme and accent.
  * Works offline; links to github.com open in the app, other links in the browser.
  */
-public class HelpActivity extends BaseActivity<IBaseContract.Presenter> {
+public class HelpActivity extends BaseActivity {
 
     public static void show(@NonNull Context context) {
         context.startActivity(new Intent(context, HelpActivity.class));
     }
 
     private WebView web;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

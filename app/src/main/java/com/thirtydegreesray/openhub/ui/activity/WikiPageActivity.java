@@ -1,7 +1,5 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
-import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.PullRefresh;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -18,14 +16,14 @@ import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.MarkdownService;
 import com.thirtydegreesray.openhub.http.WikiService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.GitHubLinks;
 import com.thirtydegreesray.openhub.util.MarkdownHtml;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
@@ -47,7 +45,7 @@ import retrofit2.Response;
  * the wiki open here again; a page that cannot be shown here (another format, a private
  * wiki) opens in the browser when it was reached through a link.
  */
-public class WikiPageActivity extends BaseActivity<IBaseContract.Presenter> {
+public class WikiPageActivity extends BaseActivity {
 
     /** The wiki's own sidebar: GitHub shows it next to every page as its contents. */
     static final String SIDEBAR = "_Sidebar";
@@ -83,10 +81,6 @@ public class WikiPageActivity extends BaseActivity<IBaseContract.Presenter> {
 
     private final CompositeDisposable disposables = new CompositeDisposable();
     private boolean shown;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

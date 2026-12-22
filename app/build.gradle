@@ -140,10 +140,7 @@ dependencies {
     implementation libs.okhttp
     implementation libs.gson
 
-    // Dependency injection
-    implementation libs.dagger
-    annotationProcessor libs.dagger.compiler
-
+    // Pictures
     implementation libs.glide
     implementation libs.glide.okhttp
     annotationProcessor libs.glide.compiler

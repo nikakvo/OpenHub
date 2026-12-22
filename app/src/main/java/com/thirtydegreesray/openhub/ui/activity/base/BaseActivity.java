@@ -1,12 +1,10 @@
 package com.thirtydegreesray.openhub.ui.activity.base;
 
-import com.thirtydegreesray.openhub.ui.widget.LoadingDialog;
-import androidx.core.os.BundleCompat;
-import android.os.Looper;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.view.MenuItem;
 import android.view.View;
 
@@ -17,41 +15,36 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.os.BundleCompat;
 import androidx.fragment.app.Fragment;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.appbar.CollapsingToolbarLayout;
-import com.thirtydegreesray.openhub.util.state.DataAutoAccess;
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
 import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.AppData;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
+import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.ui.activity.LoginActivity;
 import com.thirtydegreesray.openhub.ui.activity.SplashActivity;
 import com.thirtydegreesray.openhub.ui.widget.DoubleClickHandler;
+import com.thirtydegreesray.openhub.ui.widget.LoadingDialog;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.EdgeToEdge;
 import com.thirtydegreesray.openhub.util.MatrixBar;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.ThemeHelper;
+import com.thirtydegreesray.openhub.util.Toasts;
 import com.thirtydegreesray.openhub.util.WindowUtil;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
+import com.thirtydegreesray.openhub.util.state.DataAutoAccess;
 
 import java.util.List;
-
-import javax.inject.Inject;
-
-import com.thirtydegreesray.openhub.util.Toasts;
-import com.thirtydegreesray.openhub.R;
 
 /**
  * This is base activity to set some common things.
  * Created by ThirtyDegreesRay on 2016/7/13 18:13
  */
-public abstract class
-BaseActivity<P extends IBaseContract.Presenter>
-        extends AppCompatActivity implements IBaseContract.View{
+public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void attachBaseContext(android.content.Context newBase) {
@@ -61,8 +54,6 @@ BaseActivity<P extends IBaseContract.Presenter>
         applyOverrideConfiguration(com.thirtydegreesray.openhub.util.AppUtils.appLanguageConfiguration());
     }
 
-    @Inject
-    protected P mPresenter;
     private LoadingDialog mProgressDialog;
     private static BaseActivity curActivity;
 
@@ -140,7 +131,7 @@ BaseActivity<P extends IBaseContract.Presenter>
             com.thirtydegreesray.openhub.mvp.model.User user = BundleCompat.getParcelable(
                     savedInstanceState, "appData_loggedUser", com.thirtydegreesray.openhub.mvp.model.User.class);
             if (user == null) return;
-            com.thirtydegreesray.openhub.dao.AppDatabase database = getAppComponent().getDatabase();
+            com.thirtydegreesray.openhub.dao.AppDatabase database = AppApplication.get().getDatabase();
             com.thirtydegreesray.openhub.util.TokenCrypto.migrate(database);
             com.thirtydegreesray.openhub.dao.AuthUser account =
                     database.authUserDao().loadSelectedOrFirst();
@@ -178,13 +169,7 @@ BaseActivity<P extends IBaseContract.Presenter>
         super.onCreate(savedInstanceState);
         isAlive = true;
         getOnBackPressedDispatcher().addCallback(this, backCallback);
-        setupActivityComponent(getAppComponent());
         DataAutoAccess.getData(this, savedInstanceState);
-        if(mPresenter != null) {
-            mPresenter.onRestoreInstanceState(savedInstanceState == null ?
-                    getIntent().getExtras() : savedInstanceState);
-            mPresenter.attachView(this);
-        }
         if(savedInstanceState != null && AppData.INSTANCE.getAuthUser() == null){
             DataAutoAccess.getData(AppData.INSTANCE, savedInstanceState);
         }
@@ -205,7 +190,6 @@ BaseActivity<P extends IBaseContract.Presenter>
         if (toolbar != null && showsMainMenu()) {
             com.thirtydegreesray.openhub.ui.widget.MainMenuDrawer.install(this, toolbar);
         }
-        if(mPresenter != null) mPresenter.onViewInitialized();
         if(isFullScreen){
             intoFullScreen();
         }
@@ -248,7 +232,6 @@ BaseActivity<P extends IBaseContract.Presenter>
         super.onSaveInstanceState(outState);
         //系统由于内存不足而杀死activity，此时保存数据
         DataAutoAccess.saveData(this, outState);
-        if(mPresenter != null) mPresenter.onSaveInstanceState(outState);
         if(this.equals(curActivity)){
             DataAutoAccess.saveData(AppData.INSTANCE, outState);
         }
@@ -258,12 +241,6 @@ BaseActivity<P extends IBaseContract.Presenter>
     protected void onPostCreate(@Nullable Bundle savedInstanceState) {
         super.onPostCreate(savedInstanceState);
     }
-
-    /**
-     * 依赖注入的入口
-     * @param appComponent appComponent
-     */
-    protected abstract void setupActivityComponent(AppComponent appComponent);
 
     /**
      * 获取ContentView id
@@ -332,7 +309,6 @@ BaseActivity<P extends IBaseContract.Presenter>
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if(mPresenter != null) mPresenter.detachView();
         if(this.equals(curActivity)) curActivity = null;
         isAlive = false;
     }
@@ -403,21 +379,17 @@ BaseActivity<P extends IBaseContract.Presenter>
         return null;
     }
 
-    @Override
     public void showLoading() {
     }
 
-    @Override
     public void hideLoading() {
     }
 
-    @Override
     public void showProgressDialog(String content) {
         getProgressDialog(content);
         mProgressDialog.show();
     }
 
-    @Override
     public void dismissProgressDialog() {
         if(mProgressDialog != null){
             mProgressDialog.dismiss();
@@ -426,7 +398,6 @@ BaseActivity<P extends IBaseContract.Presenter>
         }
     }
 
-    @Override
     public LoadingDialog getProgressDialog(String content){
         if (mProgressDialog == null) {
             mProgressDialog = new LoadingDialog(getActivity());
@@ -436,27 +407,22 @@ BaseActivity<P extends IBaseContract.Presenter>
         return mProgressDialog;
     }
 
-    @Override
     public void showToast(String message){
         Toasts.normal(getActivity(), message).show();
     }
 
-    @Override
     public void showInfoToast(String message) {
         Toasts.info(getActivity(), message).show();
     }
 
-    @Override
     public void showSuccessToast(String message) {
         Toasts.success(getActivity(), message).show();
     }
 
-    @Override
     public void showErrorToast(String message) {
         Toasts.error(getActivity(), message).show();
     }
 
-    @Override
     public void showWarningToast(String message) {
         Toasts.warning(getActivity(), message).show();
     }
@@ -473,10 +439,6 @@ BaseActivity<P extends IBaseContract.Presenter>
     @NonNull
     protected AppApplication getAppApplication() {
         return (AppApplication) getApplication();
-    }
-
-    protected AppComponent getAppComponent(){
-        return getAppApplication().getAppComponent();
     }
 
     private void getScreenSize(){
@@ -517,7 +479,6 @@ BaseActivity<P extends IBaseContract.Presenter>
         toolbar.setLayoutParams(layoutParams);
     }
 
-    @Override
     public void showLoginPage() {
         getActivity().finishAffinity();
         Intent intent = new Intent(getActivity(), LoginActivity.class);

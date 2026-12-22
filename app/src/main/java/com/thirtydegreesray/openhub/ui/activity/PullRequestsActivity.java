@@ -1,8 +1,5 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
-import com.thirtydegreesray.openhub.util.ArchivedPulls;
-import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.PullRefresh;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -27,12 +24,13 @@ import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.PullService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
+import com.thirtydegreesray.openhub.util.ArchivedPulls;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.PullChanges;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
@@ -50,7 +48,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * Pull requests of a repository, Open or Closed (merged ones included), newest first.
  * People with triage access or higher also get Archived (found with GitHub's search).
  */
-public class PullRequestsActivity extends BaseActivity<IBaseContract.Presenter> {
+public class PullRequestsActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo,
@@ -88,10 +86,6 @@ public class PullRequestsActivity extends BaseActivity<IBaseContract.Presenter> 
     private long loadedStamp;
     /** Archived pull requests, to mark them in Closed; empty without triage access. */
     private Set<Integer> archived = new HashSet<>();
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

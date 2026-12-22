@@ -31,18 +31,18 @@ public final class WebhookDialog {
         void save(@NonNull Webhooks.Form form, @NonNull AlertDialog dialog);
     }
 
-    private final BaseActivity<?> activity;
+    private final BaseActivity activity;
     @Nullable private final JsonObject hook;
     private final List<String> events = new ArrayList<>();
     private RadioButton someEvents;
 
-    private WebhookDialog(@NonNull BaseActivity<?> activity, @Nullable JsonObject hook) {
+    private WebhookDialog(@NonNull BaseActivity activity, @Nullable JsonObject hook) {
         this.activity = activity;
         this.hook = hook;
     }
 
     /** @param hook GitHub's answer for the webhook to change, null for a new one */
-    public static void show(@NonNull BaseActivity<?> activity, @Nullable JsonObject hook, @NonNull Save save) {
+    public static void show(@NonNull BaseActivity activity, @Nullable JsonObject hook, @NonNull Save save) {
         new WebhookDialog(activity, hook).show(save);
     }
 

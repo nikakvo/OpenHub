@@ -202,7 +202,7 @@ public final class TokenRefresher {
             AuthUserDao dao;
             AuthUser stored;
             try {
-                dao = AppApplication.get().getAppComponent().getDatabase().authUserDao();
+                dao = AppApplication.get().getDatabase().authUserDao();
                 stored = findByLogin(dao, login);
             } catch (Exception e) {
                 return null;
@@ -368,7 +368,7 @@ public final class TokenRefresher {
             return account;
         }
         try {
-            AuthUserDao dao = AppApplication.get().getAppComponent().getDatabase().authUserDao();
+            AuthUserDao dao = AppApplication.get().getDatabase().authUserDao();
             Account found = null;
             for (AuthUser user : dao.loadAll()) {
                 if (StringUtils.isBlank(user.getAccessToken())) continue;

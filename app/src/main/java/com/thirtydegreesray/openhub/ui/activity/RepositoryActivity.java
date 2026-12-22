@@ -23,6 +23,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
@@ -33,10 +34,8 @@ import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.Loads;
 import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.mvp.model.Branch;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
-import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
 import com.thirtydegreesray.openhub.ui.activity.base.PagerActivity;
 import com.thirtydegreesray.openhub.ui.adapter.BranchesAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
@@ -81,7 +80,7 @@ import retrofit2.Response;
 /**
  * Created by ThirtyDegreesRay on 2017/8/9 21:39:20
  */
-public class RepositoryActivity extends PagerActivity<BasePresenter> {
+public class RepositoryActivity extends PagerActivity {
 
     public static void show(@NonNull Context activity, @NonNull String owner,
                             @NonNull String repoName) {
@@ -136,10 +135,6 @@ public class RepositoryActivity extends PagerActivity<BasePresenter> {
     TextView repoName;
     TextView desc;
     TextView info;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Nullable
     @Override
@@ -409,7 +404,7 @@ public class RepositoryActivity extends PagerActivity<BasePresenter> {
 
     @NonNull
     private AppDatabase database() {
-        return getAppComponent().getDatabase();
+        return AppApplication.get().getDatabase();
     }
 
     private void bookmark(boolean bookmark) {

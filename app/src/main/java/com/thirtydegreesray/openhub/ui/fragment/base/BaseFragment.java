@@ -2,36 +2,32 @@
 
 package com.thirtydegreesray.openhub.ui.fragment.base;
 
-import com.thirtydegreesray.openhub.ui.widget.LoadingDialog;
-import androidx.lifecycle.Lifecycle;
-import androidx.core.view.MenuProvider;
-import com.thirtydegreesray.openhub.util.PullRefresh;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.annotation.LayoutRes;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
-import com.google.android.material.snackbar.Snackbar;
-import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.LayoutRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.core.view.MenuProvider;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
+
 import com.bumptech.glide.Glide;
-import com.thirtydegreesray.openhub.util.state.DataAutoAccess;
+import com.google.android.material.snackbar.Snackbar;
 import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.LoginActivity;
+import com.thirtydegreesray.openhub.ui.widget.LoadingDialog;
 import com.thirtydegreesray.openhub.util.AppUtils;
-
-import javax.inject.Inject;
-
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.Toasts;
+import com.thirtydegreesray.openhub.util.state.DataAutoAccess;
 
 /**
  * Created on 2017/7/18.
@@ -39,13 +35,10 @@ import com.thirtydegreesray.openhub.util.Toasts;
  * @author ThirtyDegreesRay
  */
 
-public abstract class BaseFragment<P extends IBaseContract.Presenter>
-        extends Fragment implements IBaseContract.View {
+public abstract class BaseFragment extends Fragment {
 
     private final String TAG = BaseFragment.class.getSimpleName();
 
-    @Inject
-    protected P mPresenter;
     private LoadingDialog mProgressDialog;
 
     /**
@@ -68,8 +61,6 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
     protected void bindViews(@NonNull View root) {
     }
 
-    protected abstract void setupFragmentComponent(AppComponent appComponent);
-
     protected abstract void initFragment(Bundle savedInstanceState);
 
     @Nullable
@@ -82,7 +73,6 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
         bindViews(fragmentView);
         pullRefresh = createPullRefresh(fragmentView);
         initFragment(savedInstanceState);
-        if (mPresenter != null) mPresenter.onViewInitialized();
         return pullRefresh != null ? pullRefresh.layout() : fragmentView;
     }
 
@@ -106,12 +96,8 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setupFragmentComponent(getAppComponent());
-        if (mPresenter != null) mPresenter.attachView(this);
         DataAutoAccess.getData(this, savedInstanceState);
         DataAutoAccess.getData(this, getArguments());
-        if (mPresenter != null) mPresenter.onRestoreInstanceState(getArguments());
-        if (mPresenter != null) mPresenter.onRestoreInstanceState(savedInstanceState);
     }
 
     @Override
@@ -187,7 +173,6 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
     public void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         DataAutoAccess.saveData(this, outState);
-        if (mPresenter != null) mPresenter.onSaveInstanceState(outState);
     }
 
     @Override
@@ -198,7 +183,6 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        if (mPresenter != null) mPresenter.detachView();
     }
 
     @Override
@@ -249,27 +233,19 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
         return AppApplication.get();
     }
 
-    protected AppComponent getAppComponent() {
-        return getAppApplication().getAppComponent();
-    }
-
-    @Override
     public void showLoading() {
 
     }
 
-    @Override
     public void hideLoading() {
 
     }
 
-    @Override
     public void showProgressDialog(String content) {
         getProgressDialog(content);
         mProgressDialog.show();
     }
 
-    @Override
     public void dismissProgressDialog() {
         if (mProgressDialog != null) {
             mProgressDialog.dismiss();
@@ -278,7 +254,6 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
         }
     }
 
-    @Override
     public LoadingDialog getProgressDialog(String content) {
         if (mProgressDialog == null) {
             mProgressDialog = new LoadingDialog(getActivity());
@@ -288,28 +263,23 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
         return mProgressDialog;
     }
 
-    @Override
     public void showToast(String message) {
         Toasts.normal(getActivity(), message).show();
     }
 
-    @Override
     public void showInfoToast(String message) {
         Toasts.info(getActivity(), message).show();
     }
 
-    @Override
     public void showSuccessToast(String message) {
         Toasts.success(getActivity(), message).show();
     }
 
-    @Override
     public void showErrorToast(String message) {
         pullDone();
         Toasts.error(getActivity(), message).show();
     }
 
-    @Override
     public void showWarningToast(String message) {
         Toasts.warning(getActivity(), message).show();
     }
@@ -327,7 +297,6 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
         return isFragmentShowed;
     }
 
-    @Override
     public void showLoginPage() {
         getActivity().finishAffinity();
         Intent intent = new Intent(getActivity(), LoginActivity.class);

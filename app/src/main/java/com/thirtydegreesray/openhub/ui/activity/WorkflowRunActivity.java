@@ -1,12 +1,8 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
-import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.PullRefresh;
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.Intent;
-import android.animation.ValueAnimator;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
@@ -24,27 +20,27 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.ActionsService;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.RepoService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.Artifact;
 import com.thirtydegreesray.openhub.mvp.model.ArtifactsResult;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
+import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
 import com.thirtydegreesray.openhub.util.ActionsWatcher;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.ArtifactFiles;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.Json;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.RunChanges;
 import com.thirtydegreesray.openhub.util.RunStatus;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -70,7 +66,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * (tap a job for its log), artifacts; re-run (all or failed jobs, one job, optionally
  * with debug logging) and cancel. Updates itself every few seconds while it runs.
  */
-public class WorkflowRunActivity extends BaseActivity<IBaseContract.Presenter> {
+public class WorkflowRunActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner,
@@ -122,10 +118,6 @@ public class WorkflowRunActivity extends BaseActivity<IBaseContract.Presenter> {
     @Nullable private JsonObject run;
     private final List<JsonObject> jobs = new ArrayList<>();
     private final List<Artifact> artifacts = new ArrayList<>();
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

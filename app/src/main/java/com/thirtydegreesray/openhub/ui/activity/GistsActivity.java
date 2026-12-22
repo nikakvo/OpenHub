@@ -10,7 +10,6 @@ import androidx.annotation.NonNull;
 
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.SingleFragmentActivity;
 import com.thirtydegreesray.openhub.ui.fragment.GistsFragment;
 import com.thirtydegreesray.openhub.util.BundleHelper;
@@ -19,7 +18,7 @@ import com.thirtydegreesray.openhub.util.state.AutoAccess;
 /**
  * Gists of a user. For the logged in user the menu also has New gist and Starred gists.
  */
-public class GistsActivity extends SingleFragmentActivity<IBaseContract.Presenter, GistsFragment> {
+public class GistsActivity extends SingleFragmentActivity<GistsFragment> {
 
     public static void show(@NonNull Activity activity, @NonNull String user) {
         show(activity, user, false);

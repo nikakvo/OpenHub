@@ -5,36 +5,31 @@ package com.thirtydegreesray.openhub.ui.activity.base;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import com.google.android.material.tabs.TabLayout;
-import com.google.android.material.tabs.TabLayoutMediator;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.widget.ViewPager2;
-import android.view.KeyEvent;
 
-import com.thirtydegreesray.openhub.util.AppLog;
+import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
-import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentViewPagerAdapter;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
+import com.thirtydegreesray.openhub.util.AppLog;
 
 import java.util.ArrayList;
-
-import javax.inject.Inject;
-import android.view.View;
 
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/14 17:51:00
  */
 
-public abstract class PagerActivity<P extends BasePresenter> extends BaseDrawerActivity<P>
-        implements IBaseContract.View,
-        TabLayout.OnTabSelectedListener{
+public abstract class PagerActivity extends BaseDrawerActivity
+        implements TabLayout.OnTabSelectedListener{
 
-    @Inject protected FragmentViewPagerAdapter pagerAdapter;
+    protected FragmentViewPagerAdapter pagerAdapter;
 
     protected ViewPager2 viewPager;
     protected TabLayout tabLayout;

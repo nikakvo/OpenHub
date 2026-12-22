@@ -1,4 +1,4 @@
-# R8 rules of the app. Libraries bring their own rules (AndroidX, Room, WorkManager, Dagger,
+# R8 rules of the app. Libraries bring their own rules (AndroidX, Room, WorkManager,
 # Retrofit, OkHttp, Gson, Glide, Media3, RxJava); only what the app itself needs is here.
 
 # GitHub's JSON: Gson fills these classes by the names of their fields

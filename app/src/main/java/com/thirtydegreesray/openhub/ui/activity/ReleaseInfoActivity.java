@@ -35,8 +35,6 @@ import com.thirtydegreesray.openhub.http.Loads;
 import com.thirtydegreesray.openhub.http.ReleaseService;
 import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.Release;
 import com.thirtydegreesray.openhub.mvp.model.ReleaseAsset;
 import com.thirtydegreesray.openhub.mvp.model.UploadItem;
@@ -89,7 +87,7 @@ import retrofit2.Response;
  * One release: notes, assets, and for maintainers edit / publish / upload / delete.
  */
 
-public class ReleaseInfoActivity extends BaseActivity<IBaseContract.Presenter> {
+public class ReleaseInfoActivity extends BaseActivity {
 
     public static void show(Activity activity, @NonNull String owner, @NonNull String repoName,
                             @NonNull String tagName) {
@@ -490,10 +488,6 @@ public class ReleaseInfoActivity extends BaseActivity<IBaseContract.Presenter> {
             return true;
         });
         popup.show();
-    }
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
     }
 
     @Nullable

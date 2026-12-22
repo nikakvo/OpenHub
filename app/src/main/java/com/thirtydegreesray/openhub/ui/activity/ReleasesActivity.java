@@ -22,7 +22,6 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.ReleaseService;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.Release;
 import com.thirtydegreesray.openhub.ui.activity.base.SingleFragmentActivity;
 import com.thirtydegreesray.openhub.ui.fragment.ReleasesFragment;
@@ -49,7 +48,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * Created by ThirtyDegreesRay on 2017/9/16 10:58:03
  */
 
-public class ReleasesActivity extends SingleFragmentActivity<IBaseContract.Presenter, ReleasesFragment> {
+public class ReleasesActivity extends SingleFragmentActivity<ReleasesFragment> {
 
     public static void show(Activity activity, String owner, String repo) {
         Intent intent = createIntent(activity, owner, repo);

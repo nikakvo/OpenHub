@@ -16,7 +16,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -27,8 +26,6 @@ import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitDataService;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.RepoSettingsService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.CommitDialog;
 import com.thirtydegreesray.openhub.ui.widget.MarkdownWritePreview;
@@ -57,7 +54,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * Create new file" and the pencil on github.com. Changing the path renames or moves
  * the file in the same commit. Markdown files get Write / Preview.
  */
-public class EditFileActivity extends BaseActivity<IBaseContract.Presenter> {
+public class EditFileActivity extends BaseActivity {
 
     /** Files above this size are not edited on the phone. */
     private static final int MAX_EDIT_BYTES = 512 * 1024;
@@ -106,10 +103,6 @@ public class EditFileActivity extends BaseActivity<IBaseContract.Presenter> {
 
     private final CompositeDisposable disposables = new CompositeDisposable();
     private boolean committing;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

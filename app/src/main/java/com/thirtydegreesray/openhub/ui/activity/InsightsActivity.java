@@ -27,8 +27,6 @@ import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.dao.AuthUser;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.InsightsService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.BarChartView;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
@@ -69,7 +67,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * itself, so one refusal does not hide the rest. GitHub keeps two weeks of visitors and
  * clones; older days come from {@link InsightsHistory}.
  */
-public class InsightsActivity extends BaseActivity<IBaseContract.Presenter> {
+public class InsightsActivity extends BaseActivity {
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo,
@@ -166,10 +164,6 @@ public class InsightsActivity extends BaseActivity<IBaseContract.Presenter> {
             root.setOnClickListener(null);
             root.setClickable(false);
         }
-    }
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
     }
 
     @Override

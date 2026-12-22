@@ -22,8 +22,6 @@ import com.thirtydegreesray.openhub.common.GlideApp;
 import com.thirtydegreesray.openhub.http.CommitService;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.Loads;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
 import com.thirtydegreesray.openhub.mvp.model.GitHubName;
 import com.thirtydegreesray.openhub.mvp.model.RepoCommit;
@@ -53,7 +51,7 @@ import retrofit2.Response;
  * Created by ThirtyDegreesRay on 2017/10/18 11:50:11
  */
 
-public class CommitDetailActivity extends BaseActivity<IBaseContract.Presenter> {
+public class CommitDetailActivity extends BaseActivity {
 
     public static void show(@NonNull Activity activity, @NonNull String commitUrl) {
         Intent intent = new Intent(activity, CommitDetailActivity.class);
@@ -117,10 +115,6 @@ public class CommitDetailActivity extends BaseActivity<IBaseContract.Presenter> 
 
     ProgressBar loader;
     FloatingActionButton commentBn;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected void initView(Bundle savedInstanceState) {

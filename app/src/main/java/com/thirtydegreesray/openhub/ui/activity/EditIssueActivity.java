@@ -24,8 +24,6 @@ import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.IssueService;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.Issue;
 import com.thirtydegreesray.openhub.mvp.model.Label;
 import com.thirtydegreesray.openhub.mvp.model.Milestone;
@@ -54,7 +52,7 @@ import okhttp3.RequestBody;
  * Created by ThirtyDegreesRay on 2017/10/13 17:37:35
  */
 
-public class EditIssueActivity extends BaseActivity<IBaseContract.Presenter>
+public class EditIssueActivity extends BaseActivity
         implements ChooseLabelsDialog.ChooseLabelsListener {
 
     TextInputEditText titleEdit;
@@ -102,10 +100,6 @@ public class EditIssueActivity extends BaseActivity<IBaseContract.Presenter>
     @AutoAccess String titleEditStr;
     @AutoAccess String commentEditStr;
 
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {

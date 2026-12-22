@@ -1,32 +1,29 @@
 package com.thirtydegreesray.openhub.ui.fragment.base;
 
-import com.thirtydegreesray.openhub.util.PullRefresh;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import android.view.View;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-import android.view.ViewGroup;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 import com.thirtydegreesray.openhub.ui.adapter.base.CatchableLinearLayoutManager;
 import com.thirtydegreesray.openhub.util.NetHelper;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.ViewUtils;
-
-import javax.inject.Inject;
 
 /**
  * Created on 2017/7/20.
@@ -34,9 +31,8 @@ import javax.inject.Inject;
  * @author ThirtyDegreesRay
  */
 
-public abstract class ListFragment <P extends IBaseContract.Presenter, A extends BaseAdapter>
-        extends BaseFragment<P> implements IBaseContract.View,
-        BaseViewHolder.OnItemClickListener,
+public abstract class ListFragment<A extends BaseAdapter>
+        extends BaseFragment implements BaseViewHolder.OnItemClickListener,
         BaseViewHolder.OnItemLongClickListener,
         SwipeRefreshLayout.OnRefreshListener{
 
@@ -44,7 +40,7 @@ public abstract class ListFragment <P extends IBaseContract.Presenter, A extends
     protected RecyclerView recyclerView;
     @Nullable private FloatingActionButton scrollTopBn;
     private static final int SCROLL_TOP_THRESHOLD = 4;
-    @Inject protected A adapter;
+    protected A adapter;
     private RecyclerView.AdapterDataObserver observer;
 
     LinearLayout layTip;

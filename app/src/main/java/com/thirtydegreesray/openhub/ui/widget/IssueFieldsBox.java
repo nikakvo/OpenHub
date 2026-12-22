@@ -70,7 +70,7 @@ public class IssueFieldsBox {
         void reloadIssueFromNetwork();
     }
 
-    private final BaseActivity<?> activity;
+    private final BaseActivity activity;
     private final Host host;
     private final CompositeDisposable disposables = new CompositeDisposable();
 
@@ -86,7 +86,7 @@ public class IssueFieldsBox {
     @Nullable private List<IssueFields.Type> types;
     @Nullable private List<IssueFields.Field> fields;
 
-    public IssueFieldsBox(@NonNull BaseActivity<?> activity, @NonNull Host host) {
+    public IssueFieldsBox(@NonNull BaseActivity activity, @NonNull Host host) {
         this.activity = activity;
         this.host = host;
     }

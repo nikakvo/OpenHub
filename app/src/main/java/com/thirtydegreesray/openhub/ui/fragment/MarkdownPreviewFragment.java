@@ -8,7 +8,6 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.ui.activity.MarkdownEditorCallback;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView;
@@ -43,11 +42,6 @@ public class MarkdownPreviewFragment extends BaseFragment {
     @Override
     protected int getLayoutId() {
         return R.layout.fragment_markdown_preview;
-    }
-
-    @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
-
     }
 
     @Override

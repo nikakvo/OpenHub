@@ -1,8 +1,5 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
-import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
-import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.PullRefresh;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
@@ -30,14 +27,15 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.DownloadSource;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.DownloadSourceDialog;
+import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
 import com.thirtydegreesray.openhub.util.AppOpener;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.ReleaseFeed;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
@@ -57,7 +55,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * Newest release of every starred repository, newest first, grouped by age.
  * Releases published since the last visit are marked "New".
  */
-public class ReleaseFeedActivity extends BaseActivity<IBaseContract.Presenter> {
+public class ReleaseFeedActivity extends BaseActivity {
 
     public static void show(@NonNull Activity activity) {
         activity.startActivity(new Intent(activity, ReleaseFeedActivity.class));
@@ -79,10 +77,6 @@ public class ReleaseFeedActivity extends BaseActivity<IBaseContract.Presenter> {
     private long seenAt;
     private boolean withPreReleases;
     private boolean loading;
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-    }
 
     @Override
     protected int getContentView() {
