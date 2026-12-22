@@ -360,6 +360,7 @@
     <string name="delete_branch_at">Delete branch %s at %s</string>
     <string name="published_release_at">Published release %s at %s</string>
     <string name="edited_wiki_of">Edited the wiki of %s</string>
+    <string name="pull_request">Pull request</string>
     <string name="pull_request_event">%1$s pull request %2$d in %3$s</string>
     <string name="updated_action">updated</string>
     <string name="activity_other">Was active at %s</string>

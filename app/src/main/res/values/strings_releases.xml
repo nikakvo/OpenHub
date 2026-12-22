@@ -29,6 +29,7 @@
     <string name="release_delete_message">Delete the release %1$s and all its files? This cannot be undone.</string>
     <string name="release_delete_tag_too">Also delete the tag %1$s</string>
     <string name="release_deleted">Release deleted</string>
+    <string name="release_deleted_tag_kept">Release deleted, but its tag %1$s stayed: %2$s</string>
     <string name="release_gone">This release no longer exists</string>
     <string name="release_rename_file">Rename file</string>
     <string name="release_file_name">File name</string>

@@ -86,7 +86,7 @@ public class RepoFilesFragment extends PagedListFragment<FileModel, RepoFilesAda
     @NonNull
     @Override
     protected RepoFilesAdapter createAdapter() {
-        return new RepoFilesAdapter(requireContext(), this);
+        return new RepoFilesAdapter(requireContext());
     }
 
     // ---- folder
