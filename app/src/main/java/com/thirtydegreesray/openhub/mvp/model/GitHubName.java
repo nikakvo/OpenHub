@@ -3,6 +3,7 @@
 package com.thirtydegreesray.openhub.mvp.model;
 
 import android.net.Uri;
+
 import androidx.annotation.NonNull;
 
 import com.thirtydegreesray.openhub.util.GitHubHelper;
@@ -56,16 +57,6 @@ public class GitHubName {
             return null;
         }
         return url.substring(url.lastIndexOf("/") + 1);
-    }
-
-    public String[] getCompareDetails() {
-        if (!GitHubHelper.isCompareUrl(url)) {
-            return null;
-        }
-        return new String[] {
-                url.substring(url.lastIndexOf("/") + 1, url.lastIndexOf("...")),
-                url.substring(url.lastIndexOf("...") + 3)
-        };
     }
 
 

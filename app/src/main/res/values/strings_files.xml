@@ -15,6 +15,7 @@
     <string name="file_name_required">Enter a file name</string>
     <string name="file_name_invalid">This is not a valid file path</string>
     <string name="file_no_changes">Nothing changed</string>
+    <string name="folder_gone">There is no folder %1$s on %2$s</string>
     <string name="file_cannot_edit">Cannot edit this file</string>
     <string name="file_not_a_file">This is not a file</string>
     <string name="file_too_large">The file is too large to edit on the phone (over 512 KB).</string>

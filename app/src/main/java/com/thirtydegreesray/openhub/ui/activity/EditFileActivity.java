@@ -381,10 +381,11 @@ public class EditFileActivity extends BaseActivity {
         } else {
             changes.add(RepoCommitter.Change.text(newPath, text));
         }
-        CommitDialog.show(this, branch, defaultBranch, message, options -> commit(changes, options));
+        CommitDialog.show(this, branch, defaultBranch, message, options -> commit(changes, options, newPath));
     }
 
-    private void commit(@NonNull List<RepoCommitter.Change> changes, @NonNull RepoCommitter.Options options) {
+    private void commit(@NonNull List<RepoCommitter.Change> changes, @NonNull RepoCommitter.Options options,
+                        @NonNull String newPath) {
         committing = true;
         invalidateBack();
         commitBn.setEnabled(false);
@@ -401,7 +402,10 @@ public class EditFileActivity extends BaseActivity {
                     if (result.pullRequestUrl != null) {
                         AppOpener.launchUrl(this, Uri.parse(result.pullRequestUrl));
                     }
-                    setResult(RESULT_OK);
+                    Intent done = new Intent();
+                    // the file of the screen below, unless the commit went to a branch of its own
+                    if (options.newBranch == null) done.putExtra("path", newPath).putExtra("branch", branch);
+                    setResult(RESULT_OK, done);
                     finish();
                 }, error -> {
                     dismissProgressDialog();

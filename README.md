@@ -58,8 +58,10 @@ app goes to them; see [Credits](#credits).
   badges and download buttons; it can be the start page
 * Built-in updater with an on/off switch; GitHub links from other apps open in the app
   (repositories, also `.git` links, files, folders, wiki pages, issues, pull requests,
-  releases, profiles and their repositories, stars, followers and following); a file link
-  to a branch that does not exist says so and offers the default branch; Settings shows
+  releases, comparisons, profiles and their repositories, stars, followers and following),
+  also those of gist.github.com, raw.githubusercontent.com and redirect.github.com; a file link
+  to a branch that does not exist says so and offers the default branch; Settings lists the
+  addresses with the ones that are on and says
   which app really opens github.com links (another app with github.com, such as the official
   GitHub app, wins) and opens that app's Open by default page
 * The side menu on every screen (≡ always at the top left, Back right next to it), to jump

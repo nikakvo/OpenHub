@@ -818,10 +818,17 @@
   <h3>Open GitHub links in OpenHub</h3>
   <p>Since Android 12 an app opens links of a website only when you allow it once. To open github.com links from Telegram, mail or a browser in OpenHub:</p>
   <ol class="steps">
-    <li><strong>Settings → Open GitHub links in OpenHub</strong> (it shows <em>On</em> or <em>Off</em>), or tap here: <a href="openhub-action:open-links">open the setting</a>.</li>
+    <li><strong>Settings → Open GitHub links in OpenHub</strong> lists the addresses and which of them are on (✓). Tap <span class="ui">Android settings</span> there, or here: <a href="openhub-action:open-links">open the setting</a>.</li>
     <li>Turn on <strong>Open supported links</strong>.</li>
-    <li><strong>Add link</strong> → tick <code>github.com</code>. When both <code>github.com</code> and <code>www.github.com</code> are ticked, <strong>Add link</strong> is grey: there is nothing left to add, and that is right.</li>
+    <li><strong>Add link</strong> → tick the addresses you want. <strong>Add link</strong> is grey when all are ticked: there is nothing left to add, and that is right. An address you removed comes back the same way.</li>
   </ol>
+  <div class="tw"><table>
+    <tr><td>github.com, www.github.com</td><td>Repositories, issues, pull requests, releases and everything below</td></tr>
+    <tr><td>gist.github.com</td><td>Gists</td></tr>
+    <tr><td>raw.githubusercontent.com</td><td>Files without the page around them, shown in the file viewer</td></tr>
+    <tr><td>redirect.github.com</td><td>The links in pull requests of Dependabot</td></tr>
+  </table></div>
+  <p>Android lets an app offer only the addresses it was built with, so other websites cannot be added.</p>
   <p>People, repositories, folders, files and their blame, commits of a branch or a file, comparisons, issues, pull requests and their list, releases, workflow runs, discussions, wiki pages and gists open in the app; other pages of github.com open in a browser tab.</p>
   <p>Android gives a website to only one app. When another app has <code>github.com</code> verified (usually the official GitHub app), its links open there, and in OpenHub's <strong>Add link</strong> the row <code>github.com</code> is grey (<em>Opens in GitHub</em>). The setting in OpenHub then says <em>Off: github.com links open in GitHub</em>; tap it, choose <strong>In your browser</strong> on the page of that app, go back (the setting now says <em>Off: ... open in the browser</em>) and tap it again to add <code>github.com</code> for OpenHub. The setting always shows which app really opens the links.</p>
   <p>Repositories (also links ending in <code>.git</code>), files, folders (they open in the <span class="ui">Files</span> tab, on the branch of the link), wiki pages, issues, pull requests, releases, the Actions tab, workflow runs and their jobs, gists and profiles then open in the app; a profile link to a tab opens that list (<code>?tab=repositories</code>, <code>stars</code>, <code>followers</code>, <code>following</code>). Links inside a README work the same way, and its table of contents jumps to the section. GitHub's own pages (sponsors, organizations, topics) open in the browser. A private repository you have no access to (for example one only for sponsors) shows <span class="ui">Repository not found</span> with <span class="ui">Open in browser</span>. A link to a file on a branch that does not exist (for example <code>blob/master/...</code> when the repository uses <code>main</code>) says so in the page, with <span class="ui">Open the default branch</span> (the same file on the repository's real default branch) and <span class="ui">Open in browser</span>; a branch name with a <code>/</code> in it is found by itself. Without a connection the page says <span class="ui">Cannot reach GitHub</span> with <span class="ui">Try again</span>. <span class="ui">Open in browser</span> in the app still opens your browser.</p>

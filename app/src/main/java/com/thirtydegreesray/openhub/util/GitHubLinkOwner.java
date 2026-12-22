@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.pm.verify.domain.DomainVerificationManager;
+import android.content.pm.verify.domain.DomainVerificationUserState;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
@@ -13,11 +15,16 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -117,12 +124,76 @@ public final class GitHubLinkOwner {
         Result result = check(context);
         switch (result.owner) {
             case OPENHUB:
-                return context.getString(R.string.open_links_summary_on);
+                List<String> on = new ArrayList<>();
+                boolean all = true;
+                for (Map.Entry<String, Boolean> host : hosts(context).entrySet()) {
+                    if (host.getValue()) on.add(host.getKey());
+                    else all = false;
+                }
+                return all || on.isEmpty() ? context.getString(R.string.open_links_summary_on)
+                        : context.getString(R.string.open_links_summary_some, String.join(", ", on));
             case OTHER_APP:
                 return context.getString(R.string.open_links_summary_other, result.label);
             default:
                 return context.getString(R.string.open_links_summary_off);
         }
+    }
+
+    /** The addresses of the manifest that the user can choose, in the order they are shown. */
+    private static final Map<String, Integer> HOSTS = new LinkedHashMap<>();
+
+    static {
+        HOSTS.put("github.com", R.string.open_links_host_github);
+        HOSTS.put("www.github.com", R.string.open_links_host_www);
+        HOSTS.put("gist.github.com", R.string.open_links_host_gist);
+        HOSTS.put("raw.githubusercontent.com", R.string.open_links_host_raw);
+        HOSTS.put("redirect.github.com", R.string.open_links_host_redirect);
+    }
+
+    /** Which addresses Android opens in OpenHub now; empty when it does not say. */
+    @NonNull
+    @RequiresApi(Build.VERSION_CODES.S)
+    private static Map<String, Boolean> hosts(@NonNull Context context) {
+        Map<String, Boolean> hosts = new LinkedHashMap<>();
+        try {
+            DomainVerificationUserState state = context.getSystemService(DomainVerificationManager.class)
+                    .getDomainVerificationUserState(context.getPackageName());
+            if (state == null) return hosts;
+            Map<String, Integer> states = state.getHostToStateMap();
+            for (String host : HOSTS.keySet()) {
+                Integer of = states.get(host);
+                hosts.put(host, state.isLinkHandlingAllowed() && of != null
+                        && of != DomainVerificationUserState.DOMAIN_STATE_NONE);
+            }
+        } catch (Exception e) {
+            hosts.clear(); // the phone does not tell: the settings page still opens
+        }
+        return hosts;
+    }
+
+    /**
+     * All addresses with what opens there and whether they are on. Only the user can change
+     * that, on Android's page: a button goes there.
+     */
+    public static void show(@NonNull Context context) {
+        Map<String, Boolean> hosts = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                || check(context).owner == Owner.OTHER_APP ? new LinkedHashMap<>() : hosts(context);
+        if (hosts.isEmpty()) {
+            openSettings(context);
+            return;
+        }
+        StringBuilder text = new StringBuilder(context.getString(R.string.open_links_dialog_on)).append("\n");
+        for (Map.Entry<String, Boolean> host : hosts.entrySet()) {
+            text.append("\n").append(host.getValue() ? "\u2713 " : "\u2717 ").append(host.getKey())
+                    .append("\n     ").append(context.getString(HOSTS.get(host.getKey())));
+        }
+        text.append("\n\n").append(context.getString(R.string.open_links_dialog_note));
+        new ScreenDialog.Builder(context)
+                .setTitle(R.string.open_links_title)
+                .setMessage(text)
+                .setPositiveButton(R.string.open_links_dialog_settings, (dialog, which) -> openSettings(context))
+                .setNegativeButton(R.string.close, null)
+                .show();
     }
 
     /**

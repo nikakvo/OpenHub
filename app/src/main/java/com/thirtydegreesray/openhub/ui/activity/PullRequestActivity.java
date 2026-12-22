@@ -1141,6 +1141,7 @@ public class PullRequestActivity extends BaseActivity {
             String[] titles = new String[methods.size()];
             String[] bodies = new String[methods.size()];
             for (int i = 0; i < titles.length; i++) {
+                if (methods.get(i).equals("rebase")) continue; // the commits keep their own messages
                 boolean merge = methods.get(i).equals("merge");
                 titles[i] = merge ? mergeTitle : squashTitle;
                 bodies[i] = merge ? title : Json.str(pull, "body");

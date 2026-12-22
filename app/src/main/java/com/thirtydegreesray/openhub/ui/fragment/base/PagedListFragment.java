@@ -291,7 +291,9 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
         hideLoading();
         settled = true;
         if (page > 1) pageFailed();
-        if (items != null && !items.isEmpty() && !replaced) {
+        // a 404 is an answer: what is on the screen is not on GitHub any more
+        boolean gone = page == 1 && error instanceof HttpPageNoFoundError;
+        if (items != null && !items.isEmpty() && !replaced && !gone) {
             showErrorToast(ErrorTexts.of(error));
             return;
         }

@@ -72,7 +72,8 @@ public final class ComposeDialog {
         }
         /**
          * Title and text for each choice; choosing another one brings them in as long as the
-         * user has not written something else.
+         * user has not written something else. A choice whose title is null has no texts: the
+         * fields are hidden.
          */
         public Builder choiceTexts(@NonNull String[] titles, @NonNull String[] bodies) {
             this.choiceTitles = titles;
@@ -139,8 +140,8 @@ public final class ComposeDialog {
             return this;
         }
 
-        private static void replace(@NonNull android.widget.EditText edit, @NonNull String old, @NonNull String text) {
-            if (edit.getText().toString().equals(old)) edit.setText(text);
+        private static void replace(@NonNull android.widget.EditText edit, @Nullable String old, @Nullable String text) {
+            if (edit.getText().toString().equals(old == null ? "" : old)) edit.setText(text);
         }
 
         public void show() {
@@ -210,10 +211,18 @@ public final class ComposeDialog {
                     View checked = g.findViewById(id);
                     if (checked == null) return;
                     int now = (int) checked.getTag();
+                    boolean texts = choiceTitles[now] != null;
+                    titleLayout.setVisibility(texts ? View.VISIBLE : View.GONE);
+                    view.findViewById(R.id.compose_body).setVisibility(texts ? View.VISIBLE : View.GONE);
+                    if (!texts) return;
                     replace(titleEdit, choiceTitles[before[0]], choiceTitles[now]);
                     replace(editor.getEditText(), choiceBodies[before[0]], choiceBodies[now]);
                     before[0] = now;
                 });
+                if (choiceTitles[choice] == null) {
+                    titleLayout.setVisibility(View.GONE);
+                    view.findViewById(R.id.compose_body).setVisibility(View.GONE);
+                }
             }
 
             AlertDialog.Builder builder = new ScreenDialog.Builder(context)
@@ -244,7 +253,7 @@ public final class ComposeDialog {
                     }
                     String title = titleEdit.getText() == null ? "" : titleEdit.getText().toString().trim();
                     String body = editor.getText().trim();
-                    if (titleHint != null && title.isEmpty()) {
+                    if (titleHint != null && titleLayout.getVisibility() == View.VISIBLE && title.isEmpty()) {
                         titleLayout.setError(context.getString(R.string.field_required));
                         return;
                     }

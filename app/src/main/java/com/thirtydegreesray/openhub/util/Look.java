@@ -150,8 +150,9 @@ public final class Look {
         pill.setCompoundDrawablesRelative(null, null, null, null);
     }
 
+    /** Dark or white, whichever reads better on the color. */
     @ColorInt
-    static int textOn(@ColorInt int color) {
+    public static int textOn(@ColorInt int color) {
         return ColorUtils.calculateContrast(DARK_TEXT, color) >= ColorUtils.calculateContrast(0xFFFFFFFF, color)
                 ? DARK_TEXT : 0xFFFFFFFF;
     }

@@ -20,6 +20,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.model.Label;
+import com.thirtydegreesray.openhub.util.Look;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.WindowUtil;
@@ -116,6 +117,7 @@ public class EditLabelDialog implements DialogInterface.OnDismissListener,
                 String rgbColor = ViewUtils.getRGBColor(colorsResId[i], false);
                 colorView.setText("#".concat(rgbColor));
                 colorView.setBackgroundColor(colorsResId[i]);
+                colorView.setTextColor(Look.textOn(colorsResId[i]));
                 colorView.setTag(rgbColor);
             } else {
                 colorView.setBackgroundColor(ViewUtils.getColorAttr(activity, R.attr.look_button));

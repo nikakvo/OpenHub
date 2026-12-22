@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.http.BlobLookup;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.Loads;
 import com.thirtydegreesray.openhub.http.RepoService;
@@ -177,6 +178,17 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
     private final ActivityResultLauncher<Intent> editor = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() != RESULT_OK || getFragment() == null) return;
+                Intent done = result.getData();
+                String path = done == null ? null : done.getStringExtra("path");
+                String branch = done == null ? null : done.getStringExtra("branch");
+                if (path != null && branch != null && fileRef != null
+                        && (!path.equals(fileRef[2]) || !branch.equals(fileRef[3]))) {
+                    // renamed in the editor, or committed to another branch: that file
+                    show(this, BlobLookup.fileAt(new GitHubLinks.Blob(fileRef[0], fileRef[1], branch, path),
+                            branch, path), repoName);
+                    finish();
+                    return;
+                }
                 fileModel.setSha(null);
                 invalidateOptionsMenu();
                 PullRefresh.freshFromNow();

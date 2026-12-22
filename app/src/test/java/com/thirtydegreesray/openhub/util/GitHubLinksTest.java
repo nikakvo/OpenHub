@@ -160,4 +160,23 @@ public class GitHubLinksTest {
         assertEquals("src/A.java", blame.path);
         assertNull(GitHubLinks.blame("https://github.com/o/r/blame/main"));
     }
+
+    @Test
+    public void comparisonsWithSlashesInTheNames() {
+        assertArrayEquals(new String[]{"o", "r", "main", "feature/x"},
+                GitHubLinks.compare("https://github.com/o/r/compare/main...feature/x"));
+        assertArrayEquals(new String[]{"o", "r", "rel/1.0", "me:fix/a.b"},
+                GitHubLinks.compare("https://github.com/o/r/compare/rel/1.0...me:fix/a.b?expand=1"));
+        assertArrayEquals(new String[]{"o", "r", "v1.0", "v1.1"},
+                GitHubLinks.compare("https://www.github.com/o/r/compare/v1.0...v1.1/"));
+        assertNull(GitHubLinks.compare("https://github.com/o/r/compare/main"));
+        assertNull(GitHubLinks.compare("https://github.com/o/r/compare"));
+    }
+
+    @Test
+    public void linksOfDependabotAreGitHubLinks() {
+        assertEquals("https://github.com/o/r/issues/12",
+                GitHubLinks.normalize("https://redirect.github.com/o/r/issues/12"));
+        assertEquals("https://github.com/o/r", GitHubLinks.normalize("https://redirect.github.com/o/r"));
+    }
 }

@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.util.NetHelper;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 
 /**
  * Why a screen is empty, with a button to try again, below the header of the screen. It tries
@@ -43,11 +44,15 @@ public final class LoadFailed {
                 NetHelper.INSTANCE.removeOnline(whenOnline);
             }
         });
-        screen.addView(view);
+        // pulled down like a list
+        PullRefresh pull = PullRefresh.wrap(view, whenOnline);
+        screen.addView(pull.layout());
     }
 
     public static void hide(@NonNull Activity activity) {
         View view = activity.findViewById(R.id.load_failed);
-        if (view != null) ((ViewGroup) view.getParent()).removeView(view);
+        if (view == null) return;
+        View pull = (View) view.getParent();
+        ((ViewGroup) pull.getParent()).removeView(pull);
     }
 }

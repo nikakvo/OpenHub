@@ -107,7 +107,16 @@
     <string name="open_links_summary_on">On: github.com links from other apps open here</string>
     <string name="open_links_summary_off">Off: github.com links from other apps open in the browser. Tap to allow</string>
     <string name="open_links_summary_old">Android asks which app opens github.com links. Tap for the app settings</string>
-    <string name="open_links_hint">Open supported links on, then Add link: github.com</string>
+    <string name="open_links_hint">Open supported links on, then Add link: tick the addresses</string>
+    <string name="open_links_summary_some">On for %1$s. Tap to see or add the others</string>
+    <string name="open_links_dialog_on">Links to these addresses open in OpenHub when you tap them in another app:</string>
+    <string name="open_links_dialog_note">Android asks you to choose them once. Tap Android settings, turn on Open supported links, then Add link and tick what you want. An address you removed there comes back the same way.</string>
+    <string name="open_links_dialog_settings">Android settings</string>
+    <string name="open_links_host_github">repositories, issues, pull requests, releases</string>
+    <string name="open_links_host_www">the same with www</string>
+    <string name="open_links_host_gist">gists</string>
+    <string name="open_links_host_raw">files without the page around them</string>
+    <string name="open_links_host_redirect">links in pull requests of Dependabot</string>
     <string name="open_links_summary_other">Off: github.com links open in %1$s. Tap, then choose In your browser for %1$s</string>
     <string name="open_links_hint_other">%1$s has github.com. Choose In your browser here</string>
     <string name="diff_tip">Tap a line to comment on it. To comment on several lines, long-press the first line, then tap the last one.</string>

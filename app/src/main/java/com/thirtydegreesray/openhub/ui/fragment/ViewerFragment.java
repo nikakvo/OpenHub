@@ -34,6 +34,7 @@ import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.GitHubHelper;
 import com.thirtydegreesray.openhub.util.GitHubLinks;
+import com.thirtydegreesray.openhub.util.NetHelper;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -276,6 +277,23 @@ public class ViewerFragment extends BaseFragment
     }
 
     private boolean missing;
+    /** The page says that there is no network: it loads when there is one. */
+    private boolean offline;
+    private final Runnable whenOnline = () -> {
+        if (offline && getView() != null) load(false);
+    };
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        NetHelper.INSTANCE.addOnline(whenOnline);
+    }
+
+    @Override
+    public void onStop() {
+        NetHelper.INSTANCE.removeOnline(whenOnline);
+        super.onStop();
+    }
 
     private void showWaiting() {
         hideFileProblem();
@@ -311,6 +329,7 @@ public class ViewerFragment extends BaseFragment
             loadPicture(url);
             return;
         }
+        offline = false;
         stopLoading();
         showWaiting();
         RepoService service = GitHubApi.service(RepoService.class);
@@ -390,6 +409,7 @@ public class ViewerFragment extends BaseFragment
     /** A file that could not be loaded: the reason in the page, and what can be done. */
     private void explain(@NonNull Throwable error) {
         missing = error instanceof HttpPageNoFoundError;
+        offline = isOffline(error);
         requireActivity().invalidateOptionsMenu();
         String htmlUrl = fileModel.getHtmlUrl();
         GitHubLinks.Blob blob = GitHubLinks.blob(htmlUrl);

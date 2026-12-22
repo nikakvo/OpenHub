@@ -17,6 +17,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.RepoService;
+import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
 import com.thirtydegreesray.openhub.mvp.model.Branch;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.mvp.model.FilePath;
@@ -108,6 +109,18 @@ public class RepoFilesFragment extends PagedListFragment<FileModel, RepoFilesAda
     protected ArrayList<FileModel> prepare(int page, @NonNull ArrayList<FileModel> files) {
         files.sort(Comparator.comparingInt(FileModel::sortRank));
         return files;
+    }
+
+    /** Git keeps no empty folders: after its last file the folder is gone too, the one above shows. */
+    @Override
+    protected void showFailure(@NonNull Throwable error) {
+        if (!(error instanceof HttpPageNoFoundError) || curPath.isEmpty()) {
+            super.showFailure(error);
+            return;
+        }
+        showInfoToast(getString(R.string.folder_gone, curPath, branch()));
+        int slash = curPath.lastIndexOf('/');
+        open(slash < 0 ? "" : curPath.substring(0, slash));
     }
 
     /** Opens a folder, "" for the top. */

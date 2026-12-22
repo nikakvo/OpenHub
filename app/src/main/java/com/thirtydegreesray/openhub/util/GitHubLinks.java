@@ -48,7 +48,8 @@ public final class GitHubLinks {
      */
     public static String normalize(String url) {
         if (url == null) return null;
-        String trimmed = url.trim();
+        // links in the pull requests of Dependabot go over redirect.github.com
+        String trimmed = url.trim().replaceFirst("(?i)^https?://redirect\\.github\\.com/", "https://github.com/");
         URI uri = parse(trimmed);
         if (uri == null || !isGitHub(uri)) return trimmed;
         List<String> parts = segments(uri.getRawPath());
@@ -176,6 +177,19 @@ public final class GitHubLinks {
                 && ("heads".equals(parts.get(3)) || "tags".equals(parts.get(3))) ? 4 : 2;
         return new Blob(parts.get(0), stripGit(parts.get(1)), parts.get(ref),
                 String.join("/", parts.subList(ref + 1, parts.size())));
+    }
+
+    /**
+     * github.com/owner/repo/compare/base...head: {owner, repo, base, head}, or null. Both names
+     * may have a "/" in them.
+     */
+    public static String[] compare(String url) {
+        List<String> parts = parts(url, "compare");
+        if (parts == null || parts.size() < 4) return null;
+        String both = String.join("/", parts.subList(3, parts.size()));
+        int dots = both.indexOf("...");
+        if (dots <= 0 || dots + 3 >= both.length()) return null;
+        return new String[]{parts.get(0), stripGit(parts.get(1)), both.substring(0, dots), both.substring(dots + 3)};
     }
 
     /** The pull requests of a repository: {owner, repo}, or null. */

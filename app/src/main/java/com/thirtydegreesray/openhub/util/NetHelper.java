@@ -84,10 +84,12 @@ public enum NetHelper {
 				public void onCapabilitiesChanged(@NonNull Network network,
 												  @NonNull NetworkCapabilities caps) {
 					setStatus(statusOf(caps));
+					online(caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED));
 				}
 
 				@Override
 				public void onLost(@NonNull Network network) {
+					mTold = false;
 					checkNet();
 				}
 			});
@@ -114,7 +116,29 @@ public enum NetHelper {
 
 	private final java.util.Set<Runnable> mOnline = new java.util.concurrent.CopyOnWriteArraySet<>();
 
-	/** Runs on the main thread each time the phone gets a network after it had none. */
+	/** The listeners know about the network of now. */
+	private volatile boolean mTold = true;
+	private final android.os.Handler mMain = new android.os.Handler(android.os.Looper.getMainLooper());
+	private final Runnable mTell = () -> {
+		for (Runnable listener : mOnline) listener.run();
+	};
+	/** Android has not said that the network works: some never get that far, tried anyway. */
+	private final Runnable mTellAnyway = () -> online(true);
+
+	/**
+	 * A new network works some seconds after it is there: Android checks it first (VALIDATED).
+	 * Told twice, the names of servers may need a moment more; who has loaded by then ignores it.
+	 */
+	private synchronized void online(boolean works) {
+		if (!works || mTold || mCurNetStatus == TYPE_DISCONNECT) return;
+		mTold = true;
+		mMain.removeCallbacks(mTellAnyway);
+		mMain.removeCallbacks(mTell);
+		mMain.post(mTell);
+		mMain.postDelayed(mTell, 4_000L);
+	}
+
+	/** Runs on the main thread each time the phone has a working network after it had none. */
 	public void addOnline(@NonNull Runnable listener) {
 		mOnline.add(listener);
 	}
@@ -123,16 +147,15 @@ public enum NetHelper {
 		mOnline.remove(listener);
 	}
 
-	private void tellOnline() {
-		new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-			for (Runnable listener : mOnline) listener.run();
-		});
-	}
-
 	private void setStatus(int status) {
 		int previous = mCurNetStatus;
 		mCurNetStatus = status;
-		if (previous == TYPE_DISCONNECT && status != TYPE_DISCONNECT) tellOnline();
+		if (status == TYPE_DISCONNECT) {
+			mTold = false;
+		} else if (previous == TYPE_DISCONNECT && !mTold) {
+			mMain.removeCallbacks(mTellAnyway);
+			mMain.postDelayed(mTellAnyway, 10_000L);
+		}
 		if (previous != status) {
 			AppEventBus.INSTANCE.getEventBus().post(new Event.NetChangedEvent(previous, status));
 		}

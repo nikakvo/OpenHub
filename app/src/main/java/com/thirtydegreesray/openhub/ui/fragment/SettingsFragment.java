@@ -488,7 +488,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
 
     private void openLinkSettings() {
         if (getContext() == null) return;
-        GitHubLinkOwner.openSettings(getContext());
+        GitHubLinkOwner.show(getContext());
     }
 
     private static final String WATCHED_RELEASES = "watchedReleases";

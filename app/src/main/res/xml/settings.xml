@@ -54,7 +54,7 @@
             android:title="@string/start_page"
             android:key="startPage"/>
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:icon="@drawable/ic_open_in_browser"
             android:title="@string/use_custom_tabs"
             android:summary="@string/custom_tabs_desc"
@@ -71,7 +71,7 @@
             android:title="@string/saved_replies"
             android:key="savedReplies"/>
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:icon="@drawable/ic_download"
             android:title="@string/use_system_downloader"
             android:summary="@string/use_system_downloader_summary"
@@ -94,7 +94,7 @@
             android:title="@string/release_check_interval"
             android:key="releaseCheckInterval"/>
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:icon="@drawable/ic_menu_notifications"
             android:title="@string/github_notifications_pref"
             android:summary="@string/github_notifications_pref_summary"
@@ -107,7 +107,7 @@
             android:dependency="githubNotifications"
             android:key="githubNotificationsInterval"/>
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:icon="@drawable/ic_issues"
             android:title="@string/repo_activity_pref"
             android:summary="@string/repo_activity_pref_summary"
@@ -138,14 +138,14 @@
         android:key="group_network"
         android:title="@string/settings_group_network">
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:icon="@drawable/ic_http"
             android:title="@string/cache_controller"
             android:summary="@string/cache_controller_desc"
             android:key="cacheFirstEnable"
             android:defaultValue="true"/>
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:icon="@drawable/ic_image"
             android:title="@string/disable_loading_image"
             android:summary="@string/disable_loading_image_desc"
@@ -163,14 +163,14 @@
         android:key="group_insights"
         android:title="@string/settings_group_insights">
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:icon="@drawable/ic_insights"
             android:title="@string/insights_keep"
             android:summary="@string/insights_keep_summary"
             android:key="insightsHistory"
             android:defaultValue="true"/>
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:icon="@drawable/ic_pref_schedule"
             android:title="@string/insights_daily"
             android:summary="@string/insights_daily_summary"
@@ -189,7 +189,7 @@
         android:key="group_updates"
         android:title="@string/settings_group_updates">
 
-        <SwitchPreference
+        <SwitchPreferenceCompat
             android:icon="@drawable/ic_update"
             android:title="@string/update_pref_title"
             android:summary="@string/update_pref_summary"

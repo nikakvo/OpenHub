@@ -35,7 +35,7 @@ public class CommitsListActivity extends SingleFragmentActivity<CommitsFragment>
         activity.startActivity(intent);
     }
 
-    public static Intent createIntentForCompare(@NonNull Activity activity, @NonNull String user,
+    public static Intent createIntentForCompare(@NonNull Context activity, @NonNull String user,
                                                 @NonNull String repo, @NonNull String before, @NonNull String head) {
         return new Intent(activity, CommitsListActivity.class)
                 .putExtras(BundleHelper.builder()

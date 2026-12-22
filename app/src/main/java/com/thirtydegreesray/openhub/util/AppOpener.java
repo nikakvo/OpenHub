@@ -242,6 +242,7 @@ public class AppOpener {
             return;
         }
         GitHubLinks.Blob blob = GitHubLinks.blob(url);
+        if (blob == null) blob = GitHubLinks.raw(url); // raw.githubusercontent.com: the same file
         // files of a repository, pictures too (README links like docs/INSTALL.md): the file viewer
         if (blob != null) {
             ViewerActivity.show(context, blob);
@@ -276,11 +277,14 @@ public class AppOpener {
         }
         // the lists of pull requests and commits, and the blame of a file
         String[] pulls = GitHubLinks.pulls(url);
+        String[] compare = GitHubLinks.compare(url);
         GitHubLinks.Tree commits = GitHubLinks.commits(url);
         GitHubLinks.Tree blame = GitHubLinks.blame(url);
         Intent listIntent = pulls != null
                 ? com.thirtydegreesray.openhub.ui.activity.PullRequestsActivity.createIntent(context,
                         pulls[0], pulls[1], true)
+                : compare != null ? CommitsListActivity.createIntentForCompare(context,
+                        compare[0], compare[1], compare[2], compare[3])
                 : commits != null ? CommitsListActivity.createLinkIntent(context, commits)
                 : blame != null ? com.thirtydegreesray.openhub.ui.activity.BlameActivity.createLinkIntent(context, blame)
                 : null;
@@ -358,9 +362,6 @@ public class AppOpener {
             ReleaseInfoActivity.show((Activity) context, userName, repoName, gitHubName.getReleaseTagName());
         } else if (GitHubHelper.isCommitUrl(url)) {
             CommitDetailActivity.show((Activity) context, url);
-        } else if (GitHubHelper.isCompareUrl(url)) {
-            String[] compare = gitHubName.getCompareDetails();
-            CommitsListActivity.showForCompare((Activity) context, userName, repoName, compare[0], compare[1]);
         } else {
             openInCustomTabsOrBrowser(context, url);
         }
