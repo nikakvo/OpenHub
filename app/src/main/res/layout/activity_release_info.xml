@@ -67,6 +67,21 @@
                         android:textColor="?android:textColorPrimary"
                         android:visibility="gone"/>
 
+                    <!-- the bar at the top cuts a long tag -->
+                    <TextView
+                        android:id="@+id/release_tag"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_normal"
+                        android:layout_marginEnd="@dimen/spacing_normal"
+                        android:layout_marginTop="@dimen/spacing_mini"
+                        android:drawablePadding="@dimen/spacing_mini"
+                        android:gravity="center_vertical"
+                        android:textSize="@dimen/text_small"
+                        android:textColor="?android:textColorSecondary"
+                        android:textIsSelectable="true"
+                        android:visibility="gone"/>
+
                     <LinearLayout
                         android:id="@+id/badges"
                         android:layout_width="match_parent"

@@ -146,6 +146,7 @@ public class ReleaseInfoActivity extends BaseActivity {
     ImageView userAvatar;
     TextView userName;
     TextView releaseTitle;
+    TextView releaseTag;
     View badges;
     TextView badgeDraft;
     TextView badgePreRelease;
@@ -371,6 +372,10 @@ public class ReleaseInfoActivity extends BaseActivity {
         boolean showTitle = !StringUtils.isBlank(name) && !name.equals(release.getTagName());
         releaseTitle.setText(showTitle ? name : "");
         releaseTitle.setVisibility(showTitle ? View.VISIBLE : View.GONE);
+        boolean hasTag = !StringUtils.isBlank(release.getTagName());
+        releaseTag.setText(hasTag ? release.getTagName() : "");
+        RepoLink.icon(releaseTag, R.drawable.ic_tag);
+        releaseTag.setVisibility(hasTag ? View.VISIBLE : View.GONE);
 
         showBadges(release);
         showAssets(release);
@@ -694,6 +699,7 @@ public class ReleaseInfoActivity extends BaseActivity {
         userAvatar = root.findViewById(R.id.user_avatar);
         userName = root.findViewById(R.id.user_name);
         releaseTitle = root.findViewById(R.id.release_title);
+        releaseTag = root.findViewById(R.id.release_tag);
         badges = root.findViewById(R.id.badges);
         badgeDraft = root.findViewById(R.id.badge_draft);
         badgePreRelease = root.findViewById(R.id.badge_prerelease);

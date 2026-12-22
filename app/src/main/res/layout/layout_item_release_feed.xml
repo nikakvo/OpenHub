@@ -38,9 +38,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:textSize="@dimen/text_normal"
-                    android:textColor="?colorAccent"
-                    android:maxLines="1"
-                    android:ellipsize="middle"/>
+                    android:textColor="?colorAccent"/>
                 <TextView
                     android:id="@+id/feed_new"
                     style="@style/ReleaseBadge"
@@ -63,9 +61,7 @@
                     android:layout_weight="1"
                     android:textSize="@dimen/text_small"
                     android:textStyle="bold"
-                    android:textColor="?android:textColorPrimary"
-                    android:maxLines="2"
-                    android:ellipsize="end"/>
+                    android:textColor="?android:textColorPrimary"/>
                 <TextView
                     android:id="@+id/feed_pre"
                     style="@style/ReleaseBadge"

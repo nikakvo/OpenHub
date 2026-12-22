@@ -83,6 +83,7 @@ public class FormChoicesTest {
                 if (!text.getAttribute("android:id").equals("@+id/" + name[1])) continue;
                 found = true;
                 assertEquals(name[0] + " " + name[1], "1", text.getAttribute("android:layout_weight"));
+                for (String cut : CUTS) assertFalse(name[0] + " " + name[1] + " " + cut, text.hasAttribute(cut));
             }
             assertTrue(name[0] + " " + name[1], found);
         }
