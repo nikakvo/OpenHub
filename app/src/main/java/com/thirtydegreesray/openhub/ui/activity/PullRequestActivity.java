@@ -1355,7 +1355,7 @@ public class PullRequestActivity extends BaseActivity {
         startActivity(PullDiffActivity.createIntent(this, owner, repo, number, file, Json.str(pull, "head.sha")));
     }
 
-    /** Edit or delete your own comment, or copy its link. Line comments and conversation comments. */
+    /** Edit or delete a comment (your own, or any with write access), or copy its link. Line comments and conversation comments. */
     private void commentMenu(@NonNull View anchor, @NonNull JsonObject comment) {
         boolean line = Json.bool(comment, "_line");
         boolean mine = AppData.INSTANCE.getLoggedUser() != null && AppData.INSTANCE.getLoggedUser().getLogin()
@@ -1372,7 +1372,8 @@ public class PullRequestActivity extends BaseActivity {
         if (canWrite && CommentQuote.canMention(login, me, "Bot".equals(Json.str(comment, "user.type")))) {
             menu.getMenu().add(0, 5, 1, getString(R.string.comment_mention, login));
         }
-        if (mine) {
+        // whoever may write in the repository may change every comment, like on github.com
+        if (mine || canWrite()) {
             menu.getMenu().add(0, 1, 2, R.string.comment_edit);
             menu.getMenu().add(0, 2, 3, R.string.comment_delete);
         }

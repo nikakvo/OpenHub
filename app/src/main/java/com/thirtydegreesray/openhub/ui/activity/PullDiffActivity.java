@@ -103,6 +103,8 @@ public class PullDiffActivity extends BaseActivity {
     @Nullable private JsonObject pull;
     /** True when the user may push to the pull request's branch (suggestions can be committed). */
     private boolean canPushHead;
+    /** write access to the repository of the pull request */
+    private boolean canWrite;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
     private final List<Row> rows = new ArrayList<>();
@@ -267,7 +269,8 @@ public class PullDiffActivity extends BaseActivity {
             } catch (Exception ignored) {
             }
         }
-        return new Object[]{found == null ? new JsonObject() : found, comments, found2, pr, push};
+        return new Object[]{found == null ? new JsonObject() : found, comments, found2, pr, push,
+                !comments.isEmpty() && mayWrite()};
     }
 
     private void showDiff(@NonNull Object[] result) {
@@ -280,6 +283,7 @@ public class PullDiffActivity extends BaseActivity {
         lastComments = (List<JsonObject>) result[1];
         pull = (JsonObject) result[3];
         canPushHead = (Boolean) result[4];
+        canWrite = (Boolean) result[5];
         if (pull != null && !Json.str(pull, "head.sha").isEmpty()) headSha = Json.str(pull, "head.sha");
         build(lastComments);
         invalidateOptionsMenu();
@@ -731,7 +735,7 @@ public class PullDiffActivity extends BaseActivity {
         if (CommentQuote.canMention(login, me, "Bot".equals(Json.str(comment, "user.type")))) {
             menu.getMenu().add(0, 5, 1, getString(R.string.comment_mention, login));
         }
-        if (isMine(comment)) {
+        if (isMine(comment) || canWrite) {
             menu.getMenu().add(0, 1, 2, R.string.comment_edit);
             menu.getMenu().add(0, 2, 3, R.string.comment_delete);
         }
@@ -841,7 +845,12 @@ public class PullDiffActivity extends BaseActivity {
             return true;
         }
         boolean sameRepo = headRepo.equalsIgnoreCase(owner + "/" + repo);
-        if (!sameRepo && !Json.bool(pr, "maintainer_can_modify")) return false;
+        return (sameRepo || Json.bool(pr, "maintainer_can_modify")) && mayWrite();
+    }
+
+    /** False too when GitHub does not answer: your own comments keep their buttons. */
+    @androidx.annotation.WorkerThread
+    private boolean mayWrite() {
         try {
             JsonObject json = GitHubApi.call(GitHubApi.service(com.thirtydegreesray.openhub.http.IssueService.class)
                     .getRepoJson(owner, repo));

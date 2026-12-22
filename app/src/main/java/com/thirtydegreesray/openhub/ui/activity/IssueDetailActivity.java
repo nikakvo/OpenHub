@@ -28,6 +28,7 @@ import com.thirtydegreesray.openhub.common.GlideApp;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.IssueService;
 import com.thirtydegreesray.openhub.http.Loads;
+import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
 import com.thirtydegreesray.openhub.mvp.model.Issue;
 import com.thirtydegreesray.openhub.mvp.model.IssueEvent;
@@ -47,6 +48,7 @@ import com.thirtydegreesray.openhub.util.CommentDrafts;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.Look;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.util.RepoAccess;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
@@ -127,6 +129,10 @@ public class IssueDetailActivity extends BaseActivity
     @AutoAccess String owner;
     @AutoAccess String repoName;
     @AutoAccess int issueNumber;
+    /** What GitHub allows the signed-in user in this repository; false until it answered. */
+    @AutoAccess boolean mayTriage;
+    @AutoAccess boolean mayPush;
+    private boolean askedRights;
     @Nullable private Disposable loading;
     private final CompositeDisposable actions = new CompositeDisposable();
 
@@ -261,10 +267,7 @@ public class IssueDetailActivity extends BaseActivity
     public boolean onCreateOptionsMenu(Menu menu) {
         if (issue != null) {
             getMenuInflater().inflate(R.menu.menu_issue_detail, menu);
-            boolean isCanToggle = AppData.INSTANCE.getLoggedUser().getLogin()
-                    .equals(issue.getUser().getLogin()) ||
-                    AppData.INSTANCE.getLoggedUser().getLogin()
-                            .equals(issue.getRepoAuthorName());
+            boolean isCanToggle = isAuthor() || mayTriage || mayWrite();
             boolean isOpen = issue.getState().equals(Issue.IssueState.open);
             if (isCanToggle) {
                 MenuItem item = menu.findItem(R.id.action_issue_toggle);
@@ -326,14 +329,43 @@ public class IssueDetailActivity extends BaseActivity
             issueTimelineFragment.issueReloaded(issue);
         }
 
-        String loggedUser = AppData.INSTANCE.getLoggedUser().getLogin();
-        boolean editAble = loggedUser.equals(issue.getUser().getLogin()) ||
-                loggedUser.equals(issue.getRepoAuthorName());
-        editBn.setVisibility(editAble ? View.VISIBLE : View.GONE);
-        makeRoom(editAble);
-        commentBn.setVisibility(canComment() ? View.VISIBLE : View.GONE);
+        showButtons();
+        askRights();
         subIssuesBox().load(issue);
         issueFieldsBox().load(issue);
+    }
+
+    private void showButtons() {
+        boolean edit = isAuthor() || mayWrite();
+        editBn.setVisibility(edit ? View.VISIBLE : View.GONE);
+        makeRoom(edit);
+        commentBn.setVisibility(canComment() ? View.VISIBLE : View.GONE);
+    }
+
+    private boolean isAuthor() {
+        return issue.getUser() != null
+                && AppData.INSTANCE.getLoggedUser().getLogin().equalsIgnoreCase(issue.getUser().getLogin());
+    }
+
+    /** The owner of the repository and everybody with write access, like in an organization. */
+    public boolean mayWrite() {
+        return mayPush || AppData.INSTANCE.getLoggedUser().getLogin().equalsIgnoreCase(issue.getRepoAuthorName());
+    }
+
+    /** Asked once; without an answer the author and the owner keep their buttons. */
+    private void askRights() {
+        if (askedRights) return;
+        askedRights = true;
+        actions.add(Single.fromCallable(() -> GitHubApi.call(GitHubApi.service(RepoService.class)
+                        .getRepoInfo(true, owner, repoName)))
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(repository -> {
+                    mayPush = RepoAccess.canPush(repository);
+                    mayTriage = repository.getPermissions() != null && repository.getPermissions().canTriage();
+                    showButtons();
+                    invalidateOptionsMenu();
+                }, error -> askedRights = false));
     }
 
     /** Open or closed, and how many comments. */
@@ -465,7 +497,6 @@ public class IssueDetailActivity extends BaseActivity
         return CommentDrafts.get(this, commentDraftKey());
     }
 
-    /** Whether a new comment can be written here: on a locked issue only by the repository's owner. */
     /** The edit button hangs over the start of the list: the first post begins below it. */
     private void makeRoom(boolean button) {
         View list = findViewById(R.id.recycler_view);
@@ -475,9 +506,9 @@ public class IssueDetailActivity extends BaseActivity
         list.setPadding(list.getPaddingLeft(), top, list.getPaddingRight(), list.getPaddingBottom());
     }
 
+    /** Whether a new comment can be written here: on a locked issue only with write access. */
     public boolean canComment() {
-        return issue != null && (!issue.isLocked()
-                || AppData.INSTANCE.getLoggedUser().getLogin().equals(issue.getRepoAuthorName()));
+        return issue != null && (!issue.isLocked() || mayWrite());
     }
 
     public void onCommentBnClicked() {

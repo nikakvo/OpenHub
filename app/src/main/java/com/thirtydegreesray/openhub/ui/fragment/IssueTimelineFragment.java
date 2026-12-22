@@ -227,7 +227,7 @@ public class IssueTimelineFragment extends PagedListFragment<IssueEvent, IssueTi
     /** GitHub lets change a comment who wrote it and who may write in the repository. */
     private boolean canChange(@NonNull IssueEvent comment) {
         String me = AppData.INSTANCE.getLoggedUser().getLogin();
-        return me.equals(issue.getRepoAuthorName())
+        return getActivity() instanceof IssueDetailActivity && ((IssueDetailActivity) getActivity()).mayWrite()
                 || comment.getUser() != null && me.equals(comment.getUser().getLogin());
     }
 
