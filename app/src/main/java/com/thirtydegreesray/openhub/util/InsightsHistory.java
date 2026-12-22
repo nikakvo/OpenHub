@@ -190,15 +190,16 @@ public final class InsightsHistory extends SQLiteOpenHelper {
     }
 
     public void delete(@NonNull String login, @NonNull String repo) {
-        delete("login = ? AND repo = ?", key(login), key(repo));
+        deleteWhere("login = ? AND repo = ?", key(login), key(repo));
     }
 
     /** Everything of an account: it signs out, or the user deletes it in Settings. */
     public void delete(@NonNull String login) {
-        delete("login = ?", key(login));
+        deleteWhere("login = ?", key(login));
     }
 
-    private void delete(@NonNull String where, @NonNull String... args) {
+    /** Not another "delete": with two texts Java would take the one for a login and a repository. */
+    private void deleteWhere(@NonNull String where, @NonNull String... args) {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {

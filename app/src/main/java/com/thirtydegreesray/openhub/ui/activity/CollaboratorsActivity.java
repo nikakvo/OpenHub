@@ -41,6 +41,7 @@ import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.Collaborators;
+import com.thirtydegreesray.openhub.util.EdgeToEdge;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.GraphQl;
 import com.thirtydegreesray.openhub.util.Json;
@@ -429,6 +430,7 @@ public class CollaboratorsActivity extends BaseActivity<IBaseContract.Presenter>
             if (login == null) loginEdit.setError(getString(R.string.collaborators_not_a_login));
             else invite(login, role[0], dialog, loginEdit);
         }));
+        if (dialog.getWindow() != null) EdgeToEdge.dialogAboveKeyboard(dialog.getWindow());
         dialog.show();
     }
 

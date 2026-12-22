@@ -90,8 +90,8 @@
     <string name="repo_not_found_title">Repository not found</string>
     <string name="repo_not_found_message">GitHub does not show %1$s to your account. It was deleted or renamed, or it is private and you have no access to it (for example a repository only for sponsors).</string>
     <string name="unauthorized">GitHub no longer accepts this sign-in. Sign in again to go on.</string>
-    <string name="no_network_tip">Loading data from GitHub failed. Please check your network connection and retry.</string>
-    <string name="load_timeout_tip">Loading data from GitHub timed out. Please check your network connection and retry.</string>
+    <string name="no_network_tip">GitHub cannot be reached. Check your connection.</string>
+    <string name="load_timeout_tip">GitHub did not answer in time. Check your connection.</string>
     <string name="tap_to_retry">Tap to retry</string>
 
     <!-- Strings related to Settings -->
@@ -185,10 +185,6 @@
     <string name="activity">Activity</string>
 
     <string name="just_now">just now</string>
-    <string name="seconds_ago">seconds ago</string>
-    <string name="minutes_ago">minutes ago</string>
-    <string name="hours_ago">hours ago</string>
-    <string name="days_ago">days ago</string>
 
     <string name="search">Search</string>
     <string name="sort">Sort</string>
@@ -718,5 +714,21 @@
     <plurals name="about_egg_taps">
         <item quantity="one">&gt; %d more tap</item>
         <item quantity="other">&gt; %d more taps</item>
+    </plurals>
+    <plurals name="seconds_ago">
+        <item quantity="one">%1$d second ago</item>
+        <item quantity="other">%1$d seconds ago</item>
+    </plurals>
+    <plurals name="minutes_ago">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="hours_ago">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <plurals name="days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
     </plurals>
 </resources>

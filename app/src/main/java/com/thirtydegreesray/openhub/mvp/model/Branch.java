@@ -5,8 +5,6 @@ package com.thirtydegreesray.openhub.mvp.model;
 import android.os.Parcel;
 import android.os.Parcelable;
 
-import com.google.gson.annotations.SerializedName;
-
 /**
  * Created by ThirtyDegreesRay on 2017/8/15 17:56:03
  */
@@ -14,8 +12,6 @@ import com.google.gson.annotations.SerializedName;
 public class Branch implements Parcelable {
 
     private String name;
-    @SerializedName("zipball_url") private String zipballUrl;
-    @SerializedName("tarball_url") private String tarballUrl;
 
     private boolean isBranch = true;
 
@@ -34,22 +30,6 @@ public class Branch implements Parcelable {
         this.name = name;
     }
 
-    public String getZipballUrl() {
-        return zipballUrl;
-    }
-
-    public void setZipballUrl(String zipballUrl) {
-        this.zipballUrl = zipballUrl;
-    }
-
-    public String getTarballUrl() {
-        return tarballUrl;
-    }
-
-    public void setTarballUrl(String tarballUrl) {
-        this.tarballUrl = tarballUrl;
-    }
-
     public boolean isBranch() {
         return isBranch;
     }
@@ -66,15 +46,11 @@ public class Branch implements Parcelable {
     @Override
     public void writeToParcel(Parcel dest, int flags) {
         dest.writeString(this.name);
-        dest.writeString(this.zipballUrl);
-        dest.writeString(this.tarballUrl);
         dest.writeByte(this.isBranch ? (byte) 1 : (byte) 0);
     }
 
     protected Branch(Parcel in) {
         this.name = in.readString();
-        this.zipballUrl = in.readString();
-        this.tarballUrl = in.readString();
         this.isBranch = in.readByte() != 0;
     }
 
@@ -91,12 +67,3 @@ public class Branch implements Parcelable {
     };
 }
 
-//{
-//        "name": "2.1-nightly-26",
-//        "zipball_url": "https://api.github.com/repos/pxb1988/dex2jar/zipball/2.1-nightly-26",
-//        "tarball_url": "https://api.github.com/repos/pxb1988/dex2jar/tarball/2.1-nightly-26",
-//        "commit": {
-//        "sha": "d69d6c17c67e0e34862cb1f688905017d106c5b7",
-//        "url": "https://api.github.com/repos/pxb1988/dex2jar/commits/d69d6c17c67e0e34862cb1f688905017d106c5b7"
-//        }
-//        }

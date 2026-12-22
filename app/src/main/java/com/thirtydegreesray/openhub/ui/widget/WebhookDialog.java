@@ -15,7 +15,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
-import com.thirtydegreesray.openhub.util.Json;
+import com.thirtydegreesray.openhub.util.EdgeToEdge;
 import com.thirtydegreesray.openhub.util.Webhooks;
 
 import java.util.ArrayList;
@@ -107,6 +107,7 @@ public final class WebhookDialog {
             }
             save.save(filled, dialog);
         }));
+        if (dialog.getWindow() != null) EdgeToEdge.dialogAboveKeyboard(dialog.getWindow());
         dialog.show();
     }
 

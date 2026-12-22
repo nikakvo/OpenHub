@@ -2,7 +2,7 @@ package com.thirtydegreesray.openhub.ui.widget;
 
 import android.content.Context;
 import android.content.DialogInterface;
-import androidx.appcompat.app.AlertDialog;
+
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -11,6 +11,7 @@ import com.thirtydegreesray.openhub.mvp.model.DownloadSource;
 import com.thirtydegreesray.openhub.mvp.model.Release;
 import com.thirtydegreesray.openhub.mvp.model.ReleaseAsset;
 import com.thirtydegreesray.openhub.ui.adapter.DownloadSourcesAdapter;
+import com.thirtydegreesray.openhub.util.GitHubLinks;
 
 import java.util.ArrayList;
 
@@ -28,9 +29,7 @@ public class DownloadSourceDialog {
     public static void show(Context context, String fullName, String tagName,
                             java.util.List<DownloadSource> assets){
         ArrayList<DownloadSource> sources = new ArrayList<>(assets);
-        String base = "https://github.com/" + fullName + "/archive/refs/tags/" + tagName;
-        sources.add(new DownloadSource(base + ".zip", true, context.getString(R.string.source_code_zip)));
-        sources.add(new DownloadSource(base + ".tar.gz", true, context.getString(R.string.source_code_tar)));
+        addSourceCode(context, sources, fullName, tagName);
         String repoName = fullName.substring(fullName.indexOf('/') + 1);
         show(context, repoName, tagName, sources);
     }
@@ -67,14 +66,17 @@ public class DownloadSourceDialog {
         }
         // a draft has no tag yet, so there is no source archive
         if (release.getZipballUrl() != null) {
-            sources.add(new DownloadSource(release.getZipballUrlWrap(), true,
-                    context.getString(R.string.source_code_zip)));
-        }
-        if (release.getTarballUrl() != null) {
-            sources.add(new DownloadSource(release.getTarballUrlWrap(), true,
-                    context.getString(R.string.source_code_tar)));
+            String[] parts = release.getZipballUrl().split("/"); // https://api.github.com/repos/o/r/zipball/...
+            addSourceCode(context, sources, parts[4] + "/" + parts[5], release.getTagName());
         }
         return sources;
+    }
+
+    private static void addSourceCode(Context context, ArrayList<DownloadSource> sources, String fullName,
+                                      String tagName) {
+        String base = "https://github.com/" + fullName + "/archive/refs/tags/" + GitHubLinks.encodePath(tagName);
+        sources.add(new DownloadSource(base + ".zip", true, context.getString(R.string.source_code_zip)));
+        sources.add(new DownloadSource(base + ".tar.gz", true, context.getString(R.string.source_code_tar)));
     }
 
 }

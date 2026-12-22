@@ -249,15 +249,27 @@ public class ProfileActivity extends PagerActivity<BasePresenter> {
     }
 
     private void follow(boolean follow) {
+        // no second tap while GitHub has not answered; the menu comes back with the answer
+        following = null;
+        invalidateOptionsMenu();
+        loader.setVisibility(View.VISIBLE);
         actions.add(inBackground(() -> {
             UserService service = GitHubApi.service(UserService.class);
             GitHubApi.call(follow ? service.followUser(loginId) : service.unfollowUser(loginId));
             return true;
         }).subscribe(done -> {
+            loader.setVisibility(View.GONE);
             following = follow;
             invalidateOptionsMenu();
             showSuccessToast(getString(follow ? R.string.followed : R.string.unfollowed));
-        }, error -> showErrorToast(ErrorTexts.of(error))));
+        }, error -> {
+            loader.setVisibility(View.GONE);
+            showErrorToast(ErrorTexts.of(error));
+            // it may have reached GitHub although no answer came: only GitHub knows
+            following = !follow;
+            invalidateOptionsMenu();
+            checkFollowing();
+        }));
     }
 
     @NonNull

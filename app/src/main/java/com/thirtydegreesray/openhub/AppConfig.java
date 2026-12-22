@@ -23,7 +23,7 @@ public class AppConfig {
     public final static String GITHUB_API_VERSION = "2026-03-10";
     public final static String GITHUB_API_VERSION_HEADER = "X-GitHub-Api-Version";
 
-    public final static int HTTP_TIME_OUT = 32 * 1000;
+    public final static int HTTP_TIME_OUT = 15 * 1000;
 
     public final static int HTTP_MAX_CACHE_SIZE = 32 * 1024 * 1024;
 

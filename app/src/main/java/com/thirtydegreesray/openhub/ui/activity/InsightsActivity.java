@@ -15,6 +15,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.PluralsRes;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 
@@ -455,23 +456,30 @@ public class InsightsActivity extends BaseActivity<IBaseContract.Presenter> {
     @NonNull
     private String people(@NonNull JsonObject item) {
         return getString(R.string.insights_count_uniques, number(Json.integer(item, "count")),
-                number(Json.integer(item, "uniques")));
+                counted(R.plurals.insights_people, Json.integer(item, "uniques")));
+    }
+
+    /** "1 view", "1,376 views" */
+    @NonNull
+    private String counted(@PluralsRes int name, int count) {
+        return getResources().getQuantityString(name, count, number(count));
     }
 
     private void showTraffic(@NonNull Card card, boolean views) {
         Traffic traffic = card.traffic;
         if (traffic == null) return;
+        int name = views ? R.plurals.insights_views : R.plurals.insights_clone_count;
         LocalDate today = Insights.today();
         if (period == DAYS) {
-            card.sum(getString(views ? R.string.insights_views_sum : R.string.insights_clones_sum,
-                    number(traffic.count), number(traffic.uniques)));
+            card.sum(getString(R.string.insights_sum, counted(name, traffic.count),
+                    counted(R.plurals.insights_people, traffic.uniques)));
             showChart(card, Insights.daily(traffic.days, today, Insights.GITHUB_DAYS));
             return;
         }
         List<Insights.Bar> bars = period == MONTHS ? Insights.weekly(traffic.days, today, 13)
                 : Insights.monthly(traffic.days, today, 12);
-        card.sum(getString(views ? R.string.insights_views_average : R.string.insights_clones_average,
-                number(Insights.total(bars)), number(Insights.average(bars))));
+        card.sum(getString(R.string.insights_average, counted(name, Insights.total(bars)),
+                number(Insights.average(bars))));
         showChart(card, bars);
     }
 
@@ -489,7 +497,8 @@ public class InsightsActivity extends BaseActivity<IBaseContract.Presenter> {
     private String describe(@NonNull Insights.Bar bar) {
         if (bar.known == 0) return getString(R.string.insights_bar_gap, bar.label);
         if (bar.uniques >= 0) {
-            return getString(R.string.insights_bar_uniques, bar.label, number(bar.count), number(bar.uniques));
+            return getString(R.string.insights_bar_uniques, bar.label, number(bar.count),
+                    counted(R.plurals.insights_people, bar.uniques));
         }
         return bar.known >= bar.days ? getString(R.string.insights_bar, bar.label, number(bar.count))
                 : getString(R.string.insights_bar_partly, bar.label, number(bar.count), number(bar.known));

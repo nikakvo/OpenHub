@@ -1,13 +1,11 @@
 package com.thirtydegreesray.openhub.service;
 
-import com.thirtydegreesray.openhub.http.core.FreshTokenInterceptor;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
-import android.content.ClipData;
 import android.app.Service;
-import android.content.ContentResolver;
+import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
@@ -32,12 +30,16 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
+import com.google.gson.JsonParser;
 import com.thirtydegreesray.openhub.AppConfig;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.http.core.FreshTokenInterceptor;
 import com.thirtydegreesray.openhub.util.Checksums;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.SignedDownloads;
 import com.thirtydegreesray.openhub.util.StringUtils;
+import com.thirtydegreesray.openhub.util.Toasts;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -52,7 +54,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import com.thirtydegreesray.openhub.util.Toasts;
 import okhttp3.Call;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -477,7 +478,9 @@ public class DownloadService extends Service {
 
     private class Task implements Runnable {
         final int id;
-        final String url;
+        String url;
+        /** GitHub's API was asked for the file already. */
+        private boolean signed;
         final String mimeType;
         /** expected SHA-256 (64 hex digits) or null */
         @Nullable final String sha256;
@@ -580,6 +583,27 @@ public class DownloadService extends Service {
             }
         }
 
+        /** Where the API has a file of a private repository; null when this is not one. */
+        @Nullable
+        private String signedAddress(@Nullable String token) throws IOException {
+            if (StringUtils.isBlank(token)) return null;
+            String archive = SignedDownloads.archive(url);
+            if (archive != null) return archive;
+            String release = SignedDownloads.release(url);
+            if (release == null) return null;
+            Request request = new Request.Builder().url(release).header("User-Agent", "OpenHub")
+                    .header("Authorization", token.startsWith("Basic") ? token : "token " + token)
+                    .header(AppConfig.GITHUB_API_VERSION_HEADER, AppConfig.GITHUB_API_VERSION)
+                    .build();
+            try (Response response = client.newCall(request).execute()) {
+                ResponseBody body = response.body();
+                if (!response.isSuccessful() || body == null) return null;
+                return SignedDownloads.file(url, JsonParser.parseString(body.string()).getAsJsonObject());
+            } catch (RuntimeException e) {
+                return null;
+            }
+        }
+
         private void transfer(Target target) throws IOException {
             Request.Builder rb = new Request.Builder().url(url).header("User-Agent", "OpenHub");
             String token = AppData.INSTANCE.getAccessToken();
@@ -602,6 +626,15 @@ public class DownloadService extends Service {
             try (Response response = call.execute()) {
                 int code = response.code();
                 if (code == 416 && written > 0 && total > 0 && written >= total) return;
+                if (code == 404 && !signed) {
+                    signed = true;
+                    String address = signedAddress(token);
+                    if (address != null) {
+                        url = address;
+                        transfer(target);
+                        return;
+                    }
+                }
                 if (!response.isSuccessful()) {
                     if (code == 408 || code == 429 || code >= 500) {
                         throw new IOException("HTTP " + code);

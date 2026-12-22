@@ -1,8 +1,10 @@
 package com.thirtydegreesray.openhub.util;
 
 import android.content.Context;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.PluralsRes;
 
 import com.thirtydegreesray.openhub.R;
 
@@ -84,15 +86,21 @@ public class StringUtils {
         if(subTime < MILLIS_LIMIT){
             return context.getString(R.string.just_now);
         } else if(subTime < SECONDS_LIMIT){
-            return Math.round(subTime / MILLIS_LIMIT) + " " + context.getString(R.string.seconds_ago);
+            return ago(context, R.plurals.seconds_ago, subTime / MILLIS_LIMIT);
         } else if(subTime < MINUTES_LIMIT){
-            return Math.round(subTime / SECONDS_LIMIT) + " " + context.getString(R.string.minutes_ago);
+            return ago(context, R.plurals.minutes_ago, subTime / SECONDS_LIMIT);
         } else if(subTime < HOURS_LIMIT){
-            return Math.round(subTime / MINUTES_LIMIT) + " " + context.getString(R.string.hours_ago);
+            return ago(context, R.plurals.hours_ago, subTime / MINUTES_LIMIT);
         } else if(subTime < DAYS_LIMIT){
-            return Math.round(subTime / HOURS_LIMIT) + " " + context.getString(R.string.days_ago);
+            return ago(context, R.plurals.days_ago, subTime / HOURS_LIMIT);
         } else
             return getDateStr(date);
+    }
+
+    @NonNull
+    private static String ago(@NonNull Context context, @PluralsRes int unit, double count) {
+        int rounded = (int) Math.round(count);
+        return context.getResources().getQuantityString(unit, rounded, rounded);
     }
 
     public static String upCaseFirstChar(String str){

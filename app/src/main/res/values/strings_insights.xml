@@ -16,19 +16,29 @@
 
     <string name="insights_loading">Loading…</string>
     <string name="insights_try_again">%1$s\nTap to try again.</string>
-    <string name="insights_views_sum">%1$s views, %2$s different people</string>
-    <string name="insights_clones_sum">%1$s clones, %2$s different people</string>
-    <string name="insights_views_average">%1$s views, %2$s a day on average</string>
-    <string name="insights_clones_average">%1$s clones, %2$s a day on average</string>
+    <plurals name="insights_views">
+        <item quantity="one">%1$s view</item>
+        <item quantity="other">%1$s views</item>
+    </plurals>
+    <plurals name="insights_clone_count">
+        <item quantity="one">%1$s clone</item>
+        <item quantity="other">%1$s clones</item>
+    </plurals>
+    <plurals name="insights_people">
+        <item quantity="one">%1$s person</item>
+        <item quantity="other">%1$s different people</item>
+    </plurals>
+    <string name="insights_sum">%1$s, %2$s</string>
+    <string name="insights_average">%1$s, %2$s a day on average</string>
     <string name="insights_tap">Tap a bar for its numbers.</string>
     <string name="insights_tap_gaps">Tap a bar for its numbers. A grey line at the bottom means no data: GitHub was not asked in time.</string>
     <string name="insights_bar_gap">%1$s: no data</string>
     <string name="insights_bar">%1$s: %2$s</string>
-    <string name="insights_bar_uniques">%1$s: %2$s, different people: %3$s</string>
+    <string name="insights_bar_uniques">%1$s: %2$s, %3$s</string>
     <string name="insights_bar_partly">%1$s: %2$s (data for %3$s days)</string>
 
     <string name="insights_none_14">Nobody in the last 14 days.</string>
-    <string name="insights_count_uniques">%1$s (%2$s people)</string>
+    <string name="insights_count_uniques">%1$s (%2$s)</string>
     <string name="insights_repo_page">Repository page</string>
     <string name="insights_computing">GitHub is still counting…</string>
     <string name="insights_computing_later">GitHub is still counting. Tap to ask again.</string>

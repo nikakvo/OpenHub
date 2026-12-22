@@ -2,37 +2,35 @@ package com.thirtydegreesray.openhub.mvp.presenter;
 
 import androidx.annotation.NonNull;
 
-import com.thirtydegreesray.openhub.http.error.HttpErrorCode;
-
-import com.thirtydegreesray.openhub.http.error.HttpError;
-
-import com.thirtydegreesray.openhub.util.RepoChanges;
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.dao.Bookmark;
 import com.thirtydegreesray.openhub.dao.AppDatabase;
-import com.thirtydegreesray.openhub.util.AccountChanges;
-import com.thirtydegreesray.openhub.util.LocalChanges;
+import com.thirtydegreesray.openhub.dao.Bookmark;
 import com.thirtydegreesray.openhub.dao.Trace;
 import com.thirtydegreesray.openhub.http.core.HttpObserver;
 import com.thirtydegreesray.openhub.http.core.HttpProgressSubscriber;
 import com.thirtydegreesray.openhub.http.core.HttpResponse;
+import com.thirtydegreesray.openhub.http.error.HttpError;
+import com.thirtydegreesray.openhub.http.error.HttpErrorCode;
 import com.thirtydegreesray.openhub.mvp.contract.IRepositoryContract;
 import com.thirtydegreesray.openhub.mvp.model.Branch;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
 import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
 import com.thirtydegreesray.openhub.ui.activity.RepositoryActivity;
+import com.thirtydegreesray.openhub.util.AccountChanges;
+import com.thirtydegreesray.openhub.util.GitHubLinks;
+import com.thirtydegreesray.openhub.util.LocalChanges;
+import com.thirtydegreesray.openhub.util.RepoChanges;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.UUID;
-
 import javax.inject.Inject;
 
+import io.reactivex.rxjava3.core.Observable;
 import okhttp3.ResponseBody;
 import retrofit2.Response;
-import io.reactivex.rxjava3.core.Observable;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/9 21:42:47
@@ -293,12 +291,6 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
     /** The branch shown (and downloaded as source) from now on. */
     public Branch useBranch(@NonNull String name){
         curBranch = new Branch(name);
-        curBranch.setZipballUrl("https://github.com/".concat(owner).concat("/")
-                .concat(repoName).concat("/archive/")
-                .concat(curBranch.getName()).concat(".zip"));
-        curBranch.setTarballUrl("https://github.com/".concat(owner).concat("/")
-                .concat(repoName).concat("/archive/")
-                .concat(curBranch.getName()).concat(".tar.gz"));
         return curBranch;
     }
 
@@ -323,8 +315,14 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
         return curBranch.getName();
     }
 
+    @NonNull
+    private String sourceUrl(@NonNull String ending) {
+        return "https://github.com/" + owner + "/" + repoName + "/archive/refs/"
+                + (curBranch.isBranch() ? "heads/" : "tags/") + GitHubLinks.encodePath(curBranch.getName()) + ending;
+    }
+
     public String getZipSourceUrl(){
-        return curBranch.getZipballUrl();
+        return sourceUrl(".zip");
     }
 
     public String getZipSourceName(){
@@ -332,7 +330,7 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
     }
 
     public String getTarSourceUrl(){
-        return curBranch.getTarballUrl();
+        return sourceUrl(".tar.gz");
     }
 
     public String getTarSourceName(){

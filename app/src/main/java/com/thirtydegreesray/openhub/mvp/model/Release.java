@@ -1,8 +1,9 @@
 package com.thirtydegreesray.openhub.mvp.model;
 
-import androidx.core.os.ParcelCompat;
 import android.os.Parcel;
 import android.os.Parcelable;
+
+import androidx.core.os.ParcelCompat;
 
 import com.google.gson.annotations.SerializedName;
 
@@ -89,18 +90,6 @@ public class Release implements Parcelable {
 
     public void setZipballUrl(String zipballUrl) {
         this.zipballUrl = zipballUrl;
-    }
-
-    public String getTarballUrlWrap() {
-        return tarballUrl.replace("https://api.github.com/repos","https://github.com")
-                         .replace("tarball", "archive/refs/tags")
-                + ".tar.gz";
-    }
-
-    public String getZipballUrlWrap() {
-        return zipballUrl.replace("https://api.github.com/repos","https://github.com")
-                         .replace("zipball", "archive/refs/tags")
-                + ".zip";
     }
 
     public boolean isDraft() {
