@@ -77,6 +77,8 @@ app goes to them; see [Credits](#credits).
 * **App icon** to choose: Matrix, Classic, Cosmic or Outline
 * Searchable in-app help that explains every screen, written for people new to GitHub;
   its feature tiles jump to the matching section
+* **List styles**: soft cards, compact lines, green-on-black Matrix or the classic look;
+  Automatic picks one that fits the side menu and the theme, and everything can be mixed
 * Light, dark and AMOLED dark themes, many accent colors, colored or plain side menu icons
 * Comments look like on github.com (GitHub's own rendering): pictures, tables, task lists,
   alerts with GitHub's icons, quotes, nested lists, footnotes, keys, bold `@mentions` and

@@ -9,7 +9,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -26,9 +25,11 @@ import com.thirtydegreesray.openhub.ui.activity.UserListActivity;
 import com.thirtydegreesray.openhub.ui.adapter.UsersAdapter;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.ui.widget.ContributionsBox;
+import com.thirtydegreesray.openhub.ui.widget.MostStarredBox;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.Look;
 import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
@@ -67,10 +68,12 @@ public class ProfileInfoFragment extends BaseFragment {
     TextView reposNumText;
     TextView gistsNumText;
 
-    CardView orgsLay;
+    View orgsLay;
     RecyclerView orgsRecyclerView;
 
     private ContributionsBox contributions;
+    /** Not in the classic page. */
+    @Nullable private MostStarredBox mostStarred;
 
     private UsersAdapter orgsAdapter;
 
@@ -82,7 +85,7 @@ public class ProfileInfoFragment extends BaseFragment {
 
     @Override
     protected int getLayoutId() {
-        return R.layout.fragment_profile_info;
+        return Look.layout(requireContext(), R.layout.fragment_profile_info, R.layout.fragment_profile_info_classic);
     }
 
     @Override
@@ -172,6 +175,8 @@ public class ProfileInfoFragment extends BaseFragment {
             contributions.show(user.getLogin());
         }
 
+        if (mostStarred != null) mostStarred.show(user.getLogin());
+
         ViewUtils.setTextView(company, user.getCompany());
         ViewUtils.setTextView(email, user.getEmail());
         ViewUtils.setTextView(link, user.getBlog());
@@ -213,11 +218,13 @@ public class ProfileInfoFragment extends BaseFragment {
         if (getActivity() instanceof ProfileActivity) ((ProfileActivity) getActivity()).reloadProfile();
         loadOrgs(false);
         if (contributions != null) contributions.reload();
+        if (mostStarred != null) mostStarred.reload();
     }
 
     @Override
     public void onDestroyView() {
         if (contributions != null) contributions.dispose();
+        if (mostStarred != null) mostStarred.dispose();
         if (loadingOrgs != null) loadingOrgs.dispose();
         super.onDestroyView();
     }
@@ -239,6 +246,8 @@ public class ProfileInfoFragment extends BaseFragment {
         reposNumText = root.findViewById(R.id.repos_num_text);
         gistsNumText = root.findViewById(R.id.gists_num_text);
         contributions = new ContributionsBox(root.findViewById(R.id.contributions_lay));
+        View starred = root.findViewById(R.id.most_starred);
+        mostStarred = starred == null ? null : new MostStarredBox(starred);
         orgsLay = root.findViewById(R.id.orgs_lay);
         orgsRecyclerView = root.findViewById(R.id.orgs_recycler_view);
         ViewUtils.setOnClick(root, R.id.followers_lay, v -> onViewClicked(v));

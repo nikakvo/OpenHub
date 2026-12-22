@@ -14,6 +14,33 @@
     <attr name="popup_theme" format="reference"/>
     <attr name="popup_menu_theme" format="reference"/>
 
+    <!-- The list style (Settings - List style), set by the styles in looks.xml. -->
+    <attr name="look_corner" format="dimension"/>
+    <attr name="look_side" format="dimension"/>
+    <attr name="look_gap" format="dimension"/>
+    <attr name="look_list_gap" format="dimension"/>
+    <attr name="look_elevation" format="dimension"/>
+    <attr name="look_stroke" format="color|reference"/>
+    <attr name="look_chip" format="color|reference"/>
+    <attr name="look_chip_corner" format="dimension"/>
+    <attr name="look_dot_corner" format="dimension"/>
+    <attr name="look_card_background" format="reference"/>
+    <attr name="look_box" format="reference"/>
+    <attr name="look_box_side" format="dimension"/>
+    <attr name="look_section_color" format="color|reference"/>
+    <!-- Styles for views: style="?look_card" -->
+    <attr name="look_card" format="reference"/>
+    <attr name="look_row" format="reference"/>
+    <attr name="look_section" format="reference"/>
+    <attr name="look_comment" format="reference"/>
+    <attr name="look_event" format="reference"/>
+    <attr name="look_tiles" format="reference"/>
+    <attr name="look_tile" format="reference"/>
+    <attr name="look_name" format="reference"/>
+    <attr name="look_number" format="reference"/>
+    <attr name="look_heading" format="reference"/>
+    <attr name="look_mono" format="string"/>
+
     <declare-styleable name="CodeWebView">
         <attr name="webview_background" format="color"/>
     </declare-styleable>

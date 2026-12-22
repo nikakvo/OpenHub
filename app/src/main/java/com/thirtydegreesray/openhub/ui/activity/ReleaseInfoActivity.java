@@ -56,6 +56,7 @@ import com.thirtydegreesray.openhub.util.MarkdownHtml;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.ReleaseChanges;
+import com.thirtydegreesray.openhub.util.ReleaseFiles;
 import com.thirtydegreesray.openhub.util.RepoAccess;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
@@ -448,10 +449,7 @@ public class ReleaseInfoActivity extends BaseActivity {
     }
 
     private void download(@NonNull ReleaseAsset asset) {
-        // A draft's assets are not public yet; the API address serves them with the token.
-        String url = release.isDraft() && !StringUtils.isBlank(asset.getApiUrl())
-                ? asset.getApiUrl() : asset.getDownloadUrl();
-        AppOpener.startDownload(this, url, asset.getName(), asset.getDigest());
+        ReleaseFiles.download(this, release, asset);
     }
 
     private void renameAsset(@NonNull ReleaseAsset asset) {

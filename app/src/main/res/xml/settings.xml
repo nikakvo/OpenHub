@@ -19,6 +19,11 @@
             android:key="accentColor"/>
 
         <Preference
+            android:icon="@drawable/ic_pref_list"
+            android:title="@string/list_style_title"
+            android:key="listStyle"/>
+
+        <Preference
             android:icon="@drawable/ic_pref_grid"
             android:title="@string/menu_icons_title"
             android:key="menuIconStyle"/>
@@ -27,6 +32,11 @@
             android:icon="@drawable/ic_pref_header"
             android:title="@string/menu_header_title"
             android:key="menuHeaderStyle"/>
+
+        <Preference
+            android:icon="@drawable/ic_menu_person"
+            android:title="@string/profile_header_title"
+            android:key="profileHeader"/>
 
         <Preference
             android:icon="@drawable/ic_pref_sparkle"

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    style="?look_card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_normal">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/release_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="@dimen/text_large"
+                android:textColor="?colorAccent"/>
+            <TextView
+                android:id="@+id/release_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_small"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="1dp"
+                android:paddingBottom="1dp"
+                android:background="@drawable/bg_badge"
+                android:textSize="@dimen/text_mini"
+                android:textColor="?colorAccent"
+                android:visibility="gone"/>
+            <TextView
+                android:id="@+id/time"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:layout_gravity="top"
+                android:textSize="@dimen/text_mini"
+                android:textColor="?android:textColorSecondary"/>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/release_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_micro"
+            android:paddingStart="@dimen/spacing_mini"
+            android:paddingEnd="@dimen/spacing_mini"
+            android:textSize="@dimen/text_normal"
+            android:textStyle="bold"
+            android:textColor="?android:textColorPrimary"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:visibility="gone"/>
+
+        <TextView
+            android:id="@+id/body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/text_small"
+            android:textColor="?android:textColorPrimary"
+            android:maxLines="6"
+            android:paddingStart="@dimen/spacing_mini"
+            android:paddingEnd="@dimen/spacing_mini"
+            android:ellipsize="end"/>
+
+    </LinearLayout>
+
+</FrameLayout>

@@ -42,6 +42,7 @@ import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.LocalChanges;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.util.ProfileHeader;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
@@ -149,6 +150,12 @@ public class ProfileActivity extends PagerActivity {
     @Override
     protected String matrixBarTitle() {
         return isMe() ? getString(R.string.my_profile) : null;
+    }
+
+    @Nullable
+    @Override
+    protected View matrixHeaderBlock() {
+        return ProfileHeader.hasRain(this) ? findViewById(R.id.profile_header_info) : null;
     }
 
     private boolean isMe() {

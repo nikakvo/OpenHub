@@ -33,6 +33,7 @@ import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.http.RepoSettingsService;
 import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
 import com.thirtydegreesray.openhub.mvp.model.Branch;
+import com.thirtydegreesray.openhub.mvp.model.Release;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
 import com.thirtydegreesray.openhub.ui.activity.ActionsActivity;
 import com.thirtydegreesray.openhub.ui.activity.CommitsListActivity;
@@ -41,6 +42,7 @@ import com.thirtydegreesray.openhub.ui.activity.IssuesActivity;
 import com.thirtydegreesray.openhub.ui.activity.NewPullRequestActivity;
 import com.thirtydegreesray.openhub.ui.activity.ProfileActivity;
 import com.thirtydegreesray.openhub.ui.activity.PullRequestsActivity;
+import com.thirtydegreesray.openhub.ui.activity.ReleaseInfoActivity;
 import com.thirtydegreesray.openhub.ui.activity.RepoListActivity;
 import com.thirtydegreesray.openhub.ui.activity.RepositoryActivity;
 import com.thirtydegreesray.openhub.ui.activity.UserListActivity;
@@ -53,8 +55,11 @@ import com.thirtydegreesray.openhub.util.ButtonStyles;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.ForkSync;
 import com.thirtydegreesray.openhub.util.Json;
+import com.thirtydegreesray.openhub.util.Look;
 import com.thirtydegreesray.openhub.util.PullChanges;
 import com.thirtydegreesray.openhub.util.PullRefresh;
+import com.thirtydegreesray.openhub.util.ReleaseChanges;
+import com.thirtydegreesray.openhub.util.ReleaseFiles;
 import com.thirtydegreesray.openhub.util.RepoAccess;
 import com.thirtydegreesray.openhub.util.RepoChanges;
 import com.thirtydegreesray.openhub.util.RepoCommitter;
@@ -119,6 +124,15 @@ public class RepoInfoFragment extends BaseFragment
 
     private boolean isReadmeSetted = false;
 
+    /** Star and Watch, and the newest release: not in the classic page. */
+    @Nullable private View repoActions;
+    private Button starBn;
+    private Button watchBn;
+    @Nullable private View latestCard;
+    @Nullable private Disposable latestLoad;
+    /** ReleaseChanges when the newest release was loaded. */
+    private long releaseStamp;
+
     View forkSyncBox;
     TextView forkSyncText;
     View forkSyncButtons;
@@ -133,7 +147,7 @@ public class RepoInfoFragment extends BaseFragment
 
     @Override
     protected int getLayoutId() {
-        return R.layout.fragment_repo_info;
+        return Look.layout(requireContext(), R.layout.fragment_repo_info, R.layout.fragment_repo_info_classic);
     }
 
     @Override
@@ -159,6 +173,8 @@ public class RepoInfoFragment extends BaseFragment
         if (started || getView() == null || isPagerFragment() && !isFragmentShowed()) return;
         started = true;
         showRepoInfo(repository);
+        onStarWatchChanged();
+        loadLatestRelease(true);
         loadReadme(true);
     }
 
@@ -203,6 +219,46 @@ public class RepoInfoFragment extends BaseFragment
                         readmeTitle.setOnClickListener(v -> loadReadme(true));
                     }
                 });
+    }
+
+    /** Star and Watch say what a tap does, as in the menu; gone until GitHub told the state. */
+    @Override
+    public void onStarWatchChanged() {
+        if (repoActions == null || getView() == null || !(getActivity() instanceof RepositoryActivity)) return;
+        RepositoryActivity screen = (RepositoryActivity) getActivity();
+        Boolean starred = screen.isStarred();
+        Boolean watched = screen.isWatched();
+        // while one of them is being changed it keeps its text and waits for GitHub
+        if (starred != null || watched != null) repoActions.setVisibility(View.VISIBLE);
+        starBn.setEnabled(starred != null);
+        watchBn.setEnabled(watched != null);
+        if (starred != null) starBn.setText(starred ? R.string.unstar : R.string.star);
+        if (watched != null) watchBn.setText(watched ? R.string.unwatch : R.string.watch);
+    }
+
+    /** The newest release above the README; no card for a repository without releases. */
+    private void loadLatestRelease(boolean keptFirst) {
+        if (latestCard == null) return;
+        if (latestLoad != null) latestLoad.dispose();
+        releaseStamp = ReleaseChanges.stamp();
+        String owner = repository.getOwner().getLogin();
+        String name = repository.getName();
+        latestLoad = Loads.of(force -> GitHubApi.service(RepoService.class).getLatestRelease(force, owner, name),
+                keptFirst).subscribe(answer -> showLatestRelease(answer.body()), error -> {
+                    if (error instanceof HttpPageNoFoundError) latestCard.setVisibility(View.GONE);
+                });
+    }
+
+    private void showLatestRelease(@NonNull Release release) {
+        if (latestCard == null) return;
+        ((TextView) latestCard.findViewById(R.id.latest_release_tag)).setText(release.getTagName());
+        ((TextView) latestCard.findViewById(R.id.latest_release_time)).setText(release.getDisplayDate() == null ? ""
+                : StringUtils.getNewsTimeStr(requireContext(), release.getDisplayDate()));
+        ((TextView) latestCard.findViewById(R.id.latest_release_meta))
+                .setText(ReleaseFiles.summary(requireContext(), release));
+        latestCard.setOnClickListener(v -> ReleaseInfoActivity.show(getActivity(),
+                repository.getOwner().getLogin(), repository.getName(), release));
+        latestCard.setVisibility(View.VISIBLE);
     }
 
     private void showRepoInfo(@NonNull Repository repository) {
@@ -333,6 +389,9 @@ public class RepoInfoFragment extends BaseFragment
         if (readmeStamp != 0 && started && RepoChanges.changedSince(readmeStamp)) {
             loadReadme(false);
         }
+        if (releaseStamp != 0 && started && ReleaseChanges.changedSince(releaseStamp)) {
+            loadLatestRelease(false);
+        }
         // back from github.com after turning a fork's workflows on: ask GitHub again
         if (forkState != null && forkState.gatedFiles > 0) {
             checkFork(repository);
@@ -347,6 +406,7 @@ public class RepoInfoFragment extends BaseFragment
         if (pullsCount != null) pullsCount.dispose();
         if (readmeLookup != null) readmeLookup.dispose();
         if (readmeLoad != null) readmeLoad.dispose();
+        if (latestLoad != null) latestLoad.dispose();
         if (forkCheck != null) forkCheck.dispose();
         if (forkAction != null) forkAction.dispose();
         readmeEdit = null;
@@ -440,6 +500,7 @@ public class RepoInfoFragment extends BaseFragment
         if (getActivity() instanceof RepositoryActivity) {
             ((RepositoryActivity) getActivity()).reloadRepository();
         }
+        loadLatestRelease(false);
         loadReadme(false);
         countPulls(repository);
         checkFork(repository);
@@ -463,6 +524,14 @@ public class RepoInfoFragment extends BaseFragment
         readmeEdit.setOnClickListener(v -> editReadme());
         readmeLoader = root.findViewById(R.id.readme_loader);
         webView = root.findViewById(R.id.web_view);
+        repoActions = root.findViewById(R.id.repo_actions);
+        latestCard = root.findViewById(R.id.latest_release);
+        if (repoActions != null) {
+            starBn = root.findViewById(R.id.repo_star_bn);
+            watchBn = root.findViewById(R.id.repo_watch_bn);
+            starBn.setOnClickListener(v -> ((RepositoryActivity) requireActivity()).toggleStar());
+            watchBn.setOnClickListener(v -> ((RepositoryActivity) requireActivity()).toggleWatch());
+        }
         ViewUtils.setOnClick(root, R.id.issues_lay, v -> onViewClicked(v));
         ViewUtils.setOnClick(root, R.id.pulls_lay, v -> onViewClicked(v));
         ViewUtils.setOnClick(root, R.id.stargazers_lay, v -> onViewClicked(v));

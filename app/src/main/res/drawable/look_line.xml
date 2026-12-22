@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Compact list style: a flat row with a thin line below it. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?colorControlHighlight">
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="?card_background"/>
+                </shape>
+            </item>
+            <item
+                android:gravity="bottom|fill_horizontal"
+                android:height="1dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="?look_stroke"/>
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</ripple>

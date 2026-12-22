@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One file of a release in the release list; a tap downloads it. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:importantForAccessibility="no"
+        app:srcCompat="@drawable/ic_download"
+        app:tint="?colorAccent"/>
+
+    <TextView
+        android:id="@+id/file_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:textColor="?android:textColorPrimary"
+        android:textSize="13sp"
+        android:layout_weight="1"
+        android:layout_marginStart="10dp"
+        android:fontFamily="?look_mono"
+        android:maxLines="1"
+        android:ellipsize="middle"/>
+    <TextView
+        android:id="@+id/file_meta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="?android:textColorSecondary"
+        android:textSize="13sp"
+        android:layout_marginStart="@dimen/spacing_small"
+        android:maxLines="1"/>
+</LinearLayout>

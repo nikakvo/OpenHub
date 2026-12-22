@@ -1,7 +1,9 @@
 package com.thirtydegreesray.openhub.ui.adapter;
 
 import android.content.Context;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -10,10 +12,15 @@ import androidx.core.text.HtmlCompat;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.model.Release;
+import com.thirtydegreesray.openhub.mvp.model.ReleaseAsset;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
+import com.thirtydegreesray.openhub.util.Look;
+import com.thirtydegreesray.openhub.util.ReleaseFiles;
 import com.thirtydegreesray.openhub.util.StringUtils;
+
+import java.util.List;
 
 
 /**
@@ -21,6 +28,9 @@ import com.thirtydegreesray.openhub.util.StringUtils;
  */
 
 public class ReleasesAdapter extends BaseAdapter<ReleasesAdapter.ViewHolder, Release> {
+
+    /** Files shown in a row. */
+    private static final int FILES = 3;
 
     /** Which release GitHub calls Latest; null until it said so, or when there is none. */
     @Nullable private String latestId;
@@ -37,7 +47,7 @@ public class ReleasesAdapter extends BaseAdapter<ReleasesAdapter.ViewHolder, Rel
 
     @Override
     protected int getLayoutId(int viewType) {
-        return R.layout.layout_item_release;
+        return Look.layout(context, R.layout.layout_item_release, R.layout.layout_item_release_classic);
     }
 
     @Override
@@ -68,6 +78,11 @@ public class ReleasesAdapter extends BaseAdapter<ReleasesAdapter.ViewHolder, Rel
         } else {
             holder.badge.setVisibility(View.GONE);
         }
+        if (holder.files != null && holder.downloads != null) {
+            if (model.isDraft() || model.isPreRelease()) Look.pill(holder.badge);
+            else Look.pill(holder.badge, context.getColor(R.color.pull_open), 0);
+            showFiles(holder, model);
+        }
         holder.time.setText(model.getDisplayDate() == null ? ""
                 : StringUtils.getNewsTimeStr(context, model.getDisplayDate()));
         if(!StringUtils.isBlank(model.getBodyHtml())){
@@ -79,6 +94,26 @@ public class ReleasesAdapter extends BaseAdapter<ReleasesAdapter.ViewHolder, Rel
         }
     }
 
+    /** The first files with their downloads; the rest is on the release's own page. */
+    private void showFiles(@NonNull ViewHolder holder, @NonNull Release release) {
+        List<ReleaseAsset> files = release.getAssets();
+        int count = files == null ? 0 : files.size();
+        holder.files.removeAllViews();
+        holder.files.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
+        holder.downloads.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
+        if (count == 0) return;
+        holder.downloads.setText(ReleaseFiles.summary(context, release));
+        LayoutInflater inflater = LayoutInflater.from(context);
+        for (int i = 0; i < Math.min(count, FILES); i++) {
+            ReleaseAsset file = files.get(i);
+            View row = inflater.inflate(R.layout.layout_item_release_file, holder.files, false);
+            ((TextView) row.findViewById(R.id.file_name)).setText(file.getName());
+            ((TextView) row.findViewById(R.id.file_meta)).setText(ReleaseFiles.meta(context, release, file));
+            row.setOnClickListener(v -> ReleaseFiles.download(context, release, file));
+            holder.files.addView(row);
+        }
+    }
+
     class ViewHolder extends BaseViewHolder {
 
         TextView releaseName;
@@ -86,6 +121,9 @@ public class ReleasesAdapter extends BaseAdapter<ReleasesAdapter.ViewHolder, Rel
         TextView badge;
         TextView time;
         TextView body;
+        /** Not in the classic row. */
+        @Nullable TextView downloads;
+        @Nullable LinearLayout files;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -99,6 +137,8 @@ public class ReleasesAdapter extends BaseAdapter<ReleasesAdapter.ViewHolder, Rel
             badge = root.findViewById(R.id.release_badge);
             time = root.findViewById(R.id.time);
             body = root.findViewById(R.id.body);
+            downloads = root.findViewById(R.id.release_downloads);
+            files = root.findViewById(R.id.release_files);
         }
     }
 

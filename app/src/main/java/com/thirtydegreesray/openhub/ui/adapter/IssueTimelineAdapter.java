@@ -359,7 +359,9 @@ public class IssueTimelineAdapter extends BaseAdapter<BaseViewHolder, IssueEvent
                 bottomMargin = (int) context.getResources().getDimension(R.dimen.spacing_normal);
             }
             RecyclerView.LayoutParams layoutParams = (RecyclerView.LayoutParams) rootLay.getLayoutParams();
-            layoutParams.setMargins(0, topMargin, 0, bottomMargin);
+            // the sides belong to the list style
+            layoutParams.topMargin = topMargin;
+            layoutParams.bottomMargin = bottomMargin;
             rootLay.setLayoutParams(layoutParams);
         }
 

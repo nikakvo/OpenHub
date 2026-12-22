@@ -2,14 +2,14 @@
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="?look_row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:paddingStart="@dimen/spacing_large"
     android:paddingEnd="@dimen/spacing_large"
     android:paddingTop="@dimen/spacing_normal"
-    android:paddingBottom="@dimen/spacing_normal"
-    android:background="?android:selectableItemBackground">
+    android:paddingBottom="@dimen/spacing_normal">
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/pull_icon"

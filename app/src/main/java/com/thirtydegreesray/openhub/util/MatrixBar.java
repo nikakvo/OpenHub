@@ -24,7 +24,8 @@ import com.thirtydegreesray.openhub.ui.widget.MatrixTitleDrawable;
  * a black bar with the rain behind the toolbar (and its tabs), a decoding title
  * ({@link MatrixTitleDrawable}) and a black status bar. Screens with a collapsing header
  * (profile, repository, issue, commit) keep their header; only the bar with the menu,
- * Back and ⋮ buttons and the status bar above it become black with the rain.
+ * Back and ⋮ buttons and the status bar above it become black with the rain. A profile may
+ * have the rain in its whole header ({@link ProfileHeader}).
  *
  * Settings, About and Help have the larger look of {@link MatrixScreen} and are skipped.
  * With "Theme color" nothing changes.
@@ -35,16 +36,19 @@ public final class MatrixBar {
     }
 
     public static void install(@NonNull AppCompatActivity activity, @NonNull Toolbar toolbar) {
-        install(activity, toolbar, null);
+        install(activity, toolbar, null, null);
     }
 
     /**
      * @param barTitle for a screen with a collapsing header: the text decoded in the black
      *                 bar instead of the header's name (e.g. "My Profile"); null = that name
+     * @param block    for a screen with a collapsing header that is black with the rain as a
+     *                 whole: its picture and name, which fade out as the header collapses;
+     *                 null = only the bar
      */
     public static void install(@NonNull AppCompatActivity activity, @NonNull Toolbar toolbar,
-                               @Nullable String barTitle) {
-        if (!MatrixScreen.isOn(activity)) return;
+                               @Nullable String barTitle, @Nullable View block) {
+        if (!MatrixScreen.isOn(activity) && block == null) return;
         AppBarLayout appBar = findAppBar(toolbar);
         if (appBar == null || appBar.getTag(R.id.matrix_screen_tag) != null) return;
         appBar.setTag(R.id.matrix_screen_tag, Boolean.TRUE);
@@ -62,11 +66,18 @@ public final class MatrixBar {
             // status bar is black too; pinned, so it stays with the toolbar
             rain.setFitsSystemWindows(true);
             rain.setFromTop(true);
-            rain.setHeader(toolbar);
+            rain.setHeader(block == null ? toolbar : header);
             CollapsingToolbarLayout.LayoutParams lp = new CollapsingToolbarLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             lp.setCollapseMode(CollapsingToolbarLayout.LayoutParams.COLLAPSE_MODE_PIN);
-            header.addView(rain, header.indexOfChild(toolbar), lp);
+            header.addView(rain, header.indexOfChild(block == null ? toolbar : block), lp);
+            if (block != null) {
+                rain.setShade(true);
+                appBar.addOnOffsetChangedListener((bar, offset) -> {
+                    int range = bar.getTotalScrollRange();
+                    block.setAlpha(range == 0 ? 1f : Math.max(0f, 1f + 1.6f * offset / range));
+                });
+            }
             // the scrims would cover the rain when the header collapses
             header.setContentScrim(null);
             header.setStatusBarScrim(null);

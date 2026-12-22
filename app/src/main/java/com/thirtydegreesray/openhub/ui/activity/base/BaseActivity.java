@@ -30,8 +30,10 @@ import com.thirtydegreesray.openhub.ui.widget.DoubleClickHandler;
 import com.thirtydegreesray.openhub.ui.widget.LoadingDialog;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.EdgeToEdge;
+import com.thirtydegreesray.openhub.util.Look;
 import com.thirtydegreesray.openhub.util.MatrixBar;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.util.ProfileHeader;
 import com.thirtydegreesray.openhub.util.ThemeHelper;
 import com.thirtydegreesray.openhub.util.Toasts;
 import com.thirtydegreesray.openhub.util.WindowUtil;
@@ -95,13 +97,23 @@ public abstract class BaseActivity extends AppCompatActivity {
         return null;
     }
 
-    /** Theme, accent color and menu header style this screen was built with. */
+    /**
+     * A screen whose whole collapsing header gets the Matrix rain returns the block (picture,
+     * name) that stays on top of it; null leaves the rain in the bar.
+     */
+    @Nullable
+    protected android.view.View matrixHeaderBlock() {
+        return null;
+    }
+
+    /** Theme, accent color, menu header, list style and profile header this screen was built with. */
     @Nullable private String lookStamp;
 
     @NonNull
     private String lookStamp() {
         return PrefUtils.getTheme() + "|" + PrefUtils.getAccentColor() + "|"
-                + com.thirtydegreesray.openhub.util.DrawerHeader.getStyle(this);
+                + com.thirtydegreesray.openhub.util.DrawerHeader.getStyle(this) + "|"
+                + Look.choice(this) + "|" + ProfileHeader.choice(this);
     }
 
     /** A rebuild that was asked for already counts as done for the look check in onResume. */
@@ -167,6 +179,8 @@ public abstract class BaseActivity extends AppCompatActivity {
         lookStamp = lookStamp();
         AppUtils.updateAppLanguage(getActivity());
         super.onCreate(savedInstanceState);
+        // AppCompat may have set the theme again
+        if (!(this instanceof SplashActivity)) Look.apply(this);
         isAlive = true;
         getOnBackPressedDispatcher().addCallback(this, backCallback);
         DataAutoAccess.getData(this, savedInstanceState);
@@ -184,7 +198,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         initActivity();
         initView(savedInstanceState);
         if (toolbar != null && !(this instanceof SplashActivity) && !(this instanceof LoginActivity)) {
-            MatrixBar.install(this, toolbar, matrixBarTitle());
+            MatrixBar.install(this, toolbar, matrixBarTitle(), matrixHeaderBlock());
         }
         com.thirtydegreesray.openhub.util.SmoothHeader.install(toolbarLayout);
         if (toolbar != null && showsMainMenu()) {

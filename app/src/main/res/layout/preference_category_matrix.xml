@@ -14,4 +14,5 @@
     android:textSize="12sp"
     android:letterSpacing="0.12"
     android:textColor="#39FF7A"
-    android:accessibilityHeading="true"/>
+    android:accessibilityHeading="true"
+    android:tag="look_group"/>

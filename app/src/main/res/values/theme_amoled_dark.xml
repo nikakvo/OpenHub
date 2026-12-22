@@ -18,13 +18,7 @@
     <color name="amoled_dark_subtitle_color">@color/material_grey_500</color>
     <color name="amoled_dark_selected_color">#3f3f3f</color>
 
-    <style name="ThemeAmoledDark" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="viewInflaterClass">com.thirtydegreesray.openhub.ui.widget.OhViewInflater</item>
-        <item name="buttonStyle">@style/OpenHubButton</item>
-        <item name="android:buttonStyle">@style/OpenHubButton</item>
-        <item name="borderlessButtonStyle">@style/OpenHubButton.Text</item>
-        <item name="android:borderlessButtonStyle">@style/OpenHubButton.Text</item>
-        <!-- Keep the classic layout on Android 15+ until the UI handles insets itself. -->
+    <style name="ThemeAmoledDark" parent="Theme.OpenHub">
         <item name="colorPrimary">@color/amoled_dark_color_primary</item>
         <item name="colorPrimaryDark">@color/amoled_dark_color_primary_dark</item>
         <item name="colorAccent">@color/amoled_dark_color_accent</item>

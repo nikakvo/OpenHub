@@ -274,17 +274,45 @@ public class RepositoryActivity extends PagerActivity {
         }
     }
 
+    /** Null until GitHub answered, and while it is being changed. */
+    @Nullable
+    public Boolean isStarred() {
+        return starred;
+    }
+
+    @Nullable
+    public Boolean isWatched() {
+        return watched;
+    }
+
+    public void toggleStar() {
+        if (starred != null) star(!starred);
+    }
+
+    public void toggleWatch() {
+        if (watched != null) watch(!watched);
+    }
+
+    private void starWatchChanged() {
+        invalidateOptionsMenu();
+        for (FragmentPagerModel model : pagerAdapter.getPagerList()) {
+            if (model.getFragment() instanceof RepositoryListener) {
+                ((RepositoryListener) model.getFragment()).onStarWatchChanged();
+            }
+        }
+    }
+
     private void checkStarAndWatch() {
         if (starred == null) {
             actions.add(inBackground(() -> yes(service().checkRepoStarred(owner, name))).subscribe(answer -> {
                 starred = answer;
-                invalidateOptionsMenu();
+                starWatchChanged();
             }, error -> { }));
         }
         if (watched == null) {
             actions.add(inBackground(() -> yes(service().checkRepoWatched(owner, name))).subscribe(answer -> {
                 watched = answer;
-                invalidateOptionsMenu();
+                starWatchChanged();
             }, error -> { }));
         }
     }
@@ -297,14 +325,14 @@ public class RepositoryActivity extends PagerActivity {
     /** The star changes only when GitHub has answered (no state the server did not confirm). */
     private void star(boolean star) {
         starred = null;
-        invalidateOptionsMenu();
+        starWatchChanged();
         actions.add(inBackground(() -> {
             GitHubApi.call(star ? service().starRepo(owner, name) : service().unstarRepo(owner, name));
             return true;
         }).subscribe(done -> {
             starred = star;
             AccountChanges.markStars(); // the Starred list reloads when it is shown again
-            invalidateOptionsMenu();
+            starWatchChanged();
             showSuccessToast(getString(star ? R.string.starred : R.string.unstarred));
         }, error -> {
             showErrorToast(ErrorTexts.of(error));
@@ -314,13 +342,13 @@ public class RepositoryActivity extends PagerActivity {
 
     private void watch(boolean watch) {
         watched = null;
-        invalidateOptionsMenu();
+        starWatchChanged();
         actions.add(inBackground(() -> {
             GitHubApi.call(watch ? service().watchRepo(owner, name) : service().unwatchRepo(owner, name));
             return true;
         }).subscribe(done -> {
             watched = watch;
-            invalidateOptionsMenu();
+            starWatchChanged();
             showSuccessToast(getString(watch ? R.string.watched : R.string.unwatched));
         }, error -> {
             showErrorToast(ErrorTexts.of(error));
@@ -461,7 +489,7 @@ public class RepositoryActivity extends PagerActivity {
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == R.id.action_star) {
-            star(!Boolean.TRUE.equals(starred));
+            toggleStar();
             return true;
         } else if (itemId == R.id.action_branch) {
             chooseBranch();
@@ -479,7 +507,7 @@ public class RepositoryActivity extends PagerActivity {
             AppUtils.copyToClipboard(getActivity(), repository.getCloneUrl());
             return true;
         } else if (itemId == R.id.action_watch) {
-            watch(!Boolean.TRUE.equals(watched));
+            toggleWatch();
             return true;
         } else if (itemId == R.id.action_fork) {
             forkRepo();
@@ -730,6 +758,9 @@ public class RepositoryActivity extends PagerActivity {
     public interface RepositoryListener{
         void onRepositoryInfoUpdated(Repository repository);
         void onBranchChanged(Branch branch);
+        /** GitHub answered whether the repository is starred or watched, or was asked to change it. */
+        default void onStarWatchChanged() {
+        }
     }
 
     /** RepoChanges when this screen last showed the repository. */

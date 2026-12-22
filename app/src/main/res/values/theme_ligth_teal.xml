@@ -18,13 +18,7 @@
     <color name="light_teal_text_color_primary">#212121</color>
     <color name="light_teal_text_color_secondary">#757575</color>
 
-    <style name="ThemeLightTeal" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="viewInflaterClass">com.thirtydegreesray.openhub.ui.widget.OhViewInflater</item>
-        <item name="buttonStyle">@style/OpenHubButton</item>
-        <item name="android:buttonStyle">@style/OpenHubButton</item>
-        <item name="borderlessButtonStyle">@style/OpenHubButton.Text</item>
-        <item name="android:borderlessButtonStyle">@style/OpenHubButton.Text</item>
-        <!-- Keep the classic layout on Android 15+ until the UI handles insets itself. -->
+    <style name="ThemeLightTeal" parent="Theme.OpenHub">
         <item name="colorPrimary">@color/light_teal_color_primary</item>
         <item name="colorPrimaryDark">@color/light_teal_color_primary_dark</item>
         <item name="colorAccent">@color/light_teal_color_accent</item>

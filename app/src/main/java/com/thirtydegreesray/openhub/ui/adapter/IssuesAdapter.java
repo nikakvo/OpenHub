@@ -7,6 +7,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.thirtydegreesray.openhub.R;
@@ -16,6 +17,7 @@ import com.thirtydegreesray.openhub.ui.activity.ProfileActivity;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
+import com.thirtydegreesray.openhub.util.Look;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
@@ -39,7 +41,7 @@ public class IssuesAdapter extends BaseAdapter<IssuesAdapter.ViewHolder, Issue> 
 
     @Override
     protected int getLayoutId(int viewType) {
-        return R.layout.layout_item_issue;
+        return Look.layout(context, R.layout.layout_item_issue, R.layout.layout_item_issue_classic);
     }
 
     @Override
@@ -55,6 +57,12 @@ public class IssuesAdapter extends BaseAdapter<IssuesAdapter.ViewHolder, Issue> 
                 .load(model.getUser().getAvatarUrl())
                 .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
                 .into(holder.userAvatar);
+        if (holder.state != null) showState(holder.state, model);
+        if (holder.labels != null) {
+            boolean any = model.getLabels() != null && !model.getLabels().isEmpty();
+            holder.labels.setText(any ? ViewUtils.getLabelsSpan(context, model.getLabels()) : "");
+            holder.labels.setVisibility(any ? View.VISIBLE : View.GONE);
+        }
         holder.userName.setText(model.getUser().getLogin());
         holder.issueTitle.setText(model.getTitle());
         holder.commentNum.setText(String.valueOf(model.getCommentNum()));
@@ -84,6 +92,19 @@ public class IssuesAdapter extends BaseAdapter<IssuesAdapter.ViewHolder, Issue> 
         }
     }
 
+    /** Open is green; closed as completed is purple, for any other reason gray, as on github.com. */
+    private void showState(@NonNull TextView pill, @NonNull Issue issue) {
+        if (issue.getState() == Issue.IssueState.closed) {
+            boolean completed = issue.getStateReason() == null || "completed".equals(issue.getStateReason());
+            pill.setText(R.string.closed);
+            Look.pill(pill, context.getColor(completed ? R.color.pull_merged : R.color.pull_draft),
+                    R.drawable.ic_issues_closed);
+        } else {
+            pill.setText(R.string.open);
+            Look.pill(pill, context.getColor(R.color.pull_open), R.drawable.ic_issues);
+        }
+    }
+
     class ViewHolder extends BaseViewHolder {
 
         ImageView userAvatar;
@@ -92,6 +113,9 @@ public class IssuesAdapter extends BaseAdapter<IssuesAdapter.ViewHolder, Issue> 
         TextView issueTitle;
         TextView commentNum;
         TextView repoFullName;
+        /** Not in the classic row. */
+        @Nullable TextView state;
+        @Nullable TextView labels;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -115,6 +139,8 @@ public class IssuesAdapter extends BaseAdapter<IssuesAdapter.ViewHolder, Issue> 
             issueTitle = root.findViewById(R.id.issue_title);
             commentNum = root.findViewById(R.id.comment_num);
             repoFullName = root.findViewById(R.id.repo_full_name);
+            state = root.findViewById(R.id.issue_state);
+            labels = root.findViewById(R.id.issue_labels);
             ViewUtils.setOnClick(root, R.id.user_avatar, v -> onUserClick());
             ViewUtils.setOnClick(root, R.id.user_name, v -> onUserClick());
         }

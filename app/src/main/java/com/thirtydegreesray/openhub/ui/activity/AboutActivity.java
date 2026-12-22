@@ -2,7 +2,6 @@
 
 package com.thirtydegreesray.openhub.ui.activity;
 
-import androidx.core.content.pm.PackageInfoCompat;
 import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
@@ -13,6 +12,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -33,23 +33,25 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.cardview.widget.CardView;
+import androidx.core.content.pm.PackageInfoCompat;
 
 import com.thirtydegreesray.openhub.BuildConfig;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.util.DeviceSecurity;
 import com.thirtydegreesray.openhub.ui.widget.MatrixRainView;
 import com.thirtydegreesray.openhub.ui.widget.MatrixWelcomeView;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.AppIcons;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUpdater;
 import com.thirtydegreesray.openhub.util.AppUtils;
+import com.thirtydegreesray.openhub.util.DeviceSecurity;
 import com.thirtydegreesray.openhub.util.DrawerIcons;
 import com.thirtydegreesray.openhub.util.EdgeToEdge;
+import com.thirtydegreesray.openhub.util.Look;
 import com.thirtydegreesray.openhub.util.MatrixScreen;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.ThemeHelper;
+import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.WindowUtil;
 
 import java.security.MessageDigest;
@@ -93,6 +95,7 @@ public class AboutActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         setTheme(ThemeHelper.getTheme(PrefUtils.getTheme(), PrefUtils.getAccentColor()));
+        Look.apply(this);
         AppUtils.updateAppLanguage(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_about);
@@ -164,9 +167,8 @@ public class AboutActivity extends AppCompatActivity {
                 v -> ProfileActivity.show(this, "nikakvo"));
 
         if (matrixDark) {
-            ((CardView) findViewById(R.id.about_app_card)).setCardBackgroundColor(MatrixScreen.CARD);
-            CardView credits = findViewById(R.id.about_credit_card);
-            credits.setCardBackgroundColor(0xFF0A0F0B);
+            darkCard(findViewById(R.id.about_app_card), MatrixScreen.CARD);
+            darkCard(findViewById(R.id.about_credit_card), 0xFF0A0F0B);
             TextView creditsTitle = findViewById(R.id.about_credits_title);
             creditsTitle.setText(R.string.about_credits_matrix);
             creditsTitle.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
@@ -316,6 +318,16 @@ public class AboutActivity extends AppCompatActivity {
             glowAnimator.setRepeatCount(ValueAnimator.INFINITE);
             glowAnimator.start();
         }
+    }
+
+    /** A card in a Matrix color, with the corners of the list style. */
+    private void darkCard(@NonNull View card, @ColorInt int color) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(Look.dimension(this, R.attr.look_corner));
+        shape.setStroke(Math.round(getResources().getDisplayMetrics().density),
+                ViewUtils.getColorAttr(this, R.attr.look_stroke));
+        card.setBackground(shape);
     }
 
     /** Credits as lines of a terminal: "* name" (the name in its own color) over a note. */

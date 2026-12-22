@@ -1,16 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One card of the Insights screen: title, sum, a chart or rows. -->
-<androidx.cardview.widget.CardView
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="?look_card"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginLeft="@dimen/card_view_horizontal_margin"
-    android:layout_marginRight="@dimen/card_view_horizontal_margin"
-    android:layout_marginBottom="@dimen/card_view_vertical_margin"
-    android:layout_marginTop="@dimen/card_view_vertical_margin"
-    app:cardBackgroundColor="?card_background"
-    app:cardCornerRadius="@dimen/card_view_corner_radius">
+    android:layout_height="wrap_content">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -56,4 +50,4 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"/>
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</FrameLayout>

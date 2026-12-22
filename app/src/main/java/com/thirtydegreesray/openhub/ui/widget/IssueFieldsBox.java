@@ -35,6 +35,7 @@ import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.GraphQl;
 import com.thirtydegreesray.openhub.util.IssueFields;
 import com.thirtydegreesray.openhub.util.Json;
+import com.thirtydegreesray.openhub.util.Look;
 import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.StringUtils;
 
@@ -197,7 +198,7 @@ public class IssueFieldsBox {
         container.setVisibility(View.VISIBLE);
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackgroundResource(R.drawable.bg_box);
+        Look.box(box);
         box.setPadding(0, dp(ctx, 6), 0, dp(ctx, 6));
         LinearLayout.LayoutParams boxParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

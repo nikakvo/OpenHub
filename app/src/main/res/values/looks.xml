@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list styles (Settings - List style). Every app theme starts with Classic, the look the
+     app always had; util/Look lays one of the others over it. Layouts only name the parts:
+     style="?look_card" for a card, style="?look_row" for a flat row, and so on. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Theme.OpenHub" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="viewInflaterClass">com.thirtydegreesray.openhub.ui.widget.OhViewInflater</item>
+        <item name="buttonStyle">@style/OpenHubButton</item>
+        <item name="android:buttonStyle">@style/OpenHubButton</item>
+        <item name="borderlessButtonStyle">@style/OpenHubButton.Text</item>
+        <item name="android:borderlessButtonStyle">@style/OpenHubButton.Text</item>
+        <item name="look_corner">2dp</item>
+        <item name="look_side">8dp</item>
+        <item name="look_gap">4dp</item>
+        <item name="look_list_gap">0dp</item>
+        <item name="look_elevation">2dp</item>
+        <item name="look_stroke">@android:color/transparent</item>
+        <item name="look_chip">?selected_color</item>
+        <item name="look_chip_corner">11dp</item>
+        <item name="look_dot_corner">6dp</item>
+        <item name="look_card_background">@drawable/look_card</item>
+        <item name="look_box">@drawable/bg_box</item>
+        <item name="look_box_side">16dp</item>
+        <item name="look_section_color">?android:windowBackground</item>
+        <item name="look_card">@style/LookCard</item>
+        <item name="look_row">@style/LookRow</item>
+        <item name="look_section">@style/LookPlain</item>
+        <item name="look_comment">@style/LookComment</item>
+        <item name="look_event">@style/LookEvent</item>
+        <item name="look_tiles">@style/LookPlain</item>
+        <item name="look_tile">@style/LookTile</item>
+        <item name="look_name">@style/LookName</item>
+        <item name="look_number">@style/LookNumber</item>
+        <item name="look_heading">@style/LookHeading</item>
+        <item name="look_mono">sans-serif</item>
+    </style>
+
+    <!-- ==== parts of the Classic look, and of all looks where the attributes differ ==== -->
+
+    <style name="LookPlain"/>
+
+    <!-- A card, tappable or not. -->
+    <style name="LookCard">
+        <item name="android:layout_marginStart">?look_side</item>
+        <item name="android:layout_marginEnd">?look_side</item>
+        <item name="android:layout_marginTop">?look_gap</item>
+        <item name="android:layout_marginBottom">?look_gap</item>
+        <item name="android:background">?look_card_background</item>
+        <item name="android:elevation">?look_elevation</item>
+    </style>
+
+    <!-- A row of a flat list. -->
+    <style name="LookRow">
+        <item name="android:background">?android:selectableItemBackground</item>
+    </style>
+
+    <!-- A comment: over the whole width in Classic. -->
+    <style name="LookComment">
+        <item name="android:layout_marginTop">?look_gap</item>
+        <item name="android:layout_marginBottom">?look_gap</item>
+        <item name="android:background">@drawable/look_band</item>
+    </style>
+
+    <!-- What happened between the comments (labeled, closed, ...). -->
+    <style name="LookEvent">
+        <item name="android:background">?card_background</item>
+    </style>
+    <style name="LookEvent.Open">
+        <item name="android:background">@null</item>
+        <item name="android:layout_marginStart">?look_side</item>
+        <item name="android:layout_marginEnd">?look_side</item>
+    </style>
+
+    <!-- A card inside a page: top and bottom padding, the sides come from the content. -->
+    <style name="LookSection" parent="LookCard">
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:layout_marginBottom">@dimen/spacing_small</item>
+    </style>
+
+    <!-- A number with its name (stars, followers, ...). -->
+    <style name="LookTile">
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:layout_margin">@dimen/spacing_mini</item>
+    </style>
+    <style name="LookTile.Card">
+        <item name="android:background">?look_card_background</item>
+        <item name="android:elevation">?look_elevation</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+    <style name="LookTiles">
+        <item name="android:layout_marginStart">@dimen/spacing_small</item>
+        <item name="android:layout_marginEnd">@dimen/spacing_small</item>
+    </style>
+
+    <!-- The name of the thing a row or card is about. -->
+    <style name="LookName">
+        <item name="android:textSize">@dimen/text_normal</item>
+        <item name="android:textColor">?colorAccent</item>
+    </style>
+    <style name="LookName.Cards">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="LookName.Compact">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?android:textColorPrimary</item>
+    </style>
+    <style name="LookName.Matrix">
+        <item name="android:fontFamily">monospace</item>
+    </style>
+
+    <style name="LookNumber">
+        <item name="android:textSize">@dimen/text_large</item>
+        <item name="android:textColor">?android:textColorPrimary</item>
+    </style>
+    <style name="LookNumber.Cards">
+        <item name="android:textSize">19sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?colorAccent</item>
+    </style>
+    <style name="LookNumber.Compact">
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="LookNumber.Matrix">
+        <item name="android:textSize">19sp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">?colorAccent</item>
+    </style>
+
+    <style name="LookHeading">
+        <item name="android:textSize">@dimen/text_large</item>
+        <item name="android:textColor">?colorAccent</item>
+    </style>
+    <style name="LookHeading.Cards">
+        <item name="android:textSize">@dimen/text_normal</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?android:textColorPrimary</item>
+    </style>
+    <style name="LookHeading.Matrix">
+        <item name="android:textSize">@dimen/text_normal</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">?android:textColorPrimary</item>
+    </style>
+
+    <!-- Open, Closed, Latest, Fork, ... util/Look.pill gives it a color. -->
+    <style name="LookPill">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/look_pill</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:textSize">@dimen/text_mini</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">?look_mono</item>
+        <item name="android:textColor">?android:textColorPrimary</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- ==== Cards ==== -->
+    <style name="Look.Cards" parent="">
+        <item name="look_corner">16dp</item>
+        <item name="look_side">12dp</item>
+        <item name="look_gap">5dp</item>
+        <item name="look_list_gap">7dp</item>
+        <item name="look_elevation">0dp</item>
+        <item name="look_box">@drawable/look_card</item>
+        <item name="look_box_side">12dp</item>
+        <item name="look_section_color">?card_background</item>
+        <item name="look_row">@style/LookCard</item>
+        <item name="look_section">@style/LookSection</item>
+        <item name="look_comment">@style/LookCard</item>
+        <item name="look_event">@style/LookEvent.Open</item>
+        <item name="look_tiles">@style/LookTiles</item>
+        <item name="look_tile">@style/LookTile.Card</item>
+        <item name="look_name">@style/LookName.Cards</item>
+        <item name="look_number">@style/LookNumber.Cards</item>
+        <item name="look_heading">@style/LookHeading.Cards</item>
+    </style>
+    <style name="Look.Cards.Dark">
+        <item name="look_chip">#3B4047</item>
+        <item name="android:textColorSecondary">#A9B1BA</item>
+    </style>
+    <style name="Look.Cards.Light">
+        <item name="look_elevation">1dp</item>
+        <item name="look_chip">#E4E9EE</item>
+        <item name="android:windowBackground">@color/look_light_window</item>
+        <item name="android:textColorSecondary">#59636E</item>
+    </style>
+
+    <!-- ==== Compact: thin lines, no cards ==== -->
+    <style name="Look.Compact" parent="">
+        <item name="look_corner">0dp</item>
+        <item name="look_side">0dp</item>
+        <item name="look_gap">0dp</item>
+        <item name="look_elevation">0dp</item>
+        <item name="look_chip_corner">4dp</item>
+        <item name="look_card_background">@drawable/look_line</item>
+        <item name="look_box">@drawable/look_line</item>
+        <item name="look_box_side">0dp</item>
+        <item name="look_section_color">?card_background</item>
+        <item name="look_row">@style/LookCard</item>
+        <item name="look_section">@style/LookSection</item>
+        <item name="look_comment">@style/LookCard</item>
+        <item name="look_event">@style/LookEvent.Open</item>
+        <item name="look_name">@style/LookName.Compact</item>
+        <item name="look_number">@style/LookNumber.Compact</item>
+        <item name="look_heading">@style/LookHeading.Cards</item>
+    </style>
+    <style name="Look.Compact.Dark">
+        <item name="look_stroke">#2B2F35</item>
+        <item name="look_chip">#2B2F35</item>
+        <item name="card_background">@color/look_compact_window</item>
+        <item name="android:windowBackground">@color/look_compact_window</item>
+        <item name="android:textColorSecondary">#A9B1BA</item>
+    </style>
+    <style name="Look.Compact.Amoled">
+        <item name="look_stroke">#26282C</item>
+        <item name="look_chip">#26282C</item>
+        <item name="card_background">@android:color/black</item>
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:textColorSecondary">#A9B1BA</item>
+    </style>
+    <style name="Look.Compact.Light">
+        <item name="look_stroke">#DDE2E7</item>
+        <item name="look_chip">#E9EDF1</item>
+        <item name="card_background">@android:color/white</item>
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:textColorSecondary">#59636E</item>
+    </style>
+
+    <!-- ==== Matrix: green on black, dark themes only ==== -->
+    <style name="Look.Matrix" parent="Look.Cards">
+        <item name="look_corner">10dp</item>
+        <item name="look_stroke">#1F3A29</item>
+        <item name="look_chip">#18301F</item>
+        <item name="look_chip_corner">4dp</item>
+        <item name="look_dot_corner">0dp</item>
+        <item name="look_name">@style/LookName.Matrix</item>
+        <item name="look_number">@style/LookNumber.Matrix</item>
+        <item name="look_heading">@style/LookHeading.Matrix</item>
+        <item name="look_mono">monospace</item>
+        <item name="card_background">@color/look_matrix_card</item>
+        <item name="selected_color">#18301F</item>
+        <item name="colorAccent">@color/look_matrix_accent</item>
+        <item name="colorPrimary">#0B120D</item>
+        <item name="colorPrimaryDark">@android:color/black</item>
+        <item name="android:windowBackground">@color/look_matrix_window</item>
+        <item name="android:textColorSecondary">#8FD9A8</item>
+        <item name="alertDialogTheme">@style/DialogThemeMatrix</item>
+        <item name="android:alertDialogTheme">@style/DialogThemeMatrix</item>
+    </style>
+    <style name="DialogThemeMatrix" parent="DialogThemeDark">
+        <item name="colorAccent">@color/look_matrix_accent</item>
+        <item name="android:windowBackground">@color/look_matrix_card</item>
+    </style>
+
+    <color name="look_light_window">#EEF1F4</color>
+    <color name="look_compact_window">#17191D</color>
+    <color name="look_matrix_window">#070B08</color>
+    <color name="look_matrix_card">#111713</color>
+    <color name="look_matrix_accent">#7CF5A0</color>
+</resources>

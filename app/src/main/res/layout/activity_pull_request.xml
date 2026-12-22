@@ -49,92 +49,100 @@
                 android:paddingTop="@dimen/spacing_normal"
                 android:paddingBottom="@dimen/spacing_x_large">
 
-                <TextView
-                    android:id="@+id/pr_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_large"
-                    android:textSize="@dimen/text_large"
-                    android:textStyle="bold"
-                    android:textColor="?android:textColorPrimary"
-                    android:textIsSelectable="true"/>
-
+                <!-- Title, state, stack and description: one card, except in the Classic look -->
                 <LinearLayout
+                    style="?look_section"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_large"
-                    android:layout_marginTop="@dimen/spacing_small">
-                    <TextView
-                        android:id="@+id/pr_state"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:paddingStart="@dimen/spacing_normal"
-                        android:paddingEnd="@dimen/spacing_normal"
-                        android:paddingTop="@dimen/spacing_mini"
-                        android:paddingBottom="@dimen/spacing_mini"
-                        android:textSize="@dimen/text_small"
-                        android:textStyle="bold"
-                        android:textColor="@android:color/white"/>
-                    <TextView
-                        android:id="@+id/pr_summary"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="@dimen/spacing_small"
-                        android:textSize="@dimen/text_small"
-                        android:textColor="?android:textColorSecondary"/>
-                </LinearLayout>
+                    android:orientation="vertical">
 
-                <!-- Stacked pull requests: the whole stack, top first, this one marked -->
-                <LinearLayout
-                    android:id="@+id/stack_box"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_marginStart="@dimen/spacing_large"
-                    android:layout_marginEnd="@dimen/spacing_large"
-                    android:layout_marginTop="@dimen/spacing_normal"
-                    android:paddingTop="@dimen/spacing_small"
-                    android:paddingBottom="@dimen/spacing_small"
-                    android:background="@drawable/bg_box"
-                    android:visibility="gone">
                     <TextView
-                        android:id="@+id/stack_title"
+                        android:id="@+id/pr_title"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingStart="@dimen/spacing_normal"
-                        android:paddingEnd="@dimen/spacing_normal"
-                        android:paddingBottom="@dimen/spacing_mini"
-                        android:textSize="@dimen/text_small"
+                        android:layout_marginStart="@dimen/spacing_large"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:textSize="@dimen/text_large"
                         android:textStyle="bold"
-                        android:textColor="?android:textColorSecondary"/>
+                        android:textColor="?android:textColorPrimary"
+                        android:textIsSelectable="true"/>
+
                     <LinearLayout
-                        android:id="@+id/stack_rows"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"/>
-                    <TextView
-                        android:id="@+id/stack_base"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingStart="@dimen/spacing_normal"
-                        android:paddingEnd="@dimen/spacing_normal"
-                        android:paddingTop="@dimen/spacing_mini"
-                        android:fontFamily="monospace"
-                        android:textSize="@dimen/text_small"
-                        android:textColor="?android:textColorSecondary"/>
-                </LinearLayout>
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginStart="@dimen/spacing_large"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_marginTop="@dimen/spacing_small">
+                        <TextView
+                            android:id="@+id/pr_state"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="@dimen/spacing_normal"
+                            android:paddingEnd="@dimen/spacing_normal"
+                            android:paddingTop="@dimen/spacing_mini"
+                            android:paddingBottom="@dimen/spacing_mini"
+                            android:textSize="@dimen/text_small"
+                            android:textStyle="bold"
+                            android:textColor="@android:color/white"/>
+                        <TextView
+                            android:id="@+id/pr_summary"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="@dimen/spacing_small"
+                            android:textSize="@dimen/text_small"
+                            android:textColor="?android:textColorSecondary"/>
+                    </LinearLayout>
 
-                <com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView
-                    android:id="@+id/pr_body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
-                    app:webview_background="?android:windowBackground"/>
+                    <!-- Stacked pull requests: the whole stack, top first, this one marked -->
+                    <LinearLayout
+                        android:id="@+id/stack_box"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_marginStart="@dimen/spacing_large"
+                        android:layout_marginEnd="@dimen/spacing_large"
+                        android:layout_marginTop="@dimen/spacing_normal"
+                        android:paddingTop="@dimen/spacing_small"
+                        android:paddingBottom="@dimen/spacing_small"
+                        android:background="@drawable/bg_box"
+                        android:visibility="gone">
+                        <TextView
+                            android:id="@+id/stack_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="@dimen/spacing_normal"
+                            android:paddingEnd="@dimen/spacing_normal"
+                            android:paddingBottom="@dimen/spacing_mini"
+                            android:textSize="@dimen/text_small"
+                            android:textStyle="bold"
+                            android:textColor="?android:textColorSecondary"/>
+                        <LinearLayout
+                            android:id="@+id/stack_rows"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"/>
+                        <TextView
+                            android:id="@+id/stack_base"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="@dimen/spacing_normal"
+                            android:paddingEnd="@dimen/spacing_normal"
+                            android:paddingTop="@dimen/spacing_mini"
+                            android:fontFamily="monospace"
+                            android:textSize="@dimen/text_small"
+                            android:textColor="?android:textColorSecondary"/>
+                    </LinearLayout>
+
+                    <com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView
+                        android:id="@+id/pr_body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
+                        app:webview_background="?look_section_color"/>
+                </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/timeline"
@@ -147,9 +155,12 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:layout_margin="@dimen/spacing_large"
-                    android:padding="@dimen/spacing_normal"
-                    android:background="@drawable/bg_box">
+                    android:layout_marginStart="?look_box_side"
+                    android:layout_marginEnd="?look_box_side"
+                    android:layout_marginTop="@dimen/spacing_large"
+                    android:layout_marginBottom="@dimen/spacing_large"
+                    android:padding="14dp"
+                    android:background="?look_box">
                     <TextView
                         android:id="@+id/checks_status"
                         android:layout_width="match_parent"

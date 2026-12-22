@@ -2,6 +2,7 @@
 <LinearLayout
     android:id="@+id/root_lay"
     xmlns:android="http://schemas.android.com/apk/res/android"
+    style="?look_event"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -10,8 +11,7 @@
     android:paddingStart="@dimen/spacing_normal"
     android:paddingEnd="@dimen/spacing_normal"
     android:paddingTop="@dimen/spacing_small"
-    android:paddingBottom="@dimen/spacing_small"
-    android:background="?card_background">
+    android:paddingBottom="@dimen/spacing_small">
 
     <com.thirtydegreesray.openhub.ui.widget.CircleBackgroundImageView
         android:id="@+id/event_icon"

@@ -221,7 +221,7 @@
 <div class="box">
   <h3>The four tabs</h3>
   <div class="tw"><table>
-    <tr><td>Info</td><td>Description, the numbers and the README. Wide tables and code blocks in the README scroll sideways. If you can push to the repository, the pencil next to README opens it in the editor. After a commit the README and "Latest commit" update by themselves.</td></tr>
+    <tr><td>Info</td><td><span class="ui">Star</span> and <span class="ui">Watch</span>, the numbers, the latest release (tap it for its files) and the README. Wide tables and code blocks in the README scroll sideways. If you can push to the repository, the pencil next to README opens it in the editor. After a commit the README and "Latest commit" update by themselves.</td></tr>
     <tr><td>Files</td><td>Browse folders and open files. Back goes up one folder. See <a href="#files">4</a> for editing.</td></tr>
     <tr><td>Commits</td><td>The history of changes; tap one for its changed files and diff.</td></tr>
     <tr><td>Activity</td><td>Recent events in the repository.</td></tr>
@@ -601,6 +601,7 @@
   <p>A <strong>release</strong> is a published version of a project, usually with files to download (APKs, zip modules, binaries).</p>
   <p><span class="pill p-green">Latest</span> newest stable &nbsp; <span class="pill p-amber">Pre-release</span> test version &nbsp; <span class="pill p-grey">Draft</span> not published (only people with write access see it)</p>
   <ul>
+    <li>The list shows the first files of every release with their size and downloads, and how many downloads all of them have together. Tap a file to download it right there. (The Classic list style shows the notes only.)</li>
     <li>Open a release for its notes and files (<strong>assets</strong>) with size and download count. Tap a file to download it, long-press to copy its link. The download button also offers the source code archives.</li>
     <li>Downloads go to the phone's <strong>Download</strong> folder. The built-in downloader works on Wi-Fi, mobile data, roaming and VPN, and resumes after a lost connection.</li>
     <li><strong>Checked downloads</strong>: GitHub keeps a SHA-256 checksum of every release file. The built-in downloader compares the downloaded file with it and says <span class="ui">SHA-256 verified</span>. A file that does not match (damaged or replaced on the way) is deleted and the download is reported as failed. Long-press a release file to copy its link or its SHA-256. Files uploaded before June 2025 and source code archives have no checksum.</li>
@@ -736,7 +737,7 @@
     <tr><td>Search</td><td>Repositories and users, with sorting. Your earlier searches appear under the search box: tap one to search again, <span class="ui">×</span> forgets that one, <span class="ui">Clear search history</span> at the end of the list forgets all of them. The history stays on this phone.</td></tr>
     <tr><td>Trending</td><td>Popular repositories for any language, today, this week or this month.</td></tr>
     <tr><td>Collections · Topics</td><td>Hand-picked lists and popular topics from GitHub Explore.</td></tr>
-    <tr><td>Profiles</td><td>Anyone's repositories, stars, gists, followers and activity; follow and unfollow. Organizations show their repositories, members and activity. The Info tab of a person has GitHub's <strong>contribution graph</strong>, the green squares: a column is a week, the darker or brighter the square, the more was done that day. Tap a square for its day, swipe to older weeks, and tap <span class="ui">Last 12 months</span> to choose a year.</td></tr>
+    <tr><td>Profiles</td><td>Anyone's repositories, stars, gists, followers and activity; follow and unfollow. Organizations show their repositories, members and activity. The Info tab of a person has GitHub's <strong>contribution graph</strong>, the green squares: a column is a week, the darker or brighter the square, the more was done that day. Tap a square for its day, swipe to older weeks, and tap <span class="ui">Last 12 months</span> to choose a year. <strong>Most starred</strong> lists the four repositories with the most stars.</td></tr>
     <tr><td>Bookmarks · Trace</td><td>Save repositories and users inside OpenHub; Trace remembers what you looked at.</td></tr>
   </table></div>
 </div>
@@ -779,7 +780,9 @@
   <div class="tw"><table>
     <tr><th>setting</th><th>what it does</th></tr>
     <tr><td>Choose Theme</td><td>Dark (default), Light teal, Light indigo or AMOLED dark (pure black, saves battery on OLED screens)</td></tr>
-    <tr><td>Theme Accent Color</td><td>The color of buttons, links and highlights</td></tr>
+    <tr><td>Theme Accent Color</td><td>The color of buttons, links and highlights. The Matrix list style is always green</td></tr>
+    <tr><td>List style</td><td>How lists and pages look. <strong>Automatic</strong> (default): Matrix when the menu header has the Matrix rain and the theme is dark, Cards otherwise. <strong>Cards</strong>: soft cards. <strong>Compact</strong>: thin lines, more rows on the screen. <strong>Matrix</strong>: green on black, on dark themes (a light theme gets cards). <strong>Classic</strong>: the look OpenHub always had. Any of them goes with any theme and menu header</td></tr>
+    <tr><td>Profile header</td><td>Behind the picture and the name on a profile: <strong>Automatic</strong> (default: the Matrix rain when the menu header has it and the theme is dark), <strong>Profile picture</strong> (blurred) or <strong>Matrix rain</strong></td></tr>
     <tr><td>Menu icons</td><td>Side menu icons <strong>Colored</strong> (default) or <strong>Plain</strong></td></tr>
     <tr><td>Menu header</td><td>Background of the account part at the top of the side menu: <strong>Matrix rain</strong> (default: on dark themes the menu turns almost black, with slowly falling green characters behind the account part and down both edges of the menu, with a "Welcome to OpenHub" greeting; animated only while the menu is open) or <strong>Theme color</strong>. Settings, About and Help follow it too: with Matrix rain they get the rain behind a large decoding title ("OpenHub Settings", "OpenHub Help Page", or the app icon and name in About), and on dark themes the same almost black background. Every other screen gets a black top bar with the rain behind it, and its title is decoded letter by letter (again when you open another section from the side menu or come back to the screen); on the profile, repository, issue and commit screens the bar with the menu, Back and &#8942; buttons is black with the rain above the header picture, and the name decodes in it (<strong>My Profile</strong> on your own profile; a long repository name goes on over two or three smaller lines)</td></tr>
     <tr><td>App icon</td><td>The launcher icon: <strong>Matrix</strong> (default), <strong>Classic</strong>, <strong>Cosmic</strong> or <strong>Outline</strong>. Some launchers take the old icon off the home screen when it changes; add it again from the app drawer</td></tr>

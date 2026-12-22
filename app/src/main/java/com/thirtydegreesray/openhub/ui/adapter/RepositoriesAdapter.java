@@ -11,19 +11,25 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
+import com.thirtydegreesray.openhub.mvp.model.User;
 import com.thirtydegreesray.openhub.ui.activity.ProfileActivity;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.util.LanguageColorsHelper;
+import com.thirtydegreesray.openhub.util.Look;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
+
+import java.util.Date;
 
 
 
@@ -41,7 +47,7 @@ public class RepositoriesAdapter extends BaseAdapter<RepositoriesAdapter.ViewHol
 
     @Override
     protected int getLayoutId(int viewType) {
-        return R.layout.layout_item_repository;
+        return Look.layout(context, R.layout.layout_item_repository, R.layout.layout_item_repository_classic);
     }
 
     @NonNull
@@ -62,8 +68,10 @@ public class RepositoriesAdapter extends BaseAdapter<RepositoriesAdapter.ViewHol
         TextView tvForkNum;
         TextView tvOwnerName;
         TextView tvSinceStarNum;
-        LinearLayout sinceStarLay;
-        LinearLayout ownerLay;
+        /** Stars of the trending period, or the last push; not in the classic row. */
+        @Nullable TextView tvSide;
+        @Nullable LinearLayout sinceStarLay;
+        @Nullable LinearLayout ownerLay;
         View forkMark;
 
         public ViewHolder(@NonNull View itemView) {
@@ -89,6 +97,7 @@ public class RepositoriesAdapter extends BaseAdapter<RepositoriesAdapter.ViewHol
             tvForkNum = root.findViewById(R.id.tv_fork_num);
             tvOwnerName = root.findViewById(R.id.tv_owner_name);
             tvSinceStarNum = root.findViewById(R.id.tv_since_star_num);
+            tvSide = root.findViewById(R.id.tv_side);
             sinceStarLay = root.findViewById(R.id.since_star_lay);
             ownerLay = root.findViewById(R.id.owner_lay);
             forkMark = root.findViewById(R.id.fork_mark);
@@ -118,38 +127,60 @@ public class RepositoriesAdapter extends BaseAdapter<RepositoriesAdapter.ViewHol
         }
 
 
-        if(hasOwnerAvatar){
-            holder.ivUserAvatar.setVisibility(View.VISIBLE);
-            holder.ownerLay.setVisibility(View.VISIBLE);
-            holder.sinceStarLay.setVisibility(View.GONE);
-            GlideApp.with(fragment)
-                    .load(repository.getOwner().getAvatarUrl())
-                    .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
-                    .into(holder.ivUserAvatar);
+        if (holder.tvSide == null) {
+            bindClassic(holder, repository, hasOwnerAvatar);
         } else {
-            holder.ivUserAvatar.setVisibility(View.GONE);
-            holder.ownerLay.setVisibility(View.GONE);
-            if (repository.getSinceStargazersCount() == 0) {
-                holder.sinceStarLay.setVisibility(View.INVISIBLE);
-            } else {
-                holder.sinceStarLay.setVisibility(View.VISIBLE);
-                switch (repository.getSince()) {
-                    case Daily:
-                        holder.tvSinceStarNum.setText(String.format(getString(R.string.star_num_today),
-                                repository.getSinceStargazersCount()));
-                        break;
-                    case Weekly:
-                        holder.tvSinceStarNum.setText(String.format(getString(R.string.star_num_this_week),
-                                repository.getSinceStargazersCount()));
-                        break;
-                    case Monthly:
-                        holder.tvSinceStarNum.setText(String.format(getString(R.string.star_num_this_month),
-                                repository.getSinceStargazersCount()));
-                        break;
-                }
-            }
+            // the own repositories need no picture and name of their owner
+            User me = AppData.INSTANCE.getLoggedUser();
+            boolean owner = hasOwnerAvatar && (me == null
+                    || !repository.getOwner().getLogin().equalsIgnoreCase(me.getLogin()));
+            holder.ivUserAvatar.setVisibility(owner ? View.VISIBLE : View.GONE);
+            holder.tvOwnerName.setVisibility(owner ? View.VISIBLE : View.GONE);
+            if (owner) loadAvatar(holder, repository);
+            String since = sinceStars(repository);
+            Date pushed = repository.getPushedAt();
+            holder.tvSide.setText(since != null ? since : pushed == null ? ""
+                    : StringUtils.getNewsTimeStr(context, pushed));
         }
-
         holder.forkMark.setVisibility(repository.isFork() ? View.VISIBLE : View.GONE);
+    }
+
+    private void bindClassic(@NonNull ViewHolder holder, @NonNull Repository repository, boolean hasOwnerAvatar) {
+        if (holder.ownerLay == null || holder.sinceStarLay == null) return;
+        holder.ivUserAvatar.setVisibility(hasOwnerAvatar ? View.VISIBLE : View.GONE);
+        holder.ownerLay.setVisibility(hasOwnerAvatar ? View.VISIBLE : View.GONE);
+        if (hasOwnerAvatar) {
+            holder.sinceStarLay.setVisibility(View.GONE);
+            loadAvatar(holder, repository);
+            return;
+        }
+        String since = sinceStars(repository);
+        holder.sinceStarLay.setVisibility(since == null ? View.INVISIBLE : View.VISIBLE);
+        holder.tvSinceStarNum.setText(since == null ? "" : since);
+    }
+
+    private void loadAvatar(@NonNull ViewHolder holder, @NonNull Repository repository) {
+        GlideApp.with(fragment)
+                .load(repository.getOwner().getAvatarUrl())
+                .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
+                .into(holder.ivUserAvatar);
+    }
+
+    /** "120 stars today" in Trending. */
+    @Nullable
+    private String sinceStars(@NonNull Repository repository) {
+        if (repository.getSinceStargazersCount() == 0 || repository.getSince() == null) return null;
+        int text;
+        switch (repository.getSince()) {
+            case Daily:
+                text = R.string.star_num_today;
+                break;
+            case Weekly:
+                text = R.string.star_num_this_week;
+                break;
+            default:
+                text = R.string.star_num_this_month;
+        }
+        return String.format(getString(text), repository.getSinceStargazersCount());
     }
 }

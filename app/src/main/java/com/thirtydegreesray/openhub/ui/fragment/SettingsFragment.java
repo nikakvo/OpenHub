@@ -1,56 +1,67 @@
 package com.thirtydegreesray.openhub.ui.fragment;
 
-import com.thirtydegreesray.openhub.ui.widget.SavedRepliesDialog;
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.util.GitHubLinkOwner;
-import com.thirtydegreesray.openhub.util.ReleaseWatcher;
-import android.widget.Toast;
-import android.text.InputType;
-import android.widget.EditText;
-import android.widget.FrameLayout;
-
 import android.app.StatusBarManager;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.Icon;
 import android.os.Build;
-import android.provider.Settings;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.text.InputType;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
 import androidx.annotation.ColorInt;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceScreen;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.Icon;
 
-import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.util.InsightsHistory;
-import com.thirtydegreesray.openhub.dao.AuthUser;
 import com.thirtydegreesray.openhub.AppData;
-import androidx.annotation.Nullable;
+import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.dao.AuthUser;
 import com.thirtydegreesray.openhub.service.InboxTileService;
 import com.thirtydegreesray.openhub.service.InboxWidget;
+import com.thirtydegreesray.openhub.ui.widget.LookPreview;
+import com.thirtydegreesray.openhub.ui.widget.SavedRepliesDialog;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
+import com.thirtydegreesray.openhub.ui.widget.SettingsCards;
 import com.thirtydegreesray.openhub.ui.widget.colorChooser.ColorChooserPreference;
+import com.thirtydegreesray.openhub.util.AppIcons;
 import com.thirtydegreesray.openhub.util.AppUpdater;
 import com.thirtydegreesray.openhub.util.AppUtils;
-import com.thirtydegreesray.openhub.util.MatrixScreen;
-import com.thirtydegreesray.openhub.util.AppIcons;
 import com.thirtydegreesray.openhub.util.DrawerHeader;
 import com.thirtydegreesray.openhub.util.DrawerIcons;
+import com.thirtydegreesray.openhub.util.GitHubLinkOwner;
 import com.thirtydegreesray.openhub.util.GitHubNotifier;
 import com.thirtydegreesray.openhub.util.InboxSurfaces;
+import com.thirtydegreesray.openhub.util.InsightsHistory;
+import com.thirtydegreesray.openhub.util.Look;
+import com.thirtydegreesray.openhub.util.MatrixScreen;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.util.ProfileHeader;
+import com.thirtydegreesray.openhub.util.ReleaseWatcher;
 import com.thirtydegreesray.openhub.util.RepoActivityNotifier;
 import com.thirtydegreesray.openhub.util.SavedReplies;
+import com.thirtydegreesray.openhub.util.Toasts;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.List;
-
-import com.thirtydegreesray.openhub.util.Toasts;
 
 /**
  * Created on 2017/8/3.
@@ -107,6 +118,9 @@ public class SettingsFragment extends PreferenceFragmentCompat
         updateMenuIconsSummary();
         findPreference(DrawerHeader.PREF).setOnPreferenceClickListener(this);
         updateMenuHeaderSummary();
+        findPreference(Look.PREF).setOnPreferenceClickListener(this);
+        findPreference(ProfileHeader.PREF).setOnPreferenceClickListener(this);
+        updateLookSummaries();
         findPreference(AppIcons.PREF).setOnPreferenceClickListener(this);
         updateAppIconSummary();
         findPreference(SAVED_REPLIES).setOnPreferenceClickListener(this);
@@ -127,6 +141,14 @@ public class SettingsFragment extends PreferenceFragmentCompat
         findPreference(PrefUtils.START_PAGE).setSummary(nameList.get(getStartPageIndex()));
         ((ColorChooserPreference) findPreference(PrefUtils.ACCENT_COLOR))
                 .setColorChooserCallback(this);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        if (Look.isClassic(requireContext())) return;
+        setDivider(null);
+        getListView().addItemDecoration(new SettingsCards(requireContext()));
     }
 
     @Override
@@ -219,6 +241,12 @@ public class SettingsFragment extends PreferenceFragmentCompat
                 return true;
             case DrawerHeader.PREF:
                 showMenuHeaderChooser();
+                return true;
+            case Look.PREF:
+                showLookChooser();
+                return true;
+            case ProfileHeader.PREF:
+                showProfileHeaderChooser();
                 return true;
             case AppIcons.PREF:
                 showAppIconChooser();
@@ -634,6 +662,75 @@ public class SettingsFragment extends PreferenceFragmentCompat
                 .show();
     }
 
+    private void updateLookSummaries() {
+        Context context = getContext();
+        if (context == null) return;
+        String look = Look.choice(context);
+        findPreference(Look.PREF).setSummary(Look.AUTOMATIC.equals(look)
+                ? getString(R.string.list_style_now, getString(Look.label(Look.current(context))))
+                : getString(Look.label(look)));
+        findPreference(ProfileHeader.PREF).setSummary(ProfileHeader.label(ProfileHeader.choice(context)));
+        if (Look.hasOwnAccent(context)) {
+            findPreference(PrefUtils.ACCENT_COLOR).setEnabled(false);
+            findPreference(PrefUtils.ACCENT_COLOR).setSummary(R.string.accent_matrix_summary);
+        }
+    }
+
+    /** The list styles with a small picture of each. */
+    private void showLookChooser() {
+        if (getContext() == null) return;
+        AlertDialog.Builder builder = new ScreenDialog.Builder(getContext())
+                .setTitle(R.string.list_style_title)
+                .setNegativeButton(R.string.cancel, null);
+        Context context = builder.getContext(); // the colors of the dialog
+        LinearLayout rows = new LinearLayout(context);
+        rows.setOrientation(LinearLayout.VERTICAL);
+        ScrollView scroll = new ScrollView(context);
+        scroll.addView(rows);
+        AlertDialog dialog = builder.setView(scroll).create();
+        String chosen = Look.choice(getContext());
+        for (String look : Look.STYLES) {
+            LinearLayout row = (LinearLayout) LayoutInflater.from(context)
+                    .inflate(R.layout.layout_item_look, rows, false);
+            ((RadioButton) row.findViewById(R.id.look_radio)).setChecked(look.equals(chosen));
+            ((TextView) row.findViewById(R.id.look_title)).setText(Look.label(look));
+            ((TextView) row.findViewById(R.id.look_description)).setText(Look.description(look));
+            row.addView(new LookPreview(context, look));
+            row.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (!look.equals(chosen)) saveLook(Look.PREF, look);
+            });
+            rows.addView(row);
+        }
+        dialog.show();
+    }
+
+    private void showProfileHeaderChooser() {
+        if (getContext() == null) return;
+        String current = ProfileHeader.choice(getContext());
+        String[] items = new String[ProfileHeader.STYLES.length];
+        int checked = 0;
+        for (int i = 0; i < items.length; i++) {
+            items[i] = getString(ProfileHeader.label(ProfileHeader.STYLES[i]));
+            if (ProfileHeader.STYLES[i].equals(current)) checked = i;
+        }
+        new ScreenDialog.Builder(getContext())
+                .setTitle(R.string.profile_header_title)
+                .setSingleChoiceItems(items, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    saveLook(ProfileHeader.PREF, ProfileHeader.STYLES[which]);
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void saveLook(@NonNull String key, @NonNull String value) {
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
+                .putString(key, value).apply();
+        updateLookSummaries();
+        recreateMain();
+    }
+
     private void updateAppIconSummary() {
         Preference pref = findPreference(AppIcons.PREF);
         if (pref != null && getContext() != null) {
@@ -674,6 +771,8 @@ public class SettingsFragment extends PreferenceFragmentCompat
         icon(PrefUtils.ACCENT_COLOR, 0xFF58A6FF, 0xFF0969DA);
         icon(DrawerIcons.PREF, 0xFFE3B341, 0xFF9A6700);
         icon(DrawerHeader.PREF, 0xFF3FB950, 0xFF1A7F37);
+        icon(Look.PREF, 0xFF56D4DD, 0xFF1B7C83);
+        icon(ProfileHeader.PREF, 0xFF58A6FF, 0xFF0969DA);
         icon(AppIcons.PREF, 0xFFDB61A2, 0xFFBF3989);
         icon(PrefUtils.START_PAGE, 0xFFE3B341, 0xFF9A6700);
         icon("customTabsEnable", 0xFF79C0FF, 0xFF0969DA);
@@ -710,6 +809,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
         if (getContext() == null) return;
         PreferenceScreen screen = getPreferenceScreen();
         boolean matrix = MatrixScreen.isDark(getContext());
+        boolean cards = !Look.isClassic(getContext());
         boolean colored = !DrawerIcons.STYLE_PLAIN.equals(DrawerIcons.getStyle(getContext()));
         boolean night = AppUtils.isNightMode();
         for (int i = 0; i < screen.getPreferenceCount(); i++) {
@@ -719,6 +819,8 @@ public class SettingsFragment extends PreferenceFragmentCompat
                 if (matrix) {
                     group.setLayoutResource(R.layout.preference_category_matrix);
                     group.setTitle("> " + String.valueOf(group.getTitle()).toUpperCase(Locale.ROOT));
+                } else if (cards) {
+                    group.setLayoutResource(R.layout.preference_category_look);
                 }
                 for (int j = 0; j < group.getPreferenceCount(); j++) {
                     tintIcon(group.getPreference(j), colored, night);

@@ -2,7 +2,6 @@
 
 package com.thirtydegreesray.openhub.util;
 
-import android.app.Activity;
 import androidx.annotation.StyleRes;
 
 import com.thirtydegreesray.openhub.R;
@@ -22,6 +21,7 @@ public class ThemeHelper {
         String theme = PrefUtils.getTheme();
         int accentColor = PrefUtils.getAccentColor();
         activity.setTheme(getTheme(theme, accentColor));
+        Look.apply(activity);
     }
 
     @StyleRes

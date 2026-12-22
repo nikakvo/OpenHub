@@ -1,106 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-
-<androidx.cardview.widget.CardView
+<!-- One issue in a list (Cards, Compact, Matrix). -->
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="?look_card"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginLeft="@dimen/card_view_horizontal_margin"
-    android:layout_marginRight="@dimen/card_view_horizontal_margin"
-    android:layout_marginTop="@dimen/card_view_vertical_margin"
-    android:layout_marginBottom="@dimen/card_view_vertical_margin"
-    android:background="?card_background"
-    android:foreground="?android:attr/selectableItemBackground"
-    app:cardBackgroundColor="?card_background"
-    app:cardCornerRadius="@dimen/card_view_corner_radius">
+    android:layout_height="wrap_content">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="@dimen/spacing_normal">
-
-        <com.thirtydegreesray.openhub.ui.widget.CircleImageView
-            android:id="@+id/user_avatar"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="?android:selectableItemBackgroundBorderless"/>
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="@dimen/spacing_normal"
+        android:paddingBottom="@dimen/spacing_normal">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginStart="@dimen/spacing_normal">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-                <TextView
-                    android:id="@+id/user_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="OpenHub"
-                    android:textSize="@dimen/text_normal"
-                    android:textColor="?colorAccent"/>
-                <TextView
-                    android:id="@+id/time"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="right"
-                    android:textSize="@dimen/text_mini"
-                    android:textColor="?android:textColorSecondary"
-                    android:layout_marginStart="@dimen/spacing_mini"
-                    android:layout_gravity="top"/>
-            </LinearLayout>
-
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
             <TextView
-                android:id="@+id/issue_title"
-                android:layout_width="match_parent"
+                android:id="@+id/issue_state"
+                style="@style/LookPill"
+                android:layout_marginEnd="@dimen/spacing_small"/>
+            <TextView
+                android:id="@+id/repo_full_name"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="OpenHub description"
-                android:textSize="@dimen/text_small"
-                android:maxLines="4"
-                android:paddingTop="@dimen/spacing_mini"
-                android:paddingBottom="@dimen/spacing_mini"
-                android:textColor="?android:textColorPrimary"
-                android:transitionName="issueTitle"/>
-
-            <LinearLayout
-                android:layout_width="match_parent"
+                android:textColor="?android:textColorSecondary"
+                android:textSize="13sp"
+                android:layout_weight="1"/>
+            <TextView
+                android:id="@+id/time"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
-                <TextView
-                    android:id="@+id/repo_full_name"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textSize="@dimen/text_mini"
-                    android:textColor="?android:textColorSecondary"/>
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:layout_marginStart="@dimen/spacing_small">
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:layout_width="12dp"
-                        android:layout_height="12dp"
-                        app:srcCompat="@drawable/ic_comment"
-                        android:tint="?android:textColorSecondary"/>
-                    <TextView
-                        android:id="@+id/comment_num"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textSize="@dimen/text_mini"
-                        android:textColor="?android:textColorSecondary"
-                        android:layout_marginStart="@dimen/spacing_mini"/>
-                </LinearLayout>
-            </LinearLayout>
-
+                android:textColor="?android:textColorSecondary"
+                android:textSize="13sp"
+                android:layout_marginStart="@dimen/spacing_small"
+                android:maxLines="1"/>
         </LinearLayout>
-
+        <TextView
+            android:id="@+id/issue_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="?android:textColorPrimary"
+            android:textSize="@dimen/text_normal"
+            android:layout_marginTop="@dimen/spacing_small"
+            android:maxLines="4"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:transitionName="issueTitle"/>
+        <TextView
+            android:id="@+id/issue_labels"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="@dimen/text_mini"
+            android:layout_marginTop="6dp"
+            android:lineSpacingExtra="2dp"
+            android:visibility="gone"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:layout_marginTop="6dp">
+            <com.thirtydegreesray.openhub.ui.widget.CircleImageView
+                android:id="@+id/user_avatar"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="@dimen/spacing_small"
+                android:background="?android:selectableItemBackgroundBorderless"/>
+            <TextView
+                android:id="@+id/user_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:textColor="?android:textColorSecondary"
+                android:textSize="13sp"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"/>
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginStart="@dimen/spacing_small"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/ic_comment"
+                app:tint="?android:textColorSecondary"/>
+            <TextView
+                android:id="@+id/comment_num"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?android:textColorSecondary"
+                android:textSize="13sp"
+                android:layout_marginStart="4dp"
+                android:maxLines="1"/>
+        </LinearLayout>
     </LinearLayout>
-
-</androidx.cardview.widget.CardView>
+</FrameLayout>

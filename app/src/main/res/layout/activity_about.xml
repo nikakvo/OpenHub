@@ -17,19 +17,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingTop="@dimen/card_view_vertical_margin"
-            android:paddingBottom="@dimen/card_view_vertical_margin">
+            android:paddingTop="@dimen/spacing_mini"
+            android:paddingBottom="@dimen/spacing_mini">
 
-            <androidx.cardview.widget.CardView
+            <FrameLayout
+                style="?look_card"
                 android:id="@+id/about_app_card"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/card_view_vertical_margin"
-                android:layout_marginEnd="@dimen/card_view_horizontal_margin"
-                android:layout_marginStart="@dimen/card_view_horizontal_margin"
-                android:layout_marginTop="@dimen/card_view_vertical_margin"
-                app:cardBackgroundColor="?card_background"
-                app:cardCornerRadius="@dimen/card_view_corner_radius">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:id="@+id/about_app_items"
@@ -38,18 +33,13 @@
                     android:orientation="vertical"
                     android:paddingTop="@dimen/spacing_small"
                     android:paddingBottom="@dimen/spacing_small"/>
-            </androidx.cardview.widget.CardView>
+            </FrameLayout>
 
-            <androidx.cardview.widget.CardView
+            <FrameLayout
+                style="?look_card"
                 android:id="@+id/about_credit_card"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/card_view_vertical_margin"
-                android:layout_marginEnd="@dimen/card_view_horizontal_margin"
-                android:layout_marginStart="@dimen/card_view_horizontal_margin"
-                android:layout_marginTop="@dimen/card_view_vertical_margin"
-                app:cardBackgroundColor="?card_background"
-                app:cardCornerRadius="@dimen/card_view_corner_radius">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:id="@+id/about_credit_items"
@@ -71,7 +61,7 @@
                         android:textColor="?colorAccent"
                         android:textStyle="bold"/>
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </FrameLayout>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

@@ -51,6 +51,9 @@
         android:layout_height="match_parent">
         <com.thirtydegreesray.openhub.ui.widget.ContextMenuRecyclerView
             android:id="@+id/recycler_view"
+            android:clipToPadding="false"
+            android:paddingTop="?look_list_gap"
+            android:paddingBottom="?look_list_gap"
             android:layout_width="match_parent"
             android:layout_height="match_parent"/>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
