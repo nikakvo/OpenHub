@@ -43,8 +43,9 @@ public class InboxTileService extends TileService {
     @Override
     public void onClick() {
         super.onClick();
-        if (isLocked()) unlockAndRun(this::openInbox);
-        else openInbox();
+        // on the lock screen Android itself asks to unlock first. Not unlockAndRun: HyperOS closes
+        // the panel meanwhile, and a tile of a closed panel may not open anything any more
+        openInbox();
     }
 
     @SuppressLint("StartActivityAndCollapseDeprecated")
