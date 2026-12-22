@@ -546,6 +546,13 @@ public class PullRequestActivity extends BaseActivity {
         return !Json.str(pull, "merged_at").isEmpty();
     }
 
+    /** Where it goes; a merged pull request of a stack went into the branch below the whole stack. */
+    @NonNull
+    private String baseBranch() {
+        String stackBase = Json.str(pull, "stack.base.ref");
+        return isMerged() && !stackBase.isEmpty() ? stackBase : Json.str(pull, "base.ref");
+    }
+
     private boolean isClosed() {
         return "closed".equals(Json.str(pull, "state"));
     }
@@ -596,7 +603,7 @@ public class PullRequestActivity extends BaseActivity {
 
         int commits = Json.integer(pull, "commits");
         String author = Json.str(pull, "user.login");
-        String base = Json.str(pull, "base.ref");
+        String base = baseBranch();
         String head = Json.str(pull, "head.label");
         summaryText.setText(isMerged()
                 ? getResources().getQuantityString(R.plurals.pull_summary_merged, commits,
@@ -714,7 +721,7 @@ public class PullRequestActivity extends BaseActivity {
         findViewById(R.id.review_bn).setVisibility(archived ? View.GONE : View.VISIBLE);
 
         if (isMerged() || isClosed()) {
-            String text = isMerged() ? getString(R.string.pull_merged_into, Json.str(pull, "base.ref"))
+            String text = isMerged() ? getString(R.string.pull_merged_into, baseBranch())
                     : getString(R.string.pull_closed_unmerged);
             boolean ownBranch = isOwnHeadBranch(pull);
             if (ownBranch && !headBranchExists) {
@@ -780,16 +787,25 @@ public class PullRequestActivity extends BaseActivity {
             if (auto.onForStack && auto.number != 0 && auto.number != number) {
                 by += "\n" + getString(R.string.pull_auto_merge_from, auto.number);
             }
+            if (!auto.covers.isEmpty()) {
+                List<PullStacks.Entry> below = new ArrayList<>();
+                for (PullStacks.Entry e : mergedWithThis()) if (auto.covers.contains(e.number)) below.add(e);
+                if (!below.isEmpty()) {
+                    by += "\n" + getString(R.string.pull_auto_merge_below,
+                            PullStacks.numbers(below, number, getString(R.string.pull_stack_and)));
+                }
+            }
             mergeStatus.append("\n\n" + by);
             autoMergeBn.setText(R.string.pull_auto_merge_disable);
             autoMergeBn.setVisibility(auto.canDisable ? View.VISIBLE : View.GONE);
             return;
         }
-        // GitHub refuses it for a pull request that can be merged right now
-        boolean ready = state.equals("clean") || state.equals("unstable") || state.equals("has_hooks");
+        // GitHub refuses it for what can be merged right now
+        List<PullStacks.Entry> together = mergedWithThis();
+        boolean ready = together.size() > 1 ? auto.canMergeNow(together)
+                : state.equals("clean") || state.equals("unstable") || state.equals("has_hooks");
         autoMergeBn.setText(R.string.pull_auto_merge_enable);
-        autoMergeBn.setVisibility(auto.canEnable && (!ready || mergedWithThis().size() > 1)
-                ? View.VISIBLE : View.GONE);
+        autoMergeBn.setVisibility(auto.canEnable && !ready ? View.VISIBLE : View.GONE);
     }
 
     private void toggleAutoMerge() {
@@ -802,7 +818,7 @@ public class PullRequestActivity extends BaseActivity {
         String id = Json.str(pull, "node_id");
         new ScreenDialog.Builder(this)
                 .setTitle(R.string.pull_auto_merge_disable)
-                .setMessage(auto.onForStack ? R.string.pull_auto_merge_disable_stack
+                .setMessage(auto.onForStack || !auto.covers.isEmpty() ? R.string.pull_auto_merge_disable_stack
                         : R.string.pull_auto_merge_disable_message)
                 .setPositiveButton(R.string.pull_auto_merge_disable, (d, w) -> run(() -> {
                     AutoMerge.disable(id, auto.onForStack);

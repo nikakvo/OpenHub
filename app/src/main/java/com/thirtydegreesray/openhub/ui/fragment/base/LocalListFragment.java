@@ -122,7 +122,7 @@ public abstract class LocalListFragment<T, A extends BaseAdapter<?, T>> extends 
         int place = Math.min(position, rows().size()); // the list may be another one by now
         rows().add(place, row);
         read++;
-        adapter.notifyItemInserted(place);
+        rowBack(place);
         rowsShown();
         store(() -> insert(database(), row));
     }

@@ -54,4 +54,25 @@ public class AutoMergeTest {
         assertFalse(AutoMerge.query(false).contains("includeStack"));
         assertTrue(AutoMerge.query(true).contains("includeStack:true"));
     }
+
+    private static String entry(int number, String state, String status, int request) {
+        return "{\"pullRequest\":{\"number\":" + number + ",\"state\":\"" + state + "\",\"mergeStateStatus\":\""
+                + status + "\",\"autoMergeRequest\":" + (request == 0 ? "null"
+                : "{\"pullRequest\":{\"number\":" + request + "}}") + "}}";
+    }
+
+    private static PullStacks.Entry open(int number) {
+        return new PullStacks.Entry(number, "", "", "", true, false, false);
+    }
+
+    @Test
+    public void theStackAroundIt() {
+        AutoMerge auto = read("{\"number\":3,\"stack\":{\"entries\":{\"nodes\":[" + entry(1, "MERGED", "UNKNOWN", 3) + ","
+                + entry(2, "OPEN", "CLEAN", 3) + "," + entry(3, "OPEN", "BLOCKED", 3) + ","
+                + entry(4, "OPEN", "UNSTABLE", 0) + "]}}}");
+        assertEquals(java.util.Collections.singletonList(2), auto.covers);
+        assertTrue(auto.canMergeNow(java.util.Arrays.asList(open(2), open(4))));
+        assertFalse(auto.canMergeNow(java.util.Arrays.asList(open(2), open(3))));
+        assertFalse(auto.canMergeNow(new java.util.ArrayList<>()));
+    }
 }

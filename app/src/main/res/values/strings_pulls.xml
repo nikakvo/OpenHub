@@ -169,6 +169,7 @@
     <string name="pull_auto_merge_on">Auto-merge (%1$s) is on: GitHub merges by itself once the requirements are met.</string>
     <string name="pull_auto_merge_on_by">Auto-merge (%1$s) was turned on by %2$s: GitHub merges by itself once the requirements are met.</string>
     <string name="pull_auto_merge_from">It covers the stack up to #%1$d.</string>
+    <string name="pull_auto_merge_below">It also covers %1$s below it: GitHub merges them together when all are ready.</string>
     <string name="pull_auto_merge_header">GitHub merges this pull request by itself as soon as the requirements of the base branch are met.</string>
     <string name="pull_auto_merge_stack_title">Auto-merge %1$d stacked pull requests</string>
     <string name="pull_auto_merge_stack_header">GitHub merges %1$s into %2$s by itself, bottom first, once their requirements are met. GitHub writes the commit messages.</string>

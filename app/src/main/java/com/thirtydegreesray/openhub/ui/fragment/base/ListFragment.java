@@ -163,6 +163,13 @@ public abstract class ListFragment<A extends BaseAdapter>
         return 0;
     }
 
+    /** A row that comes back above the visible ones would stay out of sight. */
+    protected void rowBack(int position) {
+        boolean above = position <= getFirstVisiblePosition();
+        adapter.notifyItemInserted(position);
+        if (above) recyclerView.scrollToPosition(position);
+    }
+
     /** Long lists get a small arrow button that jumps back to the top. */
     private void updateScrollTopButton() {
         if (scrollTopBn == null) return;

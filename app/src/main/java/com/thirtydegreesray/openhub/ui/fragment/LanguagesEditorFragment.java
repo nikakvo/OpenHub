@@ -214,7 +214,7 @@ public class LanguagesEditorFragment extends PagedListFragment<TrendingLanguage,
                     if (getView() == null) return;
                     int at = Math.min(place, rows().size());
                     rows().add(at, language);
-                    adapter.notifyItemInserted(at);
+                    rowBack(at);
                 });
     }
 
