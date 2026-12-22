@@ -27,45 +27,36 @@
 
                 <LinearLayout
                     android:id="@+id/target_row"
-                    style="@style/FormChoiceRow"
+                    style="@style/FormChoiceStack"
                     android:visibility="gone">
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/new_pull_target"
-                        android:textSize="@dimen/text_normal"
-                        android:textColor="?android:textColorPrimary"/>
+                        style="@style/FormChoiceStackName"
+                        android:text="@string/new_pull_target"/>
                     <TextView
                         android:id="@+id/target_text"
-                        style="@style/FormChoiceValue"/>
+                        style="@style/FormChoiceStackValue"/>
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/base_row"
-                    style="@style/FormChoiceRow">
+                    style="@style/FormChoiceStack">
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/new_pull_base"
-                        android:textSize="@dimen/text_normal"
-                        android:textColor="?android:textColorPrimary"/>
+                        style="@style/FormChoiceStackName"
+                        android:text="@string/new_pull_base"/>
                     <TextView
                         android:id="@+id/base_text"
-                        style="@style/FormChoiceValue"/>
+                        style="@style/FormChoiceStackValue"/>
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/head_row"
-                    style="@style/FormChoiceRow">
+                    style="@style/FormChoiceStack">
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/new_pull_head"
-                        android:textSize="@dimen/text_normal"
-                        android:textColor="?android:textColorPrimary"/>
+                        style="@style/FormChoiceStackName"
+                        android:text="@string/new_pull_head"/>
                     <TextView
                         android:id="@+id/head_text"
-                        style="@style/FormChoiceValue"/>
+                        style="@style/FormChoiceStackValue"/>
                 </LinearLayout>
 
                 <TextView

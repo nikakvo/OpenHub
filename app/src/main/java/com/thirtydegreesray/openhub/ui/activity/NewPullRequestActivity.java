@@ -120,7 +120,8 @@ public class NewPullRequestActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         if (branchesStamp != 0 && RepoChanges.changedSince(branchesStamp)) {
-            if (head != null && head.equals(base)) head = null;
+            // in a fork both sides may have the same name, that is a choice and stays
+            if (!isCrossRepository() && head != null && head.equals(base)) head = null;
             load();
         }
     }

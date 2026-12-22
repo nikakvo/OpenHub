@@ -89,8 +89,6 @@
             android:paddingTop="@dimen/spacing_small"
             android:paddingBottom="@dimen/spacing_small"
             android:background="?attr/selectableItemBackground"
-            android:maxLines="1"
-            android:ellipsize="middle"
             android:textSize="@dimen/text_normal"
             android:textColor="?attr/colorAccent"/>
         <Button
