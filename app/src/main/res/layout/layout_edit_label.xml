@@ -16,7 +16,8 @@
         android:textColor="?title_color"
         android:padding="@dimen/spacing_normal"
         android:textSize="@dimen/text_large"
-        android:lines="1"
+        android:maxLines="1"
+                    android:ellipsize="end"
         android:textStyle="bold"/>
 
     <com.google.android.material.textfield.TextInputLayout

@@ -28,7 +28,6 @@
                     android:id="@+id/name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:lines="1"
                     android:textSize="@dimen/text_large"
                     android:textColor="?android:textColorPrimary"
                     android:text="Rays yu"
@@ -87,8 +86,7 @@
                     android:background="?android:selectableItemBackground"
                     android:drawablePadding="@dimen/spacing_large"
                     android:textSize="@dimen/text_small"
-                    android:textColor="?android:colorAccent"
-                    android:lines="1"/>
+                    android:textColor="?android:colorAccent"/>
 
             </LinearLayout>
 
@@ -134,12 +132,13 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:id="@+id/repos_num_text"
                     style="?look_number"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"/>
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"/>
 
                 <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:layout_width="wrap_content"
@@ -159,12 +158,13 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:id="@+id/followers_num_text"
                     style="?look_number"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"/>
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"/>
 
                 <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:layout_width="wrap_content"
@@ -184,12 +184,13 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:id="@+id/following_num_text"
                     style="?look_number"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"/>
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"/>
 
                 <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:layout_width="wrap_content"
@@ -209,12 +210,13 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:id="@+id/gists_num_text"
                     style="?look_number"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"/>
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"/>
 
                 <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:layout_width="wrap_content"

@@ -143,3 +143,9 @@ img {
 /* GitHub icons in its HTML (e.g. the camera in front of an attached video): the text colour;
    not only inside .markdown-body, a comment opened alone has no such wrapper */
 svg.octicon, .octicon { fill: currentColor; }
+
+/* a line of small text only (<br><sup>...</sup>) has a height of its own: with GitHub's 0 it lay
+   over the line above, because the page has no doctype. Other lines stay as high as they are */
+.markdown-body sup, .markdown-body sub { line-height: 1.9; }
+.markdown-body h1 sup, .markdown-body h2 sup, .markdown-body h3 sup, .markdown-body h4 sup, .markdown-body h5 sup, .markdown-body h6 sup,
+.markdown-body h1 sub, .markdown-body h2 sub, .markdown-body h3 sub, .markdown-body h4 sub, .markdown-body h5 sub, .markdown-body h6 sub { line-height: 1.6; }

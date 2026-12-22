@@ -65,50 +65,59 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:layout_marginTop="@dimen/spacing_small">
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/language_color"
-                android:layout_width="10dp"
-                android:layout_height="10dp"
-                android:layout_marginEnd="6dp"
-                android:importantForAccessibility="no"
-                app:srcCompat="@drawable/look_dot"/>
-            <TextView
-                android:id="@+id/tv_language"
+            <!-- as wide as its texts: a long language gives way (weight), the numbers stay whole -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="?android:textColorSecondary"
-                android:textSize="13sp"
-                android:layout_marginEnd="14dp"
-                android:maxLines="1"/>
-            <androidx.appcompat.widget.AppCompatImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:importantForAccessibility="no"
-                app:srcCompat="@drawable/ic_menu_star"
-                app:tint="?android:textColorSecondary"/>
-            <TextView
-                android:id="@+id/tv_star_num"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="?android:textColorSecondary"
-                android:textSize="13sp"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="14dp"
-                android:maxLines="1"/>
-            <androidx.appcompat.widget.AppCompatImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:importantForAccessibility="no"
-                app:srcCompat="@drawable/ic_fork"
-                app:tint="?android:textColorSecondary"/>
-            <TextView
-                android:id="@+id/tv_fork_num"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="?android:textColorSecondary"
-                android:textSize="13sp"
-                android:layout_marginStart="4dp"
-                android:maxLines="1"/>
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/language_color"
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:layout_marginEnd="6dp"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/look_dot"/>
+                <TextView
+                    android:id="@+id/tv_language"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="?android:textColorSecondary"
+                    android:textSize="13sp"
+                    android:layout_marginEnd="14dp"
+                    android:maxLines="1"
+                    android:ellipsize="end"/>
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_menu_star"
+                    app:tint="?android:textColorSecondary"/>
+                <TextView
+                    android:id="@+id/tv_star_num"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="?android:textColorSecondary"
+                    android:textSize="13sp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="14dp"
+                    android:maxLines="1"/>
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_fork"
+                    app:tint="?android:textColorSecondary"/>
+                <TextView
+                    android:id="@+id/tv_fork_num"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="?android:textColorSecondary"
+                    android:textSize="13sp"
+                    android:layout_marginStart="4dp"
+                    android:maxLines="1"/>
+            </LinearLayout>
             <TextView
                 android:id="@+id/tv_side"
                 android:layout_width="0dp"

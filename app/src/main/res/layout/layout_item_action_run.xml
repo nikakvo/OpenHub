@@ -63,6 +63,7 @@
                     android:layout_weight="1"
                     android:gravity="end"
                     android:maxLines="1"
+                    android:ellipsize="end"
                     android:textSize="@dimen/text_mini"
                     android:textColor="?android:textColorSecondary"/>
             </LinearLayout>
