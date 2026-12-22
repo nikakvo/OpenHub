@@ -26,6 +26,7 @@ import com.thirtydegreesray.openhub.common.GlideApp;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.AttachFlow;
 import com.thirtydegreesray.openhub.ui.widget.ComposeDialog;
+import com.thirtydegreesray.openhub.ui.widget.RepoLink;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
@@ -190,6 +191,10 @@ public class DiscussionActivity extends BaseActivity {
         title.setTextColor(primaryText());
         title.setPadding(dp(16), dp(12), dp(16), dp(4));
         content.addView(title);
+
+        TextView repository = (TextView) inflater.inflate(R.layout.layout_repo_link, content, false);
+        RepoLink.show(repository, owner, repo);
+        content.addView(repository);
 
         TextView meta = new TextView(this);
         StringBuilder m = new StringBuilder(Json.str(d, "category.name"));

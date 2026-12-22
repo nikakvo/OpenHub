@@ -38,6 +38,7 @@ import com.thirtydegreesray.openhub.ui.fragment.IssueTimelineFragment;
 import com.thirtydegreesray.openhub.ui.fragment.base.ListFragment;
 import com.thirtydegreesray.openhub.ui.widget.HeaderBelowToolbar;
 import com.thirtydegreesray.openhub.ui.widget.LoadFailed;
+import com.thirtydegreesray.openhub.ui.widget.RepoLink;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.SubIssuesBox;
 import com.thirtydegreesray.openhub.ui.widget.ZoomAbleFloatingActionButton;
@@ -383,27 +384,7 @@ public class IssueDetailActivity extends BaseActivity
 
     /** "owner/repo" above the issue state: a tap opens the repository (issue #19). */
     private void showRepository(@NonNull Issue issue) {
-        final String owner = issue.getRepoAuthorName();
-        final String repo = issue.getRepoName();
-        if (owner == null || repo == null || owner.isEmpty() || repo.isEmpty()) {
-            issueRepo.setVisibility(View.GONE);
-            return;
-        }
-        issueRepo.setText(owner.concat("/").concat(repo));
-        issueRepo.setContentDescription(getString(R.string.open_repository)
-                .concat(" ").concat(owner).concat("/").concat(repo));
-        issueRepo.setPaintFlags(issueRepo.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
-        android.graphics.drawable.Drawable icon = androidx.core.content.ContextCompat
-                .getDrawable(this, R.drawable.ic_menu_repo);
-        if (icon != null) {
-            icon = androidx.core.graphics.drawable.DrawableCompat.wrap(icon.mutate());
-            androidx.core.graphics.drawable.DrawableCompat.setTint(icon, issueRepo.getCurrentTextColor());
-            int size = Math.round(16 * getResources().getDisplayMetrics().density);
-            icon.setBounds(0, 0, size, size);
-            issueRepo.setCompoundDrawablesRelative(icon, null, null, null);
-        }
-        issueRepo.setVisibility(View.VISIBLE);
-        issueRepo.setOnClickListener(v -> RepositoryActivity.show(getActivity(), owner, repo));
+        RepoLink.show(issueRepo, issue.getRepoAuthorName(), issue.getRepoName());
     }
 
     /** The issue type and the issue field values shown in the first timeline item. */

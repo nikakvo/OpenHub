@@ -6,6 +6,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        android:id="@+id/action_open_repository"
+        android:title="@string/release_feed_open_repo"
+        app:showAsAction="never"/>
+
+    <item
         android:id="@+id/action_open_in_browser"
         android:title="@string/open_in_browser"
         android:icon="@drawable/ic_open_in_browser_title"

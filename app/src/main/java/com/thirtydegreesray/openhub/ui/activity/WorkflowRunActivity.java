@@ -32,6 +32,7 @@ import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.mvp.model.Artifact;
 import com.thirtydegreesray.openhub.mvp.model.ArtifactsResult;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
+import com.thirtydegreesray.openhub.ui.widget.RepoLink;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
 import com.thirtydegreesray.openhub.util.ActionsWatcher;
@@ -129,6 +130,7 @@ public class WorkflowRunActivity extends BaseActivity {
         super.initView(savedInstanceState);
         setToolbarBackEnable();
         setToolbarTitle(getString(R.string.actions), owner + "/" + repo);
+        RepoLink.show(findViewById(R.id.repo_link), owner, repo);
         refreshLayout.setColorSchemeColors(ViewUtils.getRefreshLayoutColors(this));
         refreshLayout.setOnRefreshListener(() -> { PullRefresh.freshFromNow(); load(true); });
         load(true);

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "owner/repo" on the page of a release, pull request, discussion or run: see RepoLink -->
+<TextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/repo_link"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/spacing_large"
+    android:layout_marginEnd="@dimen/spacing_large"
+    android:minHeight="40dp"
+    android:gravity="center_vertical"
+    android:drawablePadding="@dimen/spacing_mini"
+    android:textSize="@dimen/text_small"
+    android:textColor="?colorAccent"
+    android:background="?android:selectableItemBackground"/>

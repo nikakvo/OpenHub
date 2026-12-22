@@ -67,6 +67,8 @@
                         android:textColor="?android:textColorPrimary"
                         android:textIsSelectable="true"/>
 
+                    <include layout="@layout/layout_repo_link"/>
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -74,7 +76,7 @@
                         android:gravity="center_vertical"
                         android:layout_marginStart="@dimen/spacing_large"
                         android:layout_marginEnd="@dimen/spacing_large"
-                        android:layout_marginTop="@dimen/spacing_small">
+                        android:layout_marginTop="@dimen/spacing_mini">
                         <TextView
                             android:id="@+id/pr_state"
                             android:layout_width="wrap_content"

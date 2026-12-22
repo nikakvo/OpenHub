@@ -42,6 +42,7 @@ import com.thirtydegreesray.openhub.service.UploadService;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.DownloadSourceDialog;
 import com.thirtydegreesray.openhub.ui.widget.LoadFailed;
+import com.thirtydegreesray.openhub.ui.widget.RepoLink;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
 import com.thirtydegreesray.openhub.ui.widget.TextInputDialog;
@@ -501,6 +502,7 @@ public class ReleaseInfoActivity extends BaseActivity {
         String title = release == null ? tagName : release.getTagName();
         setToolbarTitle(title == null ? getString(R.string.latest_release) : title,
                 owner.concat("/").concat(repoName));
+        RepoLink.show(findViewById(R.id.repo_link), owner, repoName);
         downloadBn.setVisibility(View.GONE);
         setToolbarScrollAble(true);
         PullRefresh.wrap(scrollView, () -> {

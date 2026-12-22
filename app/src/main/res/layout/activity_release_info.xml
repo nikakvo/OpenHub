@@ -24,6 +24,14 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
+                    <include
+                        layout="@layout/layout_repo_link"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_normal"
+                        android:layout_marginEnd="@dimen/spacing_normal"
+                        android:layout_marginTop="@dimen/spacing_mini"/>
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -31,7 +39,7 @@
                         android:gravity="center_vertical"
                         android:layout_marginStart="@dimen/spacing_normal"
                         android:layout_marginEnd="@dimen/spacing_normal"
-                        android:layout_marginTop="@dimen/spacing_normal"
+                        android:layout_marginTop="@dimen/spacing_mini"
                         android:layout_marginBottom="@dimen/spacing_mini">
                         <com.thirtydegreesray.openhub.ui.widget.CircleImageView
                             android:id="@+id/user_avatar"

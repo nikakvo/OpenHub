@@ -276,7 +276,10 @@ public class CommitDetailActivity extends BaseActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
-        if (itemId == R.id.action_open_in_browser) {
+        if (itemId == R.id.action_open_repository) {
+            RepositoryActivity.show(getActivity(), user, repo);
+            return true;
+        } else if (itemId == R.id.action_open_in_browser) {
             AppOpener.openInCustomTabsOrBrowser(getActivity(), shown().getHtmlUrl());
             return true;
         } else if (itemId == R.id.action_share) {

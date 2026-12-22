@@ -41,6 +41,7 @@ import com.thirtydegreesray.openhub.http.RulesetService;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.AttachFlow;
 import com.thirtydegreesray.openhub.ui.widget.ComposeDialog;
+import com.thirtydegreesray.openhub.ui.widget.RepoLink;
 import com.thirtydegreesray.openhub.ui.widget.ReviewDialog;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView;
@@ -195,6 +196,7 @@ public class PullRequestActivity extends BaseActivity {
         super.initView(savedInstanceState);
         setToolbarBackEnable();
         setToolbarTitle(getString(R.string.pull_title_number, number), owner + "/" + repo);
+        RepoLink.show(findViewById(R.id.repo_link), owner, repo);
         tabNormalColor = tabConversation.getTextColors();
         showTab(tab);
         PullRefresh.wrap(conversationScroll, this::pullReload).follow(loader);
