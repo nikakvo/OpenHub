@@ -184,13 +184,13 @@
     </style>
     <style name="Look.Cards.Dark">
         <item name="look_chip">#3B4047</item>
-        <item name="android:textColorSecondary">#A9B1BA</item>
+        <item name="android:textColorSecondary">@color/look_dark_secondary</item>
     </style>
     <style name="Look.Cards.Light">
         <item name="look_elevation">1dp</item>
         <item name="look_chip">#E4E9EE</item>
         <item name="android:windowBackground">@color/look_light_window</item>
-        <item name="android:textColorSecondary">#59636E</item>
+        <item name="android:textColorSecondary">@color/look_light_secondary</item>
     </style>
 
     <!-- ==== Compact: thin lines, no cards ==== -->
@@ -217,21 +217,21 @@
         <item name="look_chip">#2B2F35</item>
         <item name="card_background">@color/look_compact_window</item>
         <item name="android:windowBackground">@color/look_compact_window</item>
-        <item name="android:textColorSecondary">#A9B1BA</item>
+        <item name="android:textColorSecondary">@color/look_dark_secondary</item>
     </style>
     <style name="Look.Compact.Amoled">
         <item name="look_stroke">#26282C</item>
         <item name="look_chip">#26282C</item>
         <item name="card_background">@android:color/black</item>
         <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:textColorSecondary">#A9B1BA</item>
+        <item name="android:textColorSecondary">@color/look_dark_secondary</item>
     </style>
     <style name="Look.Compact.Light">
         <item name="look_stroke">#DDE2E7</item>
         <item name="look_chip">#E9EDF1</item>
         <item name="card_background">@android:color/white</item>
         <item name="android:windowBackground">@android:color/white</item>
-        <item name="android:textColorSecondary">#59636E</item>
+        <item name="android:textColorSecondary">@color/look_light_secondary</item>
     </style>
 
     <!-- ==== Matrix: green on black, dark themes only ==== -->
@@ -246,12 +246,12 @@
         <item name="look_heading">@style/LookHeading.Matrix</item>
         <item name="look_mono">monospace</item>
         <item name="card_background">@color/look_matrix_card</item>
-        <item name="selected_color">#18301F</item>
+        <item name="selected_color">@color/look_matrix_selected</item>
         <item name="colorAccent">@color/look_matrix_accent</item>
-        <item name="colorPrimary">#0B120D</item>
+        <item name="colorPrimary">@color/look_matrix_primary</item>
         <item name="colorPrimaryDark">@android:color/black</item>
         <item name="android:windowBackground">@color/look_matrix_window</item>
-        <item name="android:textColorSecondary">#8FD9A8</item>
+        <item name="android:textColorSecondary">@color/look_matrix_secondary</item>
         <item name="alertDialogTheme">@style/DialogThemeMatrix</item>
         <item name="android:alertDialogTheme">@style/DialogThemeMatrix</item>
     </style>
@@ -260,6 +260,12 @@
         <item name="android:windowBackground">@color/look_matrix_card</item>
     </style>
 
+    <!-- Theme colors as resources: NavigationView looks up the id and fails on a plain #color. -->
+    <color name="look_dark_secondary">#A9B1BA</color>
+    <color name="look_light_secondary">#59636E</color>
+    <color name="look_matrix_secondary">#8FD9A8</color>
+    <color name="look_matrix_selected">#18301F</color>
+    <color name="look_matrix_primary">#0B120D</color>
     <color name="look_light_window">#EEF1F4</color>
     <color name="look_compact_window">#17191D</color>
     <color name="look_matrix_window">#070B08</color>
