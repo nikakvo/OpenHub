@@ -123,7 +123,7 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
                     .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
                     .into(userAvatar);
         } else {
-            userAvatar.setImageResource(R.drawable.ic_question);
+            userAvatar.setImageDrawable(null); // no GitHub account: the neutral person
         }
         String commitDateStr = getString(R.string.committed).concat(" ").concat(
                 StringUtils.getNewsTimeStr(getActivity(), commit.getCommit().getAuthor().getDate()));

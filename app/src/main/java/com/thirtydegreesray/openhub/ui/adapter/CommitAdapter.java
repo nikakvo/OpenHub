@@ -53,7 +53,9 @@ public class CommitAdapter extends BaseAdapter<CommitAdapter.ViewHolder, RepoCom
                     .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
                     .into(holder.userAvatar);
         } else {
-            holder.userAvatar.setImageResource(R.drawable.ic_question);
+            // no GitHub account: the neutral person, not a picture still loading for an earlier row
+            GlideApp.with(fragment).clear(holder.userAvatar);
+            holder.userAvatar.setImageDrawable(null);
         }
 
         holder.userName.setText(model.getAuthor() == null ?
