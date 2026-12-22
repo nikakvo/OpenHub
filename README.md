@@ -16,6 +16,25 @@ This is a modernized fork of [OpenHub](https://github.com/ThirtyDegreesRay/OpenH
 [**yxj-github-437**](https://github.com/yxj-github-437/OpenHub). All credit for the original
 app goes to them; see [Credits](#credits).
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="art/repository.png" width="160" alt="Repository, list style Matrix"><br><sub>Repository, list style Matrix</sub></td>
+    <td align="center"><img src="art/profile.png" width="160" alt="Profile with contributions"><br><sub>Profile with contributions</sub></td>
+    <td align="center"><img src="art/releases.png" width="160" alt="Releases with downloads"><br><sub>Releases with downloads</sub></td>
+    <td align="center"><img src="art/pull-request.png" width="160" alt="Pull request"><br><sub>Pull request</sub></td>
+    <td align="center"><img src="art/issue.png" width="160" alt="Issue"><br><sub>Issue</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="art/code.png" width="160" alt="Code"><br><sub>Code</sub></td>
+    <td align="center"><img src="art/actions.png" width="160" alt="Workflow run"><br><sub>Workflow run</sub></td>
+    <td align="center"><img src="art/menu.png" width="160" alt="Side menu"><br><sub>Side menu</sub></td>
+    <td align="center"><img src="art/repository-cards.png" width="160" alt="Repository, list style Cards"><br><sub>Repository, list style Cards</sub></td>
+    <td align="center"><img src="art/repositories-light.png" width="160" alt="Light theme"><br><sub>Light theme</sub></td>
+  </tr>
+</table>
+
 ## Compared with the original OpenHub
 
 * **Android 17 ready**: targets API 37, edge-to-edge, predictive back gesture.
