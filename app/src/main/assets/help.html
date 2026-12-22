@@ -40,7 +40,9 @@
   .toc-title { font-size: 10px; margin-bottom: 6px; }
   .toc a { display: flex; font-family: var(--mono); font-size: 13px; padding: 4px 0; border-bottom: 1px dashed var(--border); }
   .toc a:last-child { border-bottom: none; }
-  .toc a span { color: var(--dim); flex: none; min-width: 1.9em; padding-right: .7em; }
+  .toc a span { color: var(--dim); flex: none; padding-right: 9px; }
+  /* 1 to 9: a blank as wide as a digit. The text zoom of the phone makes letters bigger, not em lengths. */
+  .toc a:nth-child(-n+10) span::after { content: '\00a0'; }
 
   .sec-title { font-size: 11px; padding: 26px 16px 8px; }
   .sec-title::before { content: '// '; color: var(--acc); }
@@ -60,6 +62,13 @@
   tr:last-child td { border-bottom: none; }
   td:first-child { color: var(--hi); font-weight: 600; padding-right: 12px; min-width: 110px; }
   td:first-child > code { white-space: nowrap; }
+  /* the text is so big that two columns find no room: one below the other */
+  .big .tiles { grid-template-columns: 1fr; }
+  .big table, .big tbody, .big tr, .big td { display: block; }
+  .big th { display: none; }
+  .big td { padding-right: 0; overflow-wrap: anywhere; }
+  .big td:first-child > code { white-space: normal; }
+  .big td:first-child { padding-right: 0; padding-bottom: 0; border-bottom: none; }
 
   .pill { display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .5px; padding: 1px 8px; border-radius: 10px; border: 1px solid; white-space: nowrap; vertical-align: 1px; }
   .p-green { color: var(--green); border-color: var(--green); } .p-purple { color: var(--purple); border-color: var(--purple); }
@@ -939,6 +948,17 @@
   if (document.documentElement.classList.contains('matrix')) {
     document.getElementById('q').placeholder = 'search: merge, token';
   }
+  function fitColumns() {
+    var root = document.documentElement;
+    root.classList.remove('big');
+    var wide = root.clientWidth > 0 && root.scrollWidth > root.clientWidth;
+    document.querySelectorAll('.tw').forEach(function (t) { if (t.scrollWidth > t.clientWidth + 1) wide = true; });
+    root.classList.toggle('big', wide);
+  }
+  fitColumns();
+  window.addEventListener('load', fitColumns);
+  window.addEventListener('resize', fitColumns);
+
   // jump links scroll inside the page (the page is loaded from text, not a file)
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
