@@ -2,11 +2,12 @@ package com.thirtydegreesray.openhub.ui.adapter;
 
 import android.app.Activity;
 import android.content.Context;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
@@ -17,8 +18,6 @@ import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
-
-import javax.inject.Inject;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 
 
@@ -30,7 +29,6 @@ public class IssuesAdapter extends BaseAdapter<IssuesAdapter.ViewHolder, Issue> 
 
     private boolean isUserIssues = false;
 
-    @Inject
     public IssuesAdapter(Context context, BaseFragment fragment) {
         super(context, fragment);
     }

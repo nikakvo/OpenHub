@@ -5,11 +5,13 @@ package com.thirtydegreesray.openhub.ui.adapter;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.AppCompatImageView;
-import androidx.recyclerview.widget.RecyclerView;
 import android.view.View;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.widget.AppCompatImageView;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
@@ -20,8 +22,8 @@ import com.thirtydegreesray.openhub.ui.activity.ProfileActivity;
 import com.thirtydegreesray.openhub.ui.activity.RepositoryActivity;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
-import com.thirtydegreesray.openhub.ui.adapter.base.DoubleTypesModel;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
+import com.thirtydegreesray.openhub.ui.widget.CircleImageView;
 import com.thirtydegreesray.openhub.ui.widget.ToastAbleImageButton;
 import com.thirtydegreesray.openhub.util.NotificationLinks;
 import com.thirtydegreesray.openhub.util.PrefUtils;
@@ -29,20 +31,22 @@ import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.WindowUtil;
 
-import javax.inject.Inject;
-
-import com.thirtydegreesray.openhub.ui.widget.CircleImageView;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Created by ThirtyDegreesRay on 2017/11/6 20:05:32
  */
 
-public class NotificationsAdapter extends BaseAdapter<BaseViewHolder,
-        DoubleTypesModel<Repository, Notification>> {
+public class NotificationsAdapter extends BaseAdapter<BaseViewHolder, Notification> {
+
+    /** What is drawn: a {@link Repository}, then its {@link Notification}s, and so on. */
+    private final List<Object> rows = new ArrayList<>();
 
     private NotificationAdapterListener listener;
 
-    @Inject
     public NotificationsAdapter(Context context, BaseFragment fragment) {
         super(context, fragment);
     }
@@ -71,7 +75,45 @@ public class NotificationsAdapter extends BaseAdapter<BaseViewHolder,
 
     @Override
     public int getItemViewType(int position) {
-        return data.get(position).getTypePosition();
+        return rows.get(position) instanceof Repository ? 0 : 1;
+    }
+
+    @Override
+    public int getItemCount() {
+        return rows.size();
+    }
+
+    @Override
+    public void setData(ArrayList<Notification> data) {
+        super.setData(data);
+        group();
+    }
+
+    /** The notifications under their repositories; again after one was added or taken away. */
+    public void group() {
+        Map<String, List<Notification>> groups = new LinkedHashMap<>();
+        for (Notification notification : data) {
+            groups.computeIfAbsent(notification.getRepository().getFullName(), name -> new ArrayList<>())
+                    .add(notification);
+        }
+        rows.clear();
+        for (List<Notification> group : groups.values()) {
+            rows.add(group.get(0).getRepository());
+            rows.addAll(group);
+        }
+    }
+
+    /** Null for the row of a repository. */
+    @Nullable
+    public Notification notification(int position) {
+        Object row = rows.get(position);
+        return row instanceof Notification ? (Notification) row : null;
+    }
+
+    @NonNull
+    public Repository repository(int position) {
+        Object row = rows.get(position);
+        return row instanceof Repository ? (Repository) row : ((Notification) row).getRepository();
     }
 
     @Override
@@ -79,7 +121,7 @@ public class NotificationsAdapter extends BaseAdapter<BaseViewHolder,
         super.onBindViewHolder(viewHolder, position);
         if(viewHolder instanceof RepoViewHolder){
             RepoViewHolder holder = (RepoViewHolder) viewHolder;
-            Repository model = data.get(position).getM1();
+            Repository model = repository(position);
             holder.repoName.setText(model.getFullName());
             GlideApp.with(fragment)
                     .load(model.getOwner().getAvatarUrl())
@@ -87,7 +129,7 @@ public class NotificationsAdapter extends BaseAdapter<BaseViewHolder,
                     .into(holder.userAvatar);
         } else {
             NotificationViewHolder holder = (NotificationViewHolder) viewHolder;
-            Notification model = data.get(position).getM2();
+            Notification model = (Notification) rows.get(position);
             holder.title.setText(model.getSubject() == null ? "" : model.getSubject().getTitle());
             if(model.isUnread()){
                 holder.status.setVisibility(View.VISIBLE);
@@ -184,12 +226,12 @@ public class NotificationsAdapter extends BaseAdapter<BaseViewHolder,
 
         public void onMarkAsReadClicked() {
             if(getBindingAdapterPosition() != RecyclerView.NO_POSITION) {
-                listener.onRepoMarkAsReadClicked(data.get(getBindingAdapterPosition()).getM1());
+                listener.onRepoMarkAsReadClicked(getRepository());
             }
         }
 
         private Repository getRepository(){
-            return data.get(getBindingAdapterPosition()).getM1();
+            return repository(getBindingAdapterPosition());
         }
 
 

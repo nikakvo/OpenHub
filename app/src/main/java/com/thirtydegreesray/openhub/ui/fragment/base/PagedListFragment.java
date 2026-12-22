@@ -9,27 +9,20 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.http.GitHubApi;
-import com.thirtydegreesray.openhub.http.error.HttpError;
-import com.thirtydegreesray.openhub.http.error.HttpErrorCode;
+import com.thirtydegreesray.openhub.http.Loads;
 import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
-import com.thirtydegreesray.openhub.http.error.UnauthorizedError;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseAdapter;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.NetHelper;
-import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.state.DataAutoAccess;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Observable;
-import io.reactivex.rxjava3.core.ObservableEmitter;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -53,6 +46,12 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
     @Nullable private ArrayList<T> items;
     /** The last page that came. */
     private int lastPage = 1;
+    /** GitHub has more pages. */
+    private boolean more;
+    /** Rows of the last answer, and of all pages since the user asked for more. */
+    private int added;
+    private int gained;
+    private int extraPages;
     /** False while the first page is asked for: its rows are not GitHub's answer of now yet. */
     private boolean settled;
     /** The first load was started (a page of a pager waits until it is shown). */
@@ -64,7 +63,12 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
     public static final class Kept extends ViewModel {
         @Nullable private ArrayList<?> items;
         private int lastPage;
+        private boolean more;
     }
+
+    /** Rows a load should bring, or the list might not even fill the screen. */
+    private static final int MIN_ROWS = 10;
+    private static final int MAX_EXTRA_PAGES = 20;
 
     @NonNull
     protected abstract A createAdapter();
@@ -111,6 +115,7 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
         if (kept.items == null) return;
         items = (ArrayList<T>) kept.items;
         lastPage = kept.lastPage;
+        more = kept.more;
         kept.items = null;
         settled = true;
         started = true;
@@ -122,22 +127,25 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         Kept kept = new ViewModelProvider(this).get(Kept.class);
-        kept.items = settled ? items : null;
+        // nothing found so far, but pages left: it starts again
+        kept.items = settled && items != null && !(items.isEmpty() && more) ? items : null;
         kept.lastPage = lastPage;
+        kept.more = more;
     }
 
     @Override
     protected void initFragment(Bundle savedInstanceState) {
         super.initFragment(savedInstanceState);
         setLoadMoreEnable(paged());
+        setAutoJudgeCanLoadMoreEnable(false); // GitHub says itself whether there are more pages
+        setCanLoadMore(more);
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         if (items != null) {
-            hideLoading();
-            postNotifyDataSetChanged();
+            showRows();
         }
         loadWhenShown();
     }
@@ -152,7 +160,7 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
         if (started || getView() == null || !ready() || isPagerFragment() && !isFragmentShowed()) return;
         started = true;
         resetPages();
-        load(1, false);
+        begin(1, false);
     }
 
     /** What is listed has changed (another branch, another search): load it from the start. */
@@ -164,82 +172,85 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
 
     @Override
     protected void onReLoadData() {
-        load(1, true);
+        begin(1, true);
     }
 
     @Override
     protected void onLoadMore(int page) {
         super.onLoadMore(page);
-        load(page, false);
+        begin(page, false);
+    }
+
+    /** The first page again from GitHub, e.g. after a change that adds rows elsewhere. */
+    protected void reload() {
+        resetPages();
+        begin(1, true);
+    }
+
+    private void begin(int page, boolean reload) {
+        gained = 0;
+        extraPages = 0;
+        load(page, reload);
     }
 
     private void load(int page, boolean reload) {
         if (loading != null) loading.dispose();
         showLoading();
         if (page == 1) settled = false;
-        boolean cacheFirst = page == 1 && !reload && PrefUtils.isCacheFirstEnable();
-        loading = Observable.<ArrayList<T>>create(emitter -> fetch(emitter, page, cacheFirst))
-                .subscribeOn(Schedulers.io())
-                // true: the kept rows are shown before a failure that comes right behind them
-                .observeOn(AndroidSchedulers.mainThread(), true)
-                .subscribe(rows -> show(page, rows), error -> failed(page, error), () -> settled = true);
+        else beforeNextPage();
+        loading = Loads.of(forceNetwork -> request(forceNetwork, page), page == 1 && !reload)
+                .subscribe(answer -> show(page, answer), error -> failed(page, error), () -> loaded(page));
     }
 
-    /** In the background: a kept first page at once, then GitHub's answer of now. */
-    private void fetch(@NonNull ObservableEmitter<ArrayList<T>> emitter, int page, boolean cacheFirst) {
-        try {
-            if (cacheFirst) {
-                Response<ArrayList<T>> answer = answer(false, page);
-                boolean kept = answer.raw().networkResponse() == null;
-                if (!kept || !NetHelper.INSTANCE.getNetEnabled()) {
-                    emitter.onNext(body(answer));
-                    emitter.onComplete();
-                    return;
-                }
-                if (answer.isSuccessful()) emitter.onNext(body(answer));
-            }
-            emitter.onNext(body(answer(true, page)));
-            emitter.onComplete();
-        } catch (Exception e) {
-            emitter.tryOnError(e); // nobody listens any more when the screen is closed
-        }
-    }
-
-    @NonNull
-    private Response<ArrayList<T>> answer(boolean forceNetwork, int page) throws IOException {
-        try {
-            return request(forceNetwork, page).blockingFirst();
-        } catch (RuntimeException e) {
-            if (e.getCause() instanceof IOException) throw (IOException) e.getCause();
-            throw e;
-        }
-    }
-
-    @NonNull
-    private static <T> ArrayList<T> body(@NonNull Response<ArrayList<T>> answer) throws Exception {
-        if (answer.isSuccessful()) {
-            ArrayList<T> body = answer.body();
-            return body == null ? new ArrayList<>() : body;
-        }
-        switch (answer.code()) {
-            case 401: throw new UnauthorizedError();
-            case 404: throw new HttpPageNoFoundError();
-            case 504: throw new HttpError(HttpErrorCode.NO_CACHE_AND_NETWORK);
-            default: throw new GitHubApi.ApiException(answer.code(), GitHubApi.errorMessage(answer));
-        }
-    }
-
-    private void show(int page, @NonNull ArrayList<T> rows) {
-        hideLoading();
-        if (page > 1 && rows.isEmpty()) {
-            setCanLoadMore(false);
-            return;
-        }
+    private void show(int page, @NonNull Response<ArrayList<T>> answer) {
+        ArrayList<T> got = answer.body() == null ? new ArrayList<>() : answer.body();
+        ArrayList<T> rows = prepare(page, got);
         if (page == 1 || items == null) items = new ArrayList<>(rows);
         else items.addAll(rows);
+        added = rows.size();
         lastPage = page;
+        setMore(paged() && Loads.hasNextPage(answer));
         adapter.setData(items);
+        // nothing for this list on GitHub's first pages: not "empty" while there are more
+        if (!items.isEmpty() || !more) showRows();
+    }
+
+    private void showRows() {
+        hideLoading();
         postNotifyDataSetChanged();
+        rowsShown();
+    }
+
+    /** A page that gave hardly any row (the rest is not for this list): the next one at once. */
+    private void loaded(int page) {
+        settled = true;
+        gained += added;
+        if (more && gained < MIN_ROWS && extraPages < MAX_EXTRA_PAGES) {
+            extraPages++;
+            restorePages(page + 1);
+            load(page + 1, false);
+        } else if (items.isEmpty() && more) {
+            showRows(); // enough pages read for nothing
+        }
+    }
+
+    protected void setMore(boolean more) {
+        this.more = more;
+        setCanLoadMore(more);
+    }
+
+    /** The rows of a page that belong into the list; a page may also bring rows of its own. */
+    @NonNull
+    protected ArrayList<T> prepare(int page, @NonNull ArrayList<T> rows) {
+        return rows;
+    }
+
+    /** Before a further page is asked for. */
+    protected void beforeNextPage() {
+    }
+
+    /** The rows on the screen are other ones now. */
+    protected void rowsShown() {
     }
 
     private void failed(int page, @NonNull Throwable error) {
@@ -252,8 +263,14 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
 
     /** The first load failed and there is nothing to show. A 404 is an empty list. */
     protected void showFailure(@NonNull Throwable error) {
-        if (error instanceof HttpPageNoFoundError) show(1, new ArrayList<>());
-        else showLoadError(ErrorTexts.of(error));
+        if (!(error instanceof HttpPageNoFoundError)) {
+            showLoadError(ErrorTexts.of(error));
+            return;
+        }
+        setMore(false);
+        items = new ArrayList<>(prepare(1, new ArrayList<>()));
+        adapter.setData(items);
+        showRows();
     }
 
     /** The rows on the screen; changes are followed by a notify call of the adapter. */
@@ -271,6 +288,12 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
      * GitHub accepted it; otherwise GitHub's explanation is shown and the list stays.
      */
     protected <R> void perform(@NonNull Callable<R> work, @NonNull Consumer<R> done) {
+        perform(work, done, error -> { });
+    }
+
+    /** @param failed runs after the message, e.g. to give a text back that was not saved */
+    protected <R> void perform(@NonNull Callable<R> work, @NonNull Consumer<R> done,
+                               @NonNull Consumer<Throwable> failed) {
         refreshLayout.setRefreshing(true);
         actions.add(Single.fromCallable(work)
                 .subscribeOn(Schedulers.io())
@@ -278,7 +301,10 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
                 .doFinally(() -> {
                     if (refreshLayout != null) refreshLayout.setRefreshing(false);
                 })
-                .subscribe(done, error -> showErrorToast(ErrorTexts.of(error))));
+                .subscribe(done, error -> {
+                    showErrorToast(ErrorTexts.of(error));
+                    failed.accept(error);
+                }));
     }
 
     /** The list inside another answer (a search result, a comparison). */

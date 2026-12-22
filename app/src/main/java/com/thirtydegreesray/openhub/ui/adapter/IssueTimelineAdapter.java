@@ -1,15 +1,16 @@
 package com.thirtydegreesray.openhub.ui.adapter;
 
-import androidx.core.content.ContextCompat;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 import android.text.SpannableStringBuilder;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
@@ -20,19 +21,16 @@ import com.thirtydegreesray.openhub.ui.adapter.base.BaseAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.ui.widget.CircleBackgroundImageView;
+import com.thirtydegreesray.openhub.ui.widget.CircleImageView;
 import com.thirtydegreesray.openhub.ui.widget.IssueLabelSpan;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
-import com.thirtydegreesray.openhub.util.richtext.RichDoc;
-import com.thirtydegreesray.openhub.util.richtext.RichText;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.WindowUtil;
+import com.thirtydegreesray.openhub.util.richtext.RichDoc;
+import com.thirtydegreesray.openhub.util.richtext.RichText;
 
 import java.util.ArrayList;
-
-import javax.inject.Inject;
-
-import com.thirtydegreesray.openhub.ui.widget.CircleImageView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/9/27 16:06:43
@@ -64,7 +62,6 @@ public class IssueTimelineAdapter extends BaseAdapter<BaseViewHolder, IssueEvent
                         }
                     });
 
-    @Inject
     public IssueTimelineAdapter(Context context, BaseFragment fragment) {
         super(context, fragment);
     }

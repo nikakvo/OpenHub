@@ -2,57 +2,54 @@
 
 package com.thirtydegreesray.openhub.ui.activity;
 
-import androidx.appcompat.app.AlertDialog;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.thirtydegreesray.openhub.http.GitHubApi;
-import com.thirtydegreesray.openhub.http.IssueService;
-import com.thirtydegreesray.openhub.mvp.model.Milestone;
-import com.thirtydegreesray.openhub.mvp.model.User;
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.util.ErrorTexts;
-import com.thirtydegreesray.openhub.util.IssueTemplates;
-import com.thirtydegreesray.openhub.util.Json;
-import java.util.List;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
+import androidx.annotation.NonNull;
+
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.IssueService;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerActivityComponent;
-import com.thirtydegreesray.openhub.inject.module.ActivityModule;
-import com.thirtydegreesray.openhub.mvp.contract.IEditIssueContract;
+import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.Issue;
 import com.thirtydegreesray.openhub.mvp.model.Label;
-import com.thirtydegreesray.openhub.mvp.presenter.EditIssuePresenter;
+import com.thirtydegreesray.openhub.mvp.model.Milestone;
+import com.thirtydegreesray.openhub.mvp.model.User;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.AttachFlow;
 import com.thirtydegreesray.openhub.ui.widget.ChooseLabelsDialog;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.Attachments;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.IssueTemplates;
+import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * Created by ThirtyDegreesRay on 2017/10/13 17:37:35
  */
 
-public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
-        implements IEditIssueContract.View, ChooseLabelsDialog.ChooseLabelsListener {
+public class EditIssueActivity extends BaseActivity<IBaseContract.Presenter>
+        implements ChooseLabelsDialog.ChooseLabelsListener {
 
     TextInputEditText titleEdit;
     TextInputLayout titleLayout;
@@ -88,17 +85,20 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
         commentEdit.setSelection(Math.min(insertion.cursor, commentEdit.length()));
         commentEdit.requestFocus();
     });
+    @AutoAccess String userId;
+    @AutoAccess String repoName;
+    /** What is being written; the texts come from the fields when it is sent. */
+    @AutoAccess Issue issue = new Issue();
+    @AutoAccess boolean addMode;
+    /** the user may set labels, assignees and the milestone (triage, write or admin) */
+    @AutoAccess boolean canEditMeta;
+
     @AutoAccess String titleEditStr;
     @AutoAccess String commentEditStr;
 
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
-        DaggerActivityComponent.builder()
-                .appComponent(appComponent)
-                .activityModule(new ActivityModule(getActivity()))
-                .build()
-                .inject(this);
     }
 
     @Override
@@ -116,7 +116,7 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
     public boolean onOptionsItemSelected(MenuItem item) {
         if(item.getItemId() == R.id.action_commit){
             if(checkForCommit())
-                mPresenter.commitIssue(titleEdit.getText().toString(), commentEdit.getText().toString());
+                send(titleEdit.getText().toString(), commentEdit.getText().toString());
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -126,39 +126,39 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
         setToolbarBackEnable();
-        setToolbarTitle(mPresenter.isAddMode() ? getString(R.string.create_issue) : getString(R.string.edit_issue));
-        titleEdit.setText(mPresenter.getIssueTitle());
-        commentEdit.setText(mPresenter.getIssueComment());
+        setToolbarTitle(addMode ? getString(R.string.create_issue) : getString(R.string.edit_issue));
+        titleEdit.setText(issue.getTitle());
+        commentEdit.setText(issue.getBody());
         titleEdit.setSelection(titleEdit.length());
         commentEdit.setSelection(commentEdit.length());
-        attachFlow.setRepository(mPresenter.getRepoOwner(), mPresenter.getRepoName(), attachWebUrl());
+        attachFlow.setRepository(repoOwner(), repo(), attachWebUrl());
         findViewById(R.id.attach_bn).setVisibility(attachFlow.isAvailable() ? View.VISIBLE : View.GONE);
 
-        boolean isOwner = AppData.INSTANCE.getLoggedUser().getLogin().equals(mPresenter.getRepoOwner());
-        if (isOwner) mPresenter.setCanEditMeta(true);
+        boolean isOwner = AppData.INSTANCE.getLoggedUser().getLogin().equals(repoOwner());
+        if (isOwner) canEditMeta = true;
         updateMeta();
         // collaborators with triage or write access may set them too
         background(() -> GitHubApi.call(GitHubApi.service(IssueService.class)
-                .getRepoJson(mPresenter.getRepoOwner(), mPresenter.getRepoName())), repo -> {
+                .getRepoJson(repoOwner(), repo())), repo -> {
             boolean can = Json.bool(repo, "permissions.admin") || Json.bool(repo, "permissions.maintain")
                     || Json.bool(repo, "permissions.push") || Json.bool(repo, "permissions.triage");
-            if (can != mPresenter.isCanEditMeta()) {
-                mPresenter.setCanEditMeta(can);
+            if (can != canEditMeta) {
+                canEditMeta = can;
                 updateMeta();
             }
         }, false);
 
-        boolean empty = StringUtils.isBlank(mPresenter.getIssueTitle()) && StringUtils.isBlank(mPresenter.getIssueComment());
-        if (mPresenter.isAddMode() && savedInstanceState == null && empty) loadTemplates();
+        boolean empty = StringUtils.isBlank(issue.getTitle()) && StringUtils.isBlank(issue.getBody());
+        if (addMode && savedInstanceState == null && empty) loadTemplates();
     }
 
     /** The page on github.com where files can be attached by hand. */
     private String attachWebUrl() {
-        if (!mPresenter.isAddMode() && mPresenter.getIssue() != null
-                && !StringUtils.isBlank(mPresenter.getIssue().getHtmlUrl())) {
-            return mPresenter.getIssue().getHtmlUrl();
+        if (!addMode && issue != null
+                && !StringUtils.isBlank(issue.getHtmlUrl())) {
+            return issue.getHtmlUrl();
         }
-        return "https://github.com/" + mPresenter.getRepoOwner() + "/" + mPresenter.getRepoName() + "/issues/new";
+        return "https://github.com/" + repoOwner() + "/" + repo() + "/issues/new";
     }
 
     @Override
@@ -169,7 +169,7 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
     }
 
     private void updateMeta() {
-        metaSection.setVisibility(mPresenter.isCanEditMeta() ? View.VISIBLE : View.GONE);
+        metaSection.setVisibility(canEditMeta ? View.VISIBLE : View.GONE);
         setLabelsText();
         setAssigneesText();
         setMilestoneText();
@@ -177,8 +177,8 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
 
     private void setAssigneesText() {
         StringBuilder text = new StringBuilder();
-        if (mPresenter.getIssue().getAssignees() != null) {
-            for (User user : mPresenter.getIssue().getAssignees()) {
+        if (issue.getAssignees() != null) {
+            for (User user : issue.getAssignees()) {
                 if (text.length() > 0) text.append(", ");
                 text.append(user.getLogin());
             }
@@ -187,7 +187,7 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
     }
 
     private void setMilestoneText() {
-        Milestone milestone = mPresenter.getIssue().getMilestone();
+        Milestone milestone = issue.getMilestone();
         milestoneText.setText(milestone == null ? "" : milestone.getTitle());
     }
 
@@ -197,7 +197,7 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
 
     private void pickAssignees() {
         background(() -> GitHubApi.call(GitHubApi.service(IssueService.class)
-                .getAssignees(mPresenter.getRepoOwner(), mPresenter.getRepoName())), array -> {
+                .getAssignees(repoOwner(), repo())), array -> {
             List<String> logins = new ArrayList<>();
             List<String> avatars = new ArrayList<>();
             for (JsonElement element : array) {
@@ -209,7 +209,7 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
                 return;
             }
             boolean[] checked = new boolean[logins.size()];
-            ArrayList<User> current = mPresenter.getIssue().getAssignees();
+            ArrayList<User> current = issue.getAssignees();
             for (int i = 0; i < logins.size(); i++) {
                 if (current == null) break;
                 for (User user : current) if (logins.get(i).equalsIgnoreCase(user.getLogin())) checked[i] = true;
@@ -231,7 +231,7 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
                             showWarningToast(getString(R.string.issue_assignees_max));
                             return;
                         }
-                        mPresenter.getIssue().setAssignees(chosen);
+                        issue.setAssignees(chosen);
                         setAssigneesText();
                     })
                     .setNegativeButton(R.string.cancel, null)
@@ -241,7 +241,7 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
 
     private void pickMilestone() {
         background(() -> GitHubApi.call(GitHubApi.service(IssueService.class)
-                .getOpenMilestones(mPresenter.getRepoOwner(), mPresenter.getRepoName())), array -> {
+                .getOpenMilestones(repoOwner(), repo())), array -> {
             List<JsonObject> milestones = new ArrayList<>();
             for (JsonElement element : array) milestones.add(element.getAsJsonObject());
             if (milestones.isEmpty()) {
@@ -250,7 +250,7 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
             }
             CharSequence[] items = new CharSequence[milestones.size() + 1];
             items[0] = getString(R.string.issue_milestone_none);
-            Milestone current = mPresenter.getIssue().getMilestone();
+            Milestone current = issue.getMilestone();
             int selected = 0;
             for (int i = 0; i < milestones.size(); i++) {
                 JsonObject m = milestones.get(i);
@@ -261,13 +261,13 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
                     .setTitle(R.string.issue_milestone)
                     .setSingleChoiceItems(items, selected, (d, which) -> {
                         if (which == 0) {
-                            mPresenter.getIssue().setMilestone(null);
+                            issue.setMilestone(null);
                         } else {
                             JsonObject m = milestones.get(which - 1);
                             Milestone milestone = new Milestone();
                             milestone.setNumber(Json.integer(m, "number"));
                             milestone.setTitle(Json.str(m, "title"));
-                            mPresenter.getIssue().setMilestone(milestone);
+                            issue.setMilestone(milestone);
                         }
                         setMilestoneText();
                         d.dismiss();
@@ -282,8 +282,8 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
     // ---------------------------------------------------------------------------------
 
     private void loadTemplates() {
-        String owner = mPresenter.getRepoOwner();
-        String repo = mPresenter.getRepoName();
+        String owner = repoOwner();
+        String repo = repo();
         background(() -> IssueTemplates.load(owner, repo), templates -> {
             if (templates.isEmpty() || isFinishing()) return;
             CharSequence[] items = new CharSequence[templates.size() + 1];
@@ -316,7 +316,7 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
             titleEdit.setSelection(titleEdit.length());
         }
         commentEdit.setText(template.body);
-        if (!mPresenter.isCanEditMeta()) return;
+        if (!canEditMeta) return;
         if (!template.assignees.isEmpty()) {
             ArrayList<User> users = new ArrayList<>();
             for (String login : template.assignees) {
@@ -324,13 +324,13 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
                 user.setLogin(login);
                 users.add(user);
             }
-            mPresenter.getIssue().setAssignees(users);
+            issue.setAssignees(users);
             setAssigneesText();
         }
         if (template.labels.isEmpty()) return;
         // the labels' colors and ids come from the repository
         background(() -> GitHubApi.call(GitHubApi.service(IssueService.class)
-                .getAllLabels(mPresenter.getRepoOwner(), mPresenter.getRepoName())), array -> {
+                .getAllLabels(repoOwner(), repo())), array -> {
             ArrayList<Label> labels = new ArrayList<>();
             for (String name : template.labels) {
                 for (JsonElement element : array) {
@@ -343,7 +343,7 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
                     labels.add(label);
                 }
             }
-            mPresenter.getIssue().setLabels(labels);
+            issue.setLabels(labels);
             setLabelsText();
         }, false);
     }
@@ -372,9 +372,53 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
                 }));
     }
 
-    @Override
-    public void showNewIssue(@NonNull Issue issue) {
-        showSuccessToast(mPresenter.isAddMode() ? getString(R.string.create_issue_success) :
+    /** Labels and assignees by name, the milestone by number; null removes it. */
+    private void send(@NonNull String title, @NonNull String comment) {
+        issue.setTitle(title);
+        issue.setBody(comment);
+        JsonObject json = new JsonObject();
+        json.addProperty("title", title);
+        json.addProperty("body", comment);
+        if (canEditMeta) {
+            JsonArray labels = new JsonArray();
+            if (issue.getLabels() != null) for (Label label : issue.getLabels()) labels.add(label.getName());
+            json.add("labels", labels);
+            JsonArray assignees = new JsonArray();
+            if (issue.getAssignees() != null) for (User user : issue.getAssignees()) assignees.add(user.getLogin());
+            json.add("assignees", assignees);
+            if (issue.getMilestone() != null) json.addProperty("milestone", issue.getMilestone().getNumber());
+            else if (!addMode) json.add("milestone", JsonNull.INSTANCE);
+        }
+        RequestBody body = RequestBody.create(new GsonBuilder().serializeNulls().create().toJson(json),
+                MediaType.get("application/json; charset=utf-8"));
+        IssueService service = GitHubApi.service(IssueService.class);
+        background(() -> GitHubApi.call(addMode ? service.createIssueJson(repoOwner(), repo(), body)
+                : service.editIssueJson(repoOwner(), repo(), issue.getNumber(), body)), this::saved, true);
+    }
+
+    @NonNull
+    private String repoOwner() {
+        return addMode ? userId : issue.getRepoAuthorName();
+    }
+
+    @NonNull
+    private String repo() {
+        return addMode ? repoName : issue.getRepoName();
+    }
+
+    /** The labels of the repository; the ones the issue has can always be chosen, or saving loses them. */
+    private void pickLabels() {
+        background(() -> GitHubApi.call(GitHubApi.service(IssueService.class)
+                .getRepoLabels(true, repoOwner(), repo(), 100, 1)), labels -> {
+            ArrayList<Label> chosen = issue.getLabels() == null ? new ArrayList<>() : issue.getLabels();
+            for (Label label : chosen) if (!labels.contains(label)) labels.add(label);
+            for (Label label : labels) label.setSelect(chosen.contains(label));
+            new ChooseLabelsDialog(this, labels, this).show();
+        }, true);
+    }
+
+    private void saved(@NonNull Issue issue) {
+        showSuccessToast(addMode ? getString(R.string.create_issue_success) :
                 getString(R.string.edit_issue_success));
         Intent data = new Intent();
         data.putExtra("issue", issue);
@@ -382,21 +426,16 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
         finish();
     }
 
-    @Override
-    public void onLoadLabelsComplete(ArrayList<Label> labels) {
-        new ChooseLabelsDialog(getActivity(), labels, this).show();
-    }
-
     public void onViewClicked(View view) {
         int viewId = view.getId();
         if (viewId == R.id.markdown_editor_bn) {
             MarkdownEditorActivity.show(getActivity(), R.string.edit,
                     MARKDOWN_EDITOR_REQUEST_CODE, commentEdit.getText().toString(), null,
-                    mPresenter.getRepoOwner(), mPresenter.getRepoName(), attachWebUrl());
+                    repoOwner(), repo(), attachWebUrl());
         } else if (viewId == R.id.attach_bn) {
             attachFlow.start();
         } else if (viewId == R.id.edit_labels) {
-            mPresenter.loadLabels();
+            pickLabels();
         } else if (viewId == R.id.edit_assignees) {
             pickAssignees();
         } else if (viewId == R.id.edit_milestone) {
@@ -434,19 +473,18 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
     }
 
     private void setLabelsText(){
-        labelsText.setText(ViewUtils.getLabelsSpan(getActivity(), mPresenter.getLabels()));
+        labelsText.setText(ViewUtils.getLabelsSpan(getActivity(), issue.getLabels()));
     }
 
     @Override
     public void onChooseLabelsComplete(@NonNull ArrayList<Label> labels) {
-        mPresenter.getIssue().setLabels(labels);
+        issue.setLabels(labels);
         setLabelsText();
     }
 
     @Override
     public void onShowManageLabels() {
-        LabelManageActivity.show(getActivity(), mPresenter.getRepoOwner(), mPresenter.getRepoName());
-        mPresenter.clearAllLabelsData();
+        LabelManageActivity.show(getActivity(), repoOwner(), repo());
     }
 
     @Override

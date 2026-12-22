@@ -1,16 +1,14 @@
 package com.thirtydegreesray.openhub.mvp.presenter.base;
 
-import com.thirtydegreesray.openhub.ui.widget.LoadingDialog;
 import android.content.Context;
 import android.os.Bundle;
+
 import androidx.annotation.CallSuper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 
-import com.thirtydegreesray.openhub.util.AppLog;
-import com.thirtydegreesray.openhub.util.state.DataAutoAccess;
 import com.thirtydegreesray.openhub.AppConfig;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
@@ -18,9 +16,7 @@ import com.thirtydegreesray.openhub.common.AppEventBus;
 import com.thirtydegreesray.openhub.dao.AppDatabase;
 import com.thirtydegreesray.openhub.http.CommitService;
 import com.thirtydegreesray.openhub.http.GitHubWebPageService;
-import com.thirtydegreesray.openhub.http.IssueService;
 import com.thirtydegreesray.openhub.http.LoginService;
-import com.thirtydegreesray.openhub.http.NotificationsService;
 import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.http.SearchService;
 import com.thirtydegreesray.openhub.http.UserService;
@@ -34,21 +30,24 @@ import com.thirtydegreesray.openhub.http.error.HttpErrorCode;
 import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
 import com.thirtydegreesray.openhub.http.error.UnauthorizedError;
 import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
+import com.thirtydegreesray.openhub.ui.widget.LoadingDialog;
+import com.thirtydegreesray.openhub.util.AppLog;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.NetHelper;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.util.state.DataAutoAccess;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Completable;
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.disposables.Disposable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 import okhttp3.ResponseBody;
 import retrofit2.Response;
-import io.reactivex.rxjava3.core.Observable;
-import io.reactivex.rxjava3.core.Completable;
-import io.reactivex.rxjava3.disposables.Disposable;
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
-import io.reactivex.rxjava3.schedulers.Schedulers;
 
 /**
  * BasePresenter
@@ -159,16 +158,8 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
         return getServices(SearchService.class);
     }
 
-    protected IssueService getIssueService() {
-        return getServices(IssueService.class);
-    }
-
     protected CommitService getCommitService() {
         return getServices(CommitService.class);
-    }
-
-    protected NotificationsService getNotificationsService() {
-        return getServices(NotificationsService.class);
     }
 
     protected GitHubWebPageService getGitHubWebPageService() {
@@ -329,25 +320,6 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
         if(isEventSubscriber && isAttached && !AppEventBus.INSTANCE.getEventBus().isRegistered(this)){
             AppEventBus.INSTANCE.getEventBus().register(this);
         }
-    }
-
-    protected void executeSimpleRequest(@NonNull final Observable<Response<ResponseBody>> observable) {
-        HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
-            @Override
-            public void onError(Throwable error) {
-                mView.showErrorToast(getErrorTip(error));
-            }
-
-            @Override
-            public void onSuccess(HttpResponse<ResponseBody> response) {
-            }
-        };
-        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
-            @Override
-            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
-                return observable;
-            }
-        }, httpObserver);
     }
 
     protected void checkStatus(@NonNull Observable<Response<ResponseBody>> observable,

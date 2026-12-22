@@ -1,17 +1,10 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
-import android.os.Looper;
-import androidx.core.content.IntentCompat;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import androidx.core.app.ActivityOptionsCompat;
-import androidx.fragment.app.Fragment;
-import androidx.core.util.Pair;
+import android.os.Looper;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -19,21 +12,32 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import com.thirtydegreesray.openhub.ui.widget.LoadFailed;
-import com.thirtydegreesray.openhub.ui.widget.HeaderBelowToolbar;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.app.ActivityOptionsCompat;
+import androidx.core.content.IntentCompat;
+import androidx.core.util.Pair;
+import androidx.fragment.app.Fragment;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
+import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.IssueService;
+import com.thirtydegreesray.openhub.http.Loads;
+import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerActivityComponent;
-import com.thirtydegreesray.openhub.inject.module.ActivityModule;
-import com.thirtydegreesray.openhub.mvp.contract.IIssueDetailContract;
+import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.Issue;
 import com.thirtydegreesray.openhub.mvp.model.IssueEvent;
-import com.thirtydegreesray.openhub.mvp.presenter.IssueDetailPresenter;
+import com.thirtydegreesray.openhub.mvp.model.request.CommentRequestModel;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.fragment.IssueTimelineFragment;
 import com.thirtydegreesray.openhub.ui.fragment.base.ListFragment;
+import com.thirtydegreesray.openhub.ui.widget.HeaderBelowToolbar;
+import com.thirtydegreesray.openhub.ui.widget.LoadFailed;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.SubIssuesBox;
 import com.thirtydegreesray.openhub.ui.widget.ZoomAbleFloatingActionButton;
@@ -41,17 +45,32 @@ import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.CommentDrafts;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
+
+import java.util.concurrent.Callable;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Single;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import io.reactivex.rxjava3.disposables.Disposable;
+import io.reactivex.rxjava3.functions.Consumer;
+import io.reactivex.rxjava3.schedulers.Schedulers;
+import okhttp3.MediaType;
+import okhttp3.RequestBody;
 
 
 /**
  * Created by ThirtyDegreesRay on 2017/9/26 19:27:11
  */
 
-public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
-        implements IIssueDetailContract.View,
-        ListFragment.ListScrollListener, SubIssuesBox.Host,
+public class IssueDetailActivity extends BaseActivity<IBaseContract.Presenter>
+        implements ListFragment.ListScrollListener, SubIssuesBox.Host,
         com.thirtydegreesray.openhub.ui.widget.IssueFieldsBox.Host {
 
     public static void show(@NonNull Activity activity, @NonNull View avatarView,
@@ -101,6 +120,16 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
     FloatingActionButton editBn;
     ProgressBar loader;
 
+    private static final Pattern ISSUE_IN_URL = Pattern.compile("github\\.com/([^/]+)/([^/]+)/issues/(\\d+)");
+
+    @AutoAccess Issue issue;
+    @AutoAccess String issueUrl;
+    @AutoAccess String owner;
+    @AutoAccess String repoName;
+    @AutoAccess int issueNumber;
+    @Nullable private Disposable loading;
+    private final CompositeDisposable actions = new CompositeDisposable();
+
     private IssueTimelineFragment issueTimelineFragment;
     private SubIssuesBox subIssuesBox;
     private com.thirtydegreesray.openhub.ui.widget.IssueFieldsBox issueFieldsBox;
@@ -112,11 +141,6 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
-        DaggerActivityComponent.builder()
-                .appComponent(appComponent)
-                .activityModule(new ActivityModule(this))
-                .build()
-                .inject(this);
     }
 
     @Override
@@ -132,17 +156,109 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
         setToolbarTitle(getString(R.string.issue));
         HeaderBelowToolbar.keep(toolbarLayout, toolbar, findViewById(R.id.issue_header_info));
         commentBn.setVisibility(View.GONE);
+        findIssue();
+        if (issue != null && issue.getBodyHtml() != null) showIssue(issue);
+        else load(true);
+    }
+
+    /** Which issue this is, from what the screen was opened with. */
+    private void findIssue() {
+        if (issue != null) {
+            owner = issue.getRepoAuthorName();
+            repoName = issue.getRepoName();
+            issueNumber = issue.getNumber();
+        } else if (issueUrl != null) {
+            Matcher matcher = ISSUE_IN_URL.matcher(issueUrl.replace("api.github.com/repos", "github.com"));
+            if (!matcher.find()) return;
+            owner = matcher.group(1);
+            repoName = matcher.group(2);
+            issueNumber = Integer.parseInt(matcher.group(3));
+        }
+    }
+
+    @NonNull
+    private static IssueService service() {
+        return GitHubApi.service(IssueService.class);
+    }
+
+    private void load(boolean keptFirst) {
+        if (StringUtils.isBlank(owner) || StringUtils.isBlank(repoName)) {
+            showErrorToast(getString(R.string.invalid_url));
+            finish();
+            return;
+        }
+        if (loading != null) loading.dispose();
+        loader.setVisibility(View.VISIBLE);
+        loading = Loads.of(force -> service().getIssueInfo(force, owner, repoName, issueNumber), keptFirst)
+                .subscribe(answer -> {
+                    loader.setVisibility(View.GONE);
+                    issue = answer.body();
+                    showIssue(issue);
+                }, error -> {
+                    loader.setVisibility(View.GONE);
+                    if (issue != null) {
+                        showErrorToast(ErrorTexts.of(error));
+                    } else if (error instanceof HttpPageNoFoundError) {
+                        // issues and discussions share their numbers: github.com/o/r/issues/12 of a
+                        // discussion redirects to it (links like #12 written in a comment can be one)
+                        startActivity(DiscussionActivity.createIntent(this, owner, repoName, issueNumber));
+                        finish();
+                    } else {
+                        LoadFailed.show(this, ErrorTexts.of(error), () -> load(true));
+                    }
+                });
+    }
+
+    /** A change behind the progress dialog; the screen changes only in {@code done}. */
+    private <T> void send(@NonNull Callable<T> work, @NonNull Consumer<T> done, @NonNull Runnable refused) {
+        showProgressDialog(getString(R.string.please_wait));
+        actions.add(Single.fromCallable(work)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(answer -> {
+                    dismissProgressDialog();
+                    done.accept(answer);
+                }, error -> {
+                    dismissProgressDialog();
+                    showErrorToast(ErrorTexts.of(error));
+                    refused.run();
+                }));
+    }
+
+    private void addComment(@NonNull String text) {
+        send(() -> GitHubApi.call(service().addComment(owner, repoName, issueNumber, new CommentRequestModel(text))),
+                comment -> {
+                    showSuccessToast(getString(R.string.comment_success));
+                    comment.setType(IssueEvent.Type.commented);
+                    if (issueTimelineFragment != null) issueTimelineFragment.addComment(comment);
+                }, () -> showAddCommentPage(text));
+    }
+
+    /** Only the state is sent, so nothing somebody else changed meanwhile is overwritten. */
+    private void toggleState() {
+        boolean close = issue.getState() == Issue.IssueState.open;
+        JsonObject json = new JsonObject();
+        json.addProperty("state", close ? "closed" : "open");
+        RequestBody body = RequestBody.create(json.toString(), MediaType.get("application/json; charset=utf-8"));
+        send(() -> GitHubApi.call(service().editIssueJson(owner, repoName, issueNumber, body)), changed -> {
+            issue = changed;
+            SubIssuesBox.markChanged(); // the parent's progress counts this issue
+            showIssue(issue);
+            if (issueTimelineFragment != null) issueTimelineFragment.issueChanged(issue);
+            showSuccessToast(getString(issue.getState() == Issue.IssueState.open
+                    ? R.string.reopen_success : R.string.close_success));
+        }, () -> { });
     }
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        if (mPresenter.getIssue() != null) {
+        if (issue != null) {
             getMenuInflater().inflate(R.menu.menu_issue_detail, menu);
             boolean isCanToggle = AppData.INSTANCE.getLoggedUser().getLogin()
-                    .equals(mPresenter.getIssue().getUser().getLogin()) ||
+                    .equals(issue.getUser().getLogin()) ||
                     AppData.INSTANCE.getLoggedUser().getLogin()
-                            .equals(mPresenter.getIssue().getRepoAuthorName());
-            boolean isOpen = mPresenter.getIssue().getState().equals(Issue.IssueState.open);
+                            .equals(issue.getRepoAuthorName());
+            boolean isOpen = issue.getState().equals(Issue.IssueState.open);
             if (isCanToggle) {
                 MenuItem item = menu.findItem(R.id.action_issue_toggle);
                 item.setTitle(isOpen ? R.string.close : R.string.reopen);
@@ -160,13 +276,13 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
             supportFinishAfterTransition();
             return true;
         } else if (itemId == R.id.action_open_in_browser) {
-            AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getIssue().getHtmlUrl());
+            AppOpener.openInCustomTabsOrBrowser(getActivity(), issue.getHtmlUrl());
             return true;
         } else if (itemId == R.id.action_share) {
-            AppOpener.shareText(getActivity(), mPresenter.getIssue().getHtmlUrl());
+            AppOpener.shareText(getActivity(), issue.getHtmlUrl());
             return true;
         } else if (itemId == R.id.action_copy_url) {
-            AppUtils.copyToClipboard(getActivity(), mPresenter.getIssue().getHtmlUrl());
+            AppUtils.copyToClipboard(getActivity(), issue.getHtmlUrl());
             return true;
         } else if (itemId == R.id.action_issue_toggle) {
             showToggleIssueWarning();
@@ -176,19 +292,7 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
         return super.onOptionsItemSelected(item);
     }
 
-    @Override
-    public void openAsDiscussion(@NonNull String owner, @NonNull String repo, int number) {
-        startActivity(DiscussionActivity.createIntent(this, owner, repo, number));
-        finish();
-    }
-
-    @Override
-    public void showLoadFailed(@NonNull String reason) {
-        LoadFailed.show(this, reason, () -> mPresenter.retry());
-    }
-
-    @Override
-    public void showIssue(final Issue issue) {
+    private void showIssue(final Issue issue) {
         setToolbarTitle(getString(R.string.issue).concat(" #").concat(String.valueOf(issue.getNumber())));
         GlideApp.with(getActivity())
                 .load(issue.getUser().getAvatarUrl())
@@ -196,7 +300,6 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
                 .into(userImageView);
         issueTitle.setText(issue.getTitle());
         showRepository(issue);
-        commentBn.setVisibility(issue.isLocked() ? View.GONE : View.VISIBLE);
 
         String commentStr = getResources().getQuantityString(R.plurals.discussion_comments,
                 issue.getCommentNum(), issue.getCommentNum());
@@ -221,7 +324,6 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
                             .commitAllowingStateLoss();
                 }
             }, 500);
-            issueTimelineFragment.setListScrollListener(this);
         } else {
             issueTimelineFragment.issueReloaded(issue);
         }
@@ -230,7 +332,7 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
         boolean editAble = loggedUser.equals(issue.getUser().getLogin()) ||
                 loggedUser.equals(issue.getRepoAuthorName());
         editBn.setVisibility(editAble ? View.VISIBLE : View.GONE);
-        commentBn.setVisibility(View.VISIBLE);
+        commentBn.setVisibility(canComment() ? View.VISIBLE : View.GONE);
         subIssuesBox().load(issue);
         issueFieldsBox().load(issue);
     }
@@ -288,8 +390,8 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
 
     @Override
     public void createSubIssue() {
-        if (mPresenter.getOwner() == null || mPresenter.getRepoName() == null) return;
-        EditIssueActivity.showForAdd(getActivity(), mPresenter.getOwner(), mPresenter.getRepoName(),
+        if (owner == null || repoName == null) return;
+        EditIssueActivity.showForAdd(getActivity(), owner, repoName,
                 NEW_SUB_ISSUE_REQUEST_CODE);
     }
 
@@ -302,8 +404,7 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
     protected void onResume() {
         super.onResume();
         // a sub-issue was closed, added or removed on another screen: GitHub's new progress
-        if (subIssuesBox != null && subIssuesBox.isStale() && mPresenter != null
-                && mPresenter.getIssue() != null) {
+        if (subIssuesBox != null && subIssuesBox.isStale() && issue != null) {
             com.thirtydegreesray.openhub.util.PullRefresh.freshFromNow();
             reloadIssue();
         }
@@ -311,6 +412,8 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
 
     @Override
     protected void onDestroy() {
+        if (loading != null) loading.dispose();
+        actions.clear();
         if (subIssuesBox != null) subIssuesBox.destroy();
         if (issueFieldsBox != null) issueFieldsBox.destroy();
         super.onDestroy();
@@ -318,7 +421,7 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
 
     /** Pull down on the timeline: the title, state and text of the issue too. */
     public void reloadIssue() {
-        if (mPresenter != null) mPresenter.reloadIssue();
+        load(false);
     }
 
     @Override
@@ -326,17 +429,11 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
         super.onFragmentAttached(fragment);
         if (fragment instanceof IssueTimelineFragment) {
             issueTimelineFragment = (IssueTimelineFragment) fragment;
+            issueTimelineFragment.setListScrollListener(this);
         }
     }
 
-    @Override
-    public void showAddedComment(@NonNull IssueEvent event) {
-        issueTimelineFragment.addComment(event);
-    }
-
-    @Override
     public void showAddCommentPage(@Nullable String text) {
-        Issue issue = mPresenter.getIssue();
         MarkdownEditorActivity.show(getActivity(), R.string.comment, ADD_COMMENT_REQUEST_CODE,
                 text, issueTimelineFragment == null ? null : issueTimelineFragment.getIssueUsersExceptMe(),
                 issue == null ? null : issue.getRepoAuthorName(), issue == null ? null : issue.getRepoName(),
@@ -346,7 +443,6 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
     /** Where the unsent new comment of this issue is kept; null before the issue is loaded. */
     @Nullable
     private String commentDraftKey() {
-        Issue issue = mPresenter.getIssue();
         if (issue == null || issue.getRepoAuthorName() == null || issue.getRepoName() == null) return null;
         return CommentDrafts.issue(issue.getRepoAuthorName(), issue.getRepoName(), issue.getNumber());
     }
@@ -357,10 +453,10 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
         return CommentDrafts.get(this, commentDraftKey());
     }
 
-    /** Whether a new comment can be written here (not on a locked issue, like the comment button). */
+    /** Whether a new comment can be written here: on a locked issue only by the repository's owner. */
     public boolean canComment() {
-        Issue issue = mPresenter.getIssue();
-        return issue != null && !issue.isLocked();
+        return issue != null && (!issue.isLocked()
+                || AppData.INSTANCE.getLoggedUser().getLogin().equals(issue.getRepoAuthorName()));
     }
 
     public void onCommentBnClicked() {
@@ -368,7 +464,7 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
     }
 
     public void onEditBnClicked() {
-        EditIssueActivity.showForEdit(getActivity(), mPresenter.getIssue(), EDIT_ISSUE_REQUEST_CODE);
+        EditIssueActivity.showForEdit(getActivity(), issue, EDIT_ISSUE_REQUEST_CODE);
     }
 
     @Override
@@ -376,17 +472,16 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
         if (resultCode != RESULT_OK) return;
         if (requestCode == ADD_COMMENT_REQUEST_CODE) {
             String text = data.getExtras().getString("text");
-            mPresenter.addComment(text);
+            addComment(text);
             return;
         } else if (requestCode == EDIT_COMMENT_REQUEST_CODE) {
             String text = data.getExtras().getString("text");
-            issueTimelineFragment.onEditComment(text);
+            if (issueTimelineFragment != null) issueTimelineFragment.onEditComment(text);
             return;
         } else if (requestCode == EDIT_ISSUE_REQUEST_CODE) {
-            Issue issue = IntentCompat.getParcelableExtra(data, "issue", Issue.class);
-            mPresenter.setIssue(issue);
-            issueTitle.setText(issue.getTitle());
-            issueTimelineFragment.onEditIssue(issue);
+            issue = IntentCompat.getParcelableExtra(data, "issue", Issue.class);
+            showIssue(issue);
+            if (issueTimelineFragment != null) issueTimelineFragment.issueChanged(issue);
         } else if (requestCode == NEW_SUB_ISSUE_REQUEST_CODE) {
             Issue created = data == null ? null : IntentCompat.getParcelableExtra(data, "issue", Issue.class);
             if (created != null) subIssuesBox().addCreated(created);
@@ -402,22 +497,9 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
         super.finishAfterTransition();
     }
 
-    @Override
-    public void showLoading() {
-        super.showLoading();
-        loader.setVisibility(View.VISIBLE);
-    }
-
-    @Override
-    public void hideLoading() {
-        super.hideLoading();
-        loader.setVisibility(View.GONE);
-    }
-
     public void onUserAvatarClick() {
-        if (mPresenter.getIssue() != null) {
-            Issue issue = mPresenter.getIssue();
-            ProfileActivity.show(getActivity(), userImageView,
+        if (issue != null) {
+                ProfileActivity.show(getActivity(), userImageView,
                     issue.getUser().getLogin(), issue.getUser().getAvatarUrl());
         }
     }
@@ -440,12 +522,12 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
 
     private void showToggleIssueWarning(){
         String msg = String.format(getString(R.string.toggle_issue_warning),
-                mPresenter.getIssue().getState().equals(Issue.IssueState.open) ?
+                issue.getState().equals(Issue.IssueState.open) ?
                 getString(R.string.close) : getString(R.string.reopen));
         new ScreenDialog.Builder(getActivity())
                 .setTitle(R.string.warning_dialog_tile)
                 .setMessage(msg)
-                .setPositiveButton(R.string.confirm, (dialog, which) -> mPresenter.toggleIssueState())
+                .setPositiveButton(R.string.confirm, (dialog, which) -> toggleState())
                 .setNegativeButton(R.string.cancel, null)
                 .show();
     }

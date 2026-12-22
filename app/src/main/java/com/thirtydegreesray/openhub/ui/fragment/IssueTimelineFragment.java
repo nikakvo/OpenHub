@@ -1,110 +1,117 @@
 package com.thirtydegreesray.openhub.ui.fragment;
 
 import android.content.DialogInterface;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import android.view.View;
 
-import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
-import com.thirtydegreesray.openhub.util.state.AutoAccess;
+import androidx.annotation.NonNull;
+
+import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerFragmentComponent;
-import com.thirtydegreesray.openhub.inject.module.FragmentModule;
-import com.thirtydegreesray.openhub.mvp.contract.IIssueTimelineContract;
+import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.IssueService;
 import com.thirtydegreesray.openhub.mvp.model.Issue;
 import com.thirtydegreesray.openhub.mvp.model.IssueEvent;
-import com.thirtydegreesray.openhub.mvp.presenter.IssueTimelinePresenter;
+import com.thirtydegreesray.openhub.mvp.model.User;
+import com.thirtydegreesray.openhub.mvp.model.request.CommentRequestModel;
 import com.thirtydegreesray.openhub.ui.activity.IssueDetailActivity;
 import com.thirtydegreesray.openhub.ui.activity.MarkdownEditorActivity;
 import com.thirtydegreesray.openhub.ui.activity.ViewerActivity;
 import com.thirtydegreesray.openhub.ui.adapter.IssueTimelineAdapter;
-import com.thirtydegreesray.openhub.ui.fragment.base.ListFragment;
-import com.thirtydegreesray.openhub.AppData;
+import com.thirtydegreesray.openhub.ui.fragment.base.PagedListFragment;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.AppOpener;
-import com.thirtydegreesray.openhub.util.CommentQuote;
+import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.CommentQuote;
+import com.thirtydegreesray.openhub.util.StringUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
-/**
- * Created by ThirtyDegreesRay on 2017/9/27 16:32:49
- */
+import io.reactivex.rxjava3.core.Observable;
+import retrofit2.Response;
 
-public class IssueTimelineFragment extends ListFragment<IssueTimelinePresenter, IssueTimelineAdapter>
-        implements IIssueTimelineContract.View {
+/** An issue: its text as the first row, then the comments and events. */
+public class IssueTimelineFragment extends PagedListFragment<IssueEvent, IssueTimelineAdapter> {
 
-    public static IssueTimelineFragment create(@NonNull Issue issue){
+    /** GitHub lists the events of a change a moment after it. */
+    private static final long EVENTS_DELAY_MS = 1500;
+
+    @AutoAccess Issue issue;
+    @AutoAccess String editingCommentId;
+
+    public static IssueTimelineFragment create(@NonNull Issue issue) {
         IssueTimelineFragment fragment = new IssueTimelineFragment();
         fragment.setArguments(BundleHelper.builder().put("issue", issue).build());
         return fragment;
     }
 
-    @AutoAccess String editingCommentId;
-
+    @NonNull
     @Override
-    protected void initFragment(Bundle savedInstanceState) {
-        super.initFragment(savedInstanceState);
-        setLoadMoreEnable(true);
-        setAutoJudgeCanLoadMoreEnable(false);
+    protected IssueTimelineAdapter createAdapter() {
+        return new IssueTimelineAdapter(requireContext(), this);
     }
 
-    @Override
-    public void showTimeline(ArrayList<IssueEvent> events) {
-        adapter.setData(events);
-        postNotifyDataSetChanged();
+    @NonNull
+    private static IssueService service() {
+        return GitHubApi.service(IssueService.class);
     }
 
+    // ---- list
+
+    @NonNull
     @Override
-    public void showEditCommentPage(String commentId, String body) {
-        Issue issue = mPresenter.getIssue();
-        MarkdownEditorActivity.show(getActivity(), R.string.comment,
-                IssueDetailActivity.EDIT_COMMENT_REQUEST_CODE, body, null,
-                issue == null ? null : issue.getRepoAuthorName(), issue == null ? null : issue.getRepoName(),
-                issue == null ? null : issue.getHtmlUrl());
+    protected Observable<Response<ArrayList<IssueEvent>>> request(boolean forceNetwork, int page) {
+        return service().getIssueTimeline(forceNetwork, issue.getRepoAuthorName(), issue.getRepoName(),
+                issue.getNumber(), page);
     }
 
+    @NonNull
     @Override
-    protected int getLayoutId() {
-        return R.layout.fragment_list;
+    protected ArrayList<IssueEvent> prepare(int page, @NonNull ArrayList<IssueEvent> rows) {
+        // events the app has no words for, and events of nobody
+        rows.removeIf(event -> event.getType() == null
+                || event.getType() != IssueEvent.Type.commented && event.getActor() == null);
+        if (page == 1) {
+            rows.add(0, firstRow());
+            return rows;
+        }
+        // a comment written here stands at the end until its page comes
+        Set<String> ids = new HashSet<>();
+        for (IssueEvent event : rows) if (event.getId() != null) ids.add(event.getId());
+        rows().removeIf(event -> event.getType() == IssueEvent.Type.commented && event.getParentIssue() == null
+                && ids.contains(event.getId()));
+        return rows;
     }
 
-    @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
-        DaggerFragmentComponent.builder()
-                .appComponent(appComponent)
-                .fragmentModule(new FragmentModule(this))
-                .build()
-                .inject(this);
+    @NonNull
+    private IssueEvent firstRow() {
+        IssueEvent first = new IssueEvent();
+        first.setType(IssueEvent.Type.commented);
+        first.setUser(issue.getUser());
+        first.setCreatedAt(issue.getCreatedAt());
+        first.setHtmlUrl(issue.getHtmlUrl());
+        fillFirstRow(first);
+        return first;
+    }
+
+    private void fillFirstRow(@NonNull IssueEvent first) {
+        first.setBody(issue.getBody());
+        first.setBodyHtml(issue.getBodyHtml());
+        first.setParentIssue(issue);
+    }
+
+    private boolean hasFirstRow() {
+        return !rows().isEmpty() && rows().get(0).getParentIssue() != null;
     }
 
     @Override
     protected void onReLoadData() {
-        mPresenter.loadTimeline(1, true);
-        if (getActivity() instanceof IssueDetailActivity) {
-            ((IssueDetailActivity) getActivity()).reloadIssue();
-        }
-    }
-
-    /** The issue was loaded again (pull down): its text at the top of the timeline. */
-    public void issueReloaded(@NonNull Issue issue) {
-        if (mPresenter == null) return;
-        mPresenter.setIssue(issue);
-        if (adapter == null || adapter.getData() == null || adapter.getData().isEmpty()) return;
-        IssueEvent first = adapter.getData().get(0);
-        if (first.getParentIssue() == null) return;
-        first.setBody(issue.getBody());
-        first.setBodyHtml(issue.getBodyHtml());
-        first.setParentIssue(issue);
-        adapter.notifyItemChanged(0);
-    }
-
-    /** The parent or the sub-issues changed: draw the first item again. */
-    public void subIssuesChanged() {
-        if (adapter == null || adapter.getData() == null || adapter.getData().isEmpty()) return;
-        if (adapter.getData().get(0).getParentIssue() == null) return;
-        adapter.notifyItemChanged(0);
+        super.onReLoadData();
+        if (getActivity() instanceof IssueDetailActivity) ((IssueDetailActivity) getActivity()).reloadIssue();
     }
 
     @Override
@@ -112,35 +119,68 @@ public class IssueTimelineFragment extends ListFragment<IssueTimelinePresenter, 
         return getString(R.string.no_comments);
     }
 
-    @Override
-    protected void onLoadMore(int page) {
-        super.onLoadMore(page);
-        mPresenter.loadTimeline(page, false);
+    // ---- what the screen around it tells
+
+    /** The issue was loaded again or changed: its text at the top of the timeline. */
+    public void issueReloaded(@NonNull Issue issue) {
+        this.issue = issue;
+        if (getView() == null || !hasFirstRow()) return;
+        fillFirstRow(rows().get(0));
+        adapter.notifyItemChanged(0);
     }
 
-    @Override
-    protected int getHeaderSize() {
-        return 1;
+    /** The issue was changed: its text now, and the events GitHub adds for it. */
+    public void issueChanged(@NonNull Issue issue) {
+        issueReloaded(issue);
+        if (getView() == null) return;
+        getView().postDelayed(() -> {
+            if (isAdded() && getView() != null) reload();
+        }, EVENTS_DELAY_MS);
     }
 
-    @Override
-    public void onItemClick(int position, @NonNull View view) {
-        super.onItemClick(position, view);
-        if(IssueEvent.Type.commented.equals(adapter.getData().get(position).getType())){
-            ViewerActivity.showMdSource(getActivity(), getString(R.string.comment),
-                    adapter.getData().get(position).getBodyHtml());
-        }
+    /** The parent or the sub-issues changed: draw the first item again. */
+    public void subIssuesChanged() {
+        if (getView() != null && hasFirstRow()) adapter.notifyItemChanged(0);
     }
 
-    public void addComment(IssueEvent event){
-        mPresenter.getTimeline().add(event);
+    public void addComment(@NonNull IssueEvent event) {
+        rows().add(event);
         postNotifyDataSetChanged();
         recyclerView.smoothScrollToPosition(adapter.getItemCount() - 1);
     }
 
+    /** Everybody who took part, for the list behind @. */
+    @NonNull
+    public ArrayList<String> getIssueUsersExceptMe() {
+        Set<String> users = new java.util.LinkedHashSet<>();
+        for (IssueEvent event : rows()) {
+            User user = event.getUser() == null ? event.getActor() : event.getUser();
+            if (user != null) users.add(user.getLogin());
+        }
+        users.remove(AppData.INSTANCE.getLoggedUser().getLogin());
+        return new ArrayList<>(users);
+    }
+
+    // ---- rows
+
+    @Override
+    public void onItemClick(int position, @NonNull View view) {
+        IssueEvent event = rows().get(position);
+        if (event.getType() == IssueEvent.Type.commented) {
+            ViewerActivity.showMdSource(getActivity(), getString(R.string.comment), event.getBodyHtml());
+        }
+    }
+
+    /** GitHub lets change a comment who wrote it and who may write in the repository. */
+    private boolean canChange(@NonNull IssueEvent comment) {
+        String me = AppData.INSTANCE.getLoggedUser().getLogin();
+        return me.equals(issue.getRepoAuthorName())
+                || comment.getUser() != null && me.equals(comment.getUser().getLogin());
+    }
+
     @Override
     public boolean onItemLongClick(final int position, @NonNull View view) {
-        final IssueEvent issueEvent = adapter.getData().get(position);
+        final IssueEvent issueEvent = rows().get(position);
         if(!IssueEvent.Type.commented.equals(issueEvent.getType())){
             return true;
         }
@@ -151,8 +191,8 @@ public class IssueTimelineFragment extends ListFragment<IssueTimelinePresenter, 
         final boolean canWrite = page != null && page.canComment();
         final String login = issueEvent.getUser() == null ? null : issueEvent.getUser().getLogin();
         final String quote = CommentQuote.quote(issueEvent.getBody());
-        final java.util.List<String> labels = new java.util.ArrayList<>();
-        final java.util.List<Integer> ids = new java.util.ArrayList<>();
+        final List<String> labels = new ArrayList<>();
+        final List<Integer> ids = new ArrayList<>();
         if (canWrite && !quote.isEmpty()) {
             labels.add(getString(R.string.comment_quote_reply));
             ids.add(1);
@@ -164,11 +204,11 @@ public class IssueTimelineFragment extends ListFragment<IssueTimelinePresenter, 
         }
         labels.add(getString(R.string.share));
         ids.add(3);
-        if (!com.thirtydegreesray.openhub.util.StringUtils.isBlank(issueEvent.getBody())) {
+        if (!StringUtils.isBlank(issueEvent.getBody())) {
             labels.add(getString(R.string.copy_text));
             ids.add(6);
         }
-        if(mPresenter.isEditAndDeleteEnable(position) && position != 0){
+        if(position != 0 && canChange(issueEvent)){
             labels.add(getString(R.string.edit));
             ids.add(4);
             labels.add(getString(R.string.delete));
@@ -190,14 +230,13 @@ public class IssueTimelineFragment extends ListFragment<IssueTimelinePresenter, 
                                 AppOpener.shareText(getActivity(), issueEvent.getHtmlUrl());
                                 break;
                             case 4:
-                                editingCommentId = issueEvent.getId();
-                                showEditCommentPage(editingCommentId, issueEvent.getBody());
+                                editComment(issueEvent.getId(), issueEvent.getBody());
                                 break;
                             case 5:
-                                showDeleteCommentWarning(position, issueEvent.getId());
+                                confirmDelete(issueEvent);
                                 break;
                             case 6:
-                                com.thirtydegreesray.openhub.util.AppUtils.copyToClipboard(requireContext(), issueEvent.getBody());
+                                AppUtils.copyToClipboard(requireContext(), issueEvent.getBody());
                                 break;
                         }
                     }
@@ -206,50 +245,42 @@ public class IssueTimelineFragment extends ListFragment<IssueTimelinePresenter, 
         return true;
     }
 
-    private void showDeleteCommentWarning(final int position, final String commentId){
-        new ScreenDialog.Builder(getActivity())
-                .setCancelable(true)
+    private void confirmDelete(@NonNull IssueEvent comment) {
+        new ScreenDialog.Builder(requireActivity())
                 .setTitle(R.string.warning_dialog_tile)
                 .setMessage(R.string.delete_comment_warning)
-                .setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.dismiss();
-                    }
-                })
-                .setPositiveButton(R.string.confirm, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.dismiss();
-                        adapter.getData().remove(position);
-                        adapter.notifyItemRemoved(position);
-                        mPresenter.deleteComment(commentId);
-                    }
-                })
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.confirm, (dialog, which) -> perform(() -> {
+                    GitHubApi.call(service().deleteComment(issue.getRepoAuthorName(), issue.getRepoName(),
+                            comment.getId()));
+                    return true;
+                }, done -> {
+                    int position = rows().indexOf(comment);
+                    if (position < 0) return;
+                    rows().remove(position);
+                    adapter.notifyItemRemoved(position);
+                }))
                 .show();
     }
 
+    private void editComment(@NonNull String id, String body) {
+        editingCommentId = id;
+        MarkdownEditorActivity.show(getActivity(), R.string.comment, IssueDetailActivity.EDIT_COMMENT_REQUEST_CODE,
+                body, null, issue.getRepoAuthorName(), issue.getRepoName(), issue.getHtmlUrl());
+    }
+
+    /** The editor is done; it opens again with the text when GitHub refuses. */
     public void onEditComment(String body) {
-        mPresenter.editComment(editingCommentId, body);
+        final String id = editingCommentId;
+        perform(() -> GitHubApi.call(service().editComment(issue.getRepoAuthorName(), issue.getRepoName(), id,
+                new CommentRequestModel(body))), edited -> {
+            for (IssueEvent event : rows()) {
+                if (!id.equals(event.getId())) continue;
+                event.setBody(edited.getBody());
+                event.setBodyHtml(edited.getBodyHtml());
+            }
+            postNotifyDataSetChanged();
+            showSuccessToast(getString(R.string.comment_success));
+        }, error -> editComment(id, body));
     }
-
-    public void onEditIssue(Issue issue){
-        mPresenter.setIssue(issue);
-        adapter.getData().get(0).setBody(issue.getBody());
-        adapter.getData().get(0).setBodyHtml(issue.getBodyHtml());
-        adapter.getData().get(0).setParentIssue(issue);
-        adapter.notifyItemChanged(0);
-        // the edit adds events (labels, assignees, milestone): load them from the network;
-        // GitHub lists them a moment after the change
-        if (getView() != null) {
-            getView().postDelayed(() -> {
-                if (isAdded() && mPresenter != null) mPresenter.loadTimeline(1, true);
-            }, 1500);
-        }
-    }
-
-    public ArrayList<String> getIssueUsersExceptMe(){
-        return mPresenter.getIssueUsersExceptMe();
-    }
-
 }

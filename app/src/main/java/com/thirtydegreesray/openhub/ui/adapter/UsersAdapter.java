@@ -3,10 +3,11 @@
 package com.thirtydegreesray.openhub.ui.adapter;
 
 import android.content.Context;
-import androidx.annotation.NonNull;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
@@ -16,7 +17,6 @@ import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 
-import javax.inject.Inject;
 
 
 /**
@@ -27,7 +27,6 @@ public class UsersAdapter extends BaseAdapter<UsersAdapter.ViewHolder, User> {
 
     private boolean cardEnable = true;
 
-    @Inject
     public UsersAdapter(Context context, BaseFragment fragment){
         super(context, fragment);
     }

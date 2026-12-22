@@ -3,10 +3,8 @@ package com.thirtydegreesray.openhub.ui.activity;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.core.app.ActivityOptionsCompat;
-import androidx.fragment.app.Fragment;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -14,34 +12,56 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import com.thirtydegreesray.openhub.ui.widget.LoadFailed;
-import com.thirtydegreesray.openhub.ui.widget.HeaderBelowToolbar;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.app.ActivityOptionsCompat;
+import androidx.fragment.app.Fragment;
+
+import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
+import com.thirtydegreesray.openhub.dao.AppDatabase;
+import com.thirtydegreesray.openhub.dao.Bookmark;
+import com.thirtydegreesray.openhub.dao.Trace;
+import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.Loads;
+import com.thirtydegreesray.openhub.http.UserService;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerActivityComponent;
-import com.thirtydegreesray.openhub.inject.module.ActivityModule;
-import com.thirtydegreesray.openhub.mvp.contract.IProfileContract;
 import com.thirtydegreesray.openhub.mvp.model.User;
-import com.thirtydegreesray.openhub.mvp.presenter.ProfilePresenter;
+import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
 import com.thirtydegreesray.openhub.ui.activity.base.PagerActivity;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentPagerModel;
+import com.thirtydegreesray.openhub.ui.adapter.base.FragmentViewPagerAdapter;
 import com.thirtydegreesray.openhub.ui.fragment.ActivityFragment;
 import com.thirtydegreesray.openhub.ui.fragment.ProfileInfoFragment;
 import com.thirtydegreesray.openhub.ui.fragment.RepositoriesFragment;
+import com.thirtydegreesray.openhub.ui.widget.HeaderBelowToolbar;
+import com.thirtydegreesray.openhub.ui.widget.LoadFailed;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.LocalChanges;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
+
+import java.util.Date;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Single;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import io.reactivex.rxjava3.disposables.Disposable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/23 11:39:13
  */
 
-public class ProfileActivity extends PagerActivity<ProfilePresenter>
-        implements IProfileContract.View {
+public class ProfileActivity extends PagerActivity<BasePresenter> {
 
     public static void show(@NonNull Activity activity, @NonNull String loginId) {
         show(activity, loginId, null);
@@ -77,15 +97,24 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
                         .build());
     }
 
+    /** The screen slides in first; the header moves less when the profile comes after it. */
+    private static final long LOAD_DELAY_MS = 500;
+
+    @AutoAccess String loginId;
+    @AutoAccess String userAvatar;
+    @AutoAccess User user;
+    /** This visit is in the history already. */
+    @AutoAccess boolean isTraceSaved;
+
     private boolean isAvatarSetted = false;
+    /** Whether the user follows this one; null before GitHub answered. */
+    @Nullable private Boolean following;
+    private boolean bookmarked;
+    @Nullable private Disposable loading;
+    private final CompositeDisposable actions = new CompositeDisposable();
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
-        DaggerActivityComponent.builder()
-                .appComponent(appComponent)
-                .activityModule(new ActivityModule(getActivity()))
-                .build()
-                .inject(this);
     }
 
     ImageView userImageViewBg;
@@ -96,8 +125,9 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
     TextView profileName;
 
     @Override
-    protected void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void initActivity() {
+        super.initActivity();
+        pagerAdapter = new FragmentViewPagerAdapter(this);
     }
 
     @Nullable
@@ -108,13 +138,13 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        if (mPresenter.getUser() != null) {
+        if (user != null) {
             getMenuInflater().inflate(R.menu.menu_profile, menu);
             MenuItem followItem = menu.findItem(R.id.action_follow);
             MenuItem bookmark = menu.findItem(R.id.action_bookmark);
-            followItem.setVisible(mPresenter.isUser() && !mPresenter.isMe());
-            followItem.setTitle(mPresenter.isFollowing() ? R.string.unfollow : R.string.follow);
-            bookmark.setTitle(mPresenter.isBookmarked() ?
+            followItem.setVisible(user.isUser() && following != null);
+            followItem.setTitle(Boolean.TRUE.equals(following) ? R.string.unfollow : R.string.follow);
+            bookmark.setTitle(bookmarked ?
                     getString(R.string.remove_bookmark) : getString(R.string.bookmark));
         }
         return true;
@@ -123,61 +153,178 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
     /** "My Profile" in the Matrix bar of the own profile, the login of anyone else. */
     @Override
     protected String matrixBarTitle() {
-        String login = mPresenter == null ? null : mPresenter.getLoginId();
-        com.thirtydegreesray.openhub.mvp.model.User me =
-                com.thirtydegreesray.openhub.AppData.INSTANCE.getLoggedUser();
-        if (login != null && me != null && login.equalsIgnoreCase(me.getLogin())) {
-            return getString(R.string.my_profile);
-        }
-        return null;
+        return isMe() ? getString(R.string.my_profile) : null;
+    }
+
+    private boolean isMe() {
+        User me = AppData.INSTANCE.getLoggedUser();
+        return loginId != null && me != null && loginId.equalsIgnoreCase(me.getLogin());
     }
 
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
         setToolbarBackEnable();
-        setToolbarTitle(mPresenter.getLoginId());
+        setToolbarTitle(loginId);
         // the name is a text view in the header block (even gaps to location and date);
         // the header's own title only shows once it is collapsed into the toolbar
         if (toolbarLayout != null) toolbarLayout.setExpandedTitleColor(android.graphics.Color.TRANSPARENT);
-        profileName.setText(mPresenter.getLoginId());
+        profileName.setText(loginId);
         HeaderBelowToolbar.keep(toolbarLayout, toolbar, findViewById(R.id.profile_header_info));
         setUserAvatar();
+        if (user != null) showProfile();
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (isDestroyed()) return;
+            if (user == null) load(true);
+            checkFollowing();
+        }, LOAD_DELAY_MS);
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == R.id.action_follow) {
-            mPresenter.followUser(!mPresenter.isFollowing());
+            follow(!Boolean.TRUE.equals(following));
         } else if (itemId == R.id.action_bookmark) {
-            mPresenter.bookmark(!mPresenter.isBookmarked());
+            bookmark(!bookmarked);
             invalidateOptionsMenu();
-            showSuccessToast(mPresenter.isBookmarked() ?
+            showSuccessToast(bookmarked ?
                     getString(R.string.bookmark_saved) : getString(R.string.bookmark_removed));
         } else if (itemId == R.id.action_share) {
-            AppOpener.shareText(getActivity(), mPresenter.getUser().getHtmlUrl());
+            AppOpener.shareText(getActivity(), user.getHtmlUrl());
         } else if (itemId == R.id.action_open_in_browser) {
-            AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getUser().getHtmlUrl());
+            AppOpener.openInCustomTabsOrBrowser(getActivity(), user.getHtmlUrl());
         } else if (itemId == R.id.action_copy_url) {
-            AppUtils.copyToClipboard(getActivity(), mPresenter.getUser().getHtmlUrl());
+            AppUtils.copyToClipboard(getActivity(), user.getHtmlUrl());
         }
         return super.onOptionsItemSelected(item);
     }
 
-    @Override
-    public void showLoadFailed(@NonNull String reason) {
-        LoadFailed.show(this, reason, () -> mPresenter.retry());
+    // ---- GitHub
+
+    private void load(boolean keptFirst) {
+        if (loading != null) loading.dispose();
+        loader.setVisibility(View.VISIBLE);
+        loading = Loads.of(force -> GitHubApi.service(UserService.class).getUser(force, loginId), keptFirst)
+                .subscribe(answer -> {
+                    loader.setVisibility(View.GONE);
+                    user = answer.body();
+                    showProfile();
+                    saveTrace();
+                }, error -> {
+                    loader.setVisibility(View.GONE);
+                    String reason = ErrorTexts.of(error);
+                    if (user != null) {
+                        showErrorToast(reason);
+                    } else {
+                        LoadFailed.show(this, reason, () -> {
+                            load(true);
+                            checkFollowing();
+                        });
+                    }
+                });
+    }
+
+    /** Loads the profile again from GitHub (pull down on the Info tab). */
+    public void reloadProfile() {
+        load(false);
+        checkFollowing();
+    }
+
+    /** 204: followed, 404: not. On any other answer the menu keeps silent about it. */
+    private void checkFollowing() {
+        if (isMe()) return;
+        actions.add(inBackground(() -> {
+            try {
+                GitHubApi.call(GitHubApi.service(UserService.class).checkFollowing(loginId));
+                return true;
+            } catch (GitHubApi.ApiException e) {
+                if (e.code == 404) return false;
+                throw e;
+            }
+        }).subscribe(answer -> {
+            following = answer;
+            invalidateOptionsMenu();
+        }, error -> { }));
+    }
+
+    private void follow(boolean follow) {
+        actions.add(inBackground(() -> {
+            UserService service = GitHubApi.service(UserService.class);
+            GitHubApi.call(follow ? service.followUser(loginId) : service.unfollowUser(loginId));
+            return true;
+        }).subscribe(done -> {
+            following = follow;
+            invalidateOptionsMenu();
+            showSuccessToast(getString(follow ? R.string.followed : R.string.unfollowed));
+        }, error -> showErrorToast(ErrorTexts.of(error))));
+    }
+
+    @NonNull
+    private static <T> Single<T> inBackground(@NonNull Callable<T> work) {
+        return Single.fromCallable(work).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread());
     }
 
     @Override
-    public void showFollowChanged(boolean following) {
-        invalidateOptionsMenu();
-        showSuccessToast(getString(following ? R.string.followed : R.string.unfollowed));
+    protected void onDestroy() {
+        if (loading != null) loading.dispose();
+        actions.clear();
+        super.onDestroy();
     }
 
-    @Override
-    public void showProfileInfo(User user) {
+    // ---- this phone
+
+    @NonNull
+    private AppDatabase database() {
+        return getAppComponent().getDatabase();
+    }
+
+    private void bookmark(boolean bookmark) {
+        Bookmark kept = database().bookmarkDao().findByUser(user.getLogin());
+        if (bookmark && kept == null) {
+            kept = new Bookmark(UUID.randomUUID().toString());
+            kept.setType("user");
+            kept.setUserId(user.getLogin());
+            kept.setMarkTime(new Date());
+            database().bookmarkDao().insert(kept);
+        } else if (!bookmark && kept != null) {
+            database().bookmarkDao().delete(kept);
+        }
+        bookmarked = bookmark;
+        LocalChanges.markBookmarks();
+    }
+
+    /** One visit in the history, and the newest name and picture for the lists of this phone. */
+    private void saveTrace() {
+        AppDatabase db = database();
+        db.runInTransaction(() -> {
+            if (!isTraceSaved) {
+                Date now = new Date();
+                Trace trace = db.traceDao().findByUser(user.getLogin());
+                if (trace == null) {
+                    trace = new Trace(UUID.randomUUID().toString());
+                    trace.setType("user");
+                    trace.setUserId(user.getLogin());
+                    trace.setStartTime(now);
+                    trace.setLatestTime(now);
+                    trace.setTraceNum(1);
+                    db.traceDao().insert(trace);
+                } else {
+                    trace.setTraceNum((trace.getTraceNum() == null ? 0 : trace.getTraceNum()) + 1);
+                    trace.setLatestTime(now);
+                    db.traceDao().update(trace);
+                }
+            }
+            db.localUserDao().save(user.toLocalUser());
+        });
+        isTraceSaved = true;
+        LocalChanges.markHistory();
+    }
+
+    // ---- header and pages
+
+    private void showProfile() {
+        bookmarked = database().bookmarkDao().findByUser(user.getLogin()) != null;
         invalidateOptionsMenu();
         setUserAvatar();
         joinedTime.setText(getString(R.string.joined_at).concat(" ")
@@ -195,11 +342,6 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         }
     }
 
-    /** Loads the profile again from GitHub (pull down on the Info tab). */
-    public void reloadProfile() {
-        if (mPresenter != null) mPresenter.reloadProfile();
-    }
-
     private void notifyUserInfoUpdated(User user){
         for(Fragment fragment : getFragments()){
             if(fragment != null && fragment instanceof ProfileInfoFragment){
@@ -208,39 +350,23 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         }
     }
 
-    @Override
-    public void showLoading() {
-        super.showLoading();
-        loader.setVisibility(View.VISIBLE);
-    }
-
-    @Override
-    public void hideLoading() {
-        super.hideLoading();
-        loader.setVisibility(View.GONE);
-    }
-
-    @Override
-    public void finishActivity() {
-        supportFinishAfterTransition();
+    /** The picture of the profile, or the one the list before this screen had. */
+    @Nullable
+    private String avatarUrl() {
+        return user != null ? user.getAvatarUrl() : userAvatar;
     }
 
     private void setUserAvatar() {
-        if (isAvatarSetted || StringUtils.isBlank(mPresenter.getUserAvatar())) return;
+        if (isAvatarSetted || StringUtils.isBlank(avatarUrl())) return;
         isAvatarSetted = true;
         GlideApp.with(getActivity())
-                .load(mPresenter.getUserAvatar())
+                .load(avatarUrl())
                 .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
                 .into(userImageViewBg);
         GlideApp.with(getActivity())
-                .load(mPresenter.getUserAvatar())
+                .load(avatarUrl())
                 .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
                 .into(userImageView);
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
     }
 
     @Override
@@ -261,9 +387,9 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
     }
 
     public void onUserAvatarClick() {
-        if (!StringUtils.isBlank(mPresenter.getUserAvatar())) {
-            ViewerActivity.showImage(getActivity(), mPresenter.getLoginId(),
-                    mPresenter.getUserAvatar());
+        if (!StringUtils.isBlank(avatarUrl())) {
+            ViewerActivity.showImage(getActivity(), loginId,
+                    avatarUrl());
         }
     }
 

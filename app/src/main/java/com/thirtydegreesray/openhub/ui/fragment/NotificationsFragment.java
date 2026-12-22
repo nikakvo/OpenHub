@@ -1,93 +1,122 @@
-
-
 package com.thirtydegreesray.openhub.ui.fragment;
 
-import androidx.annotation.Nullable;
-import androidx.core.view.MenuProvider;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.fragment.app.Fragment;
+import android.net.Uri;
+import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
-import android.net.Uri;
-import android.view.Gravity;
 import android.view.View;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.widget.PopupMenu;
+import androidx.core.view.MenuProvider;
 
 import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerFragmentComponent;
-import com.thirtydegreesray.openhub.inject.module.FragmentModule;
-import com.thirtydegreesray.openhub.mvp.contract.INotificationsContract;
+import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.NotificationsService;
 import com.thirtydegreesray.openhub.mvp.model.Notification;
 import com.thirtydegreesray.openhub.mvp.model.NotificationSubject;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
-import com.thirtydegreesray.openhub.mvp.presenter.NotificationsPresenter;
-import com.thirtydegreesray.openhub.ui.activity.CommitDetailActivity;
+import com.thirtydegreesray.openhub.mvp.model.request.MarkNotificationReadRequestModel;
 import com.thirtydegreesray.openhub.ui.activity.ActionsActivity;
+import com.thirtydegreesray.openhub.ui.activity.CommitDetailActivity;
 import com.thirtydegreesray.openhub.ui.activity.IssueDetailActivity;
 import com.thirtydegreesray.openhub.ui.activity.PullRequestActivity;
 import com.thirtydegreesray.openhub.ui.activity.RepositoryActivity;
 import com.thirtydegreesray.openhub.ui.adapter.NotificationsAdapter;
-import com.thirtydegreesray.openhub.ui.adapter.base.DoubleTypesModel;
-import com.thirtydegreesray.openhub.ui.fragment.base.ListFragment;
+import com.thirtydegreesray.openhub.ui.fragment.base.PagedListFragment;
 import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.NotificationLinks;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+
+import io.reactivex.rxjava3.core.Observable;
+import retrofit2.Response;
 
 /**
- * Created by ThirtyDegreesRay on 2017/11/6 20:54:31
+ * The inbox: unread, participating or all. A notification is shown as read or disappears only
+ * after GitHub accepted it.
  */
+public class NotificationsFragment extends PagedListFragment<Notification, NotificationsAdapter>
+        implements NotificationsAdapter.NotificationAdapterListener {
 
-public class NotificationsFragment extends ListFragment<NotificationsPresenter, NotificationsAdapter>
-        implements INotificationsContract.View, NotificationsAdapter.NotificationAdapterListener {
-
-    public enum NotificationsType{
+    public enum NotificationsType {
         Unread, Participating, All
     }
 
-    public static Fragment create(NotificationsType type){
+    /** per_page of the request */
+    private static final int PAGE_SIZE = 50;
+
+    @AutoAccess NotificationsType type;
+    /** Notifications that left this list at GitHub since its last page came. */
+    @AutoAccess int left;
+    /** What left the list moved the rest forward: so many pages earlier is the next one. */
+    @AutoAccess int pagesBack;
+
+    public static NotificationsFragment create(@NonNull NotificationsType type) {
         NotificationsFragment fragment = new NotificationsFragment();
         fragment.setArguments(BundleHelper.builder().put("type", type).build());
         return fragment;
     }
 
+    @NonNull
     @Override
-    protected void initFragment(Bundle savedInstanceState) {
-        super.initFragment(savedInstanceState);
-        setLoadMoreEnable(true);
+    protected NotificationsAdapter createAdapter() {
+        NotificationsAdapter adapter = new NotificationsAdapter(requireContext(), this);
         adapter.setListener(this);
+        return adapter;
+    }
+
+    @NonNull
+    private static NotificationsService service() {
+        return GitHubApi.service(NotificationsService.class);
+    }
+
+    // ---- list
+
+    @NonNull
+    @Override
+    protected Observable<Response<ArrayList<Notification>>> request(boolean forceNetwork, int page) {
+        return service().getMyNotifications(forceNetwork, type != NotificationsType.Unread,
+                type == NotificationsType.Participating, page == 1 ? 1 : Math.max(1, page - pagesBack));
     }
 
     @Override
-    public void showNotifications(ArrayList<DoubleTypesModel<Repository, Notification>> notifications) {
-        adapter.setData(notifications);
-        postNotifyDataSetChanged();
-        getActivity().invalidateOptionsMenu();
+    protected void beforeNextPage() {
+        pagesBack += (left + PAGE_SIZE - 1) / PAGE_SIZE;
+        left = 0;
+    }
+
+    @NonNull
+    @Override
+    protected ArrayList<Notification> prepare(int page, @NonNull ArrayList<Notification> rows) {
+        if (page == 1) {
+            left = 0;
+            pagesBack = 0;
+            return rows;
+        }
+        Set<String> listed = new HashSet<>();
+        for (Notification notification : rows()) listed.add(notification.getId());
+        ArrayList<Notification> more = new ArrayList<>();
+        for (Notification notification : rows) if (listed.add(notification.getId())) more.add(notification);
+        return more;
     }
 
     @Override
-    protected int getLayoutId() {
-        return R.layout.fragment_list;
+    protected void rowsShown() {
+        if (getActivity() != null) getActivity().invalidateOptionsMenu();
     }
 
-    @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
-        DaggerFragmentComponent.builder()
-                .appComponent(appComponent)
-                .fragmentModule(new FragmentModule(this))
-                .build()
-                .inject(this);
-    }
-
-    @Override
-    protected void onReLoadData() {
-        mPresenter.loadNotifications(1, true);
+    private void changed() {
+        adapter.group();
+        adapter.notifyDataSetChanged();
+        rowsShown();
     }
 
     @Override
@@ -95,31 +124,18 @@ public class NotificationsFragment extends ListFragment<NotificationsPresenter, 
         return getString(R.string.no_notifications_tip);
     }
 
-    @Override
-    public void onFragmentShowed() {
-        super.onFragmentShowed();
-        if(mPresenter != null) mPresenter.prepareLoadData();
-    }
+    // ---- rows
 
     @Override
     public void onItemClick(int position, @NonNull View view) {
-        super.onItemClick(position, view);
-        Notification notification = adapter.getData().get(position).getM2();
-        Repository repository = adapter.getData().get(position).getM1();
-        if(adapter.getItemViewType(position) == 0){
-            RepositoryActivity.show(getActivity(), repository.getOwner().getLogin(), repository.getName());
-        }else{
-            open(notification);
-
-            if(notification.isUnread()){
-                mPresenter.markNotificationAsRead(notification.getId());
-                notification.setUnread(false);
-                adapter.notifyItemChanged(position);
-                getActivity().invalidateOptionsMenu();
-            }
-
+        Notification notification = adapter.notification(position);
+        if (notification == null) {
+            Repository repository = adapter.repository(position);
+            RepositoryActivity.show(requireContext(), repository.getOwner().getLogin(), repository.getName());
+            return;
         }
-
+        open(notification);
+        if (notification.isUnread()) markRead(notification);
     }
 
     /** Opens what the notification is about, in the app where possible. */
@@ -145,8 +161,8 @@ public class NotificationsFragment extends ListFragment<NotificationsPresenter, 
 
     @Override
     public boolean onItemLongClick(int position, @NonNull View view) {
-        if (adapter.getItemViewType(position) == 0) return super.onItemLongClick(position, view);
-        Notification notification = adapter.getData().get(position).getM2();
+        Notification notification = adapter.notification(position);
+        if (notification == null) return super.onItemLongClick(position, view);
         PopupMenu menu = new ScreenPopupMenu(requireContext(), view, Gravity.NO_GRAVITY, R.attr.popup_menu_theme, 0);
         if (notification.isUnread()) menu.getMenu().add(0, 1, 0, R.string.notification_mark_read);
         menu.getMenu().add(0, 2, 1, R.string.notification_mark_done);
@@ -155,17 +171,13 @@ public class NotificationsFragment extends ListFragment<NotificationsPresenter, 
         menu.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1:
-                    mPresenter.markNotificationAsRead(notification.getId());
-                    notification.setUnread(false);
-                    adapter.notifyItemChanged(position);
-                    requireActivity().invalidateOptionsMenu();
+                    markRead(notification);
                     break;
                 case 2:
-                    mPresenter.markNotificationAsDone(notification);
+                    markDone(notification);
                     break;
                 case 3:
-                    mPresenter.unsubscribe(notification);
-                    showInfoToast(getString(R.string.notification_unsubscribed));
+                    unsubscribe(notification);
                     break;
                 default:
                     AppOpener.openInCustomTabsOrBrowser(requireContext(), NotificationLinks.htmlUrl(notification));
@@ -176,32 +188,94 @@ public class NotificationsFragment extends ListFragment<NotificationsPresenter, 
         return true;
     }
 
-    @Nullable
-    @Override
-    protected MenuProvider menuProvider() {
-        if (!NotificationsType.Unread.equals(mPresenter.getType())) return null;
-        return new MenuProvider() {
-            @Override
-            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
-                if (!mPresenter.isNotificationsAllRead()) {
-                    inflater.inflate(R.menu.menu_notifications, menu);
-                }
-            }
+    private void read(@NonNull Notification notification) {
+        if (!notification.isUnread()) return;
+        notification.setUnread(false);
+        if (type == NotificationsType.Unread) left++;
+    }
 
-            @Override
-            public boolean onMenuItemSelected(@NonNull MenuItem item) {
-                if (item.getItemId() == R.id.action_mark_all_as_read) {
-                    mPresenter.markAllNotificationsAsRead();
-                    return true;
-                }
-                return false;
-            }
-        };
+    private void markRead(@NonNull Notification notification) {
+        perform(() -> {
+            GitHubApi.call(service().markNotificationAsRead(notification.getId()));
+            return true;
+        }, done -> {
+            read(notification);
+            changed();
+        });
+    }
+
+    private void markDone(@NonNull Notification notification) {
+        perform(() -> {
+            GitHubApi.call(service().markNotificationAsDone(notification.getId()));
+            return true;
+        }, done -> remove(notification));
+    }
+
+    /** Like github.com: unsubscribing also marks the thread as done. */
+    private void unsubscribe(@NonNull Notification notification) {
+        perform(() -> {
+            GitHubApi.call(service().unsubscribeThread(notification.getId()));
+            GitHubApi.call(service().markNotificationAsDone(notification.getId()));
+            return true;
+        }, done -> {
+            remove(notification);
+            showInfoToast(getString(R.string.notification_unsubscribed));
+        });
+    }
+
+    private void remove(@NonNull Notification notification) {
+        // one that was read has left the unread list already
+        if (type != NotificationsType.Unread || notification.isUnread()) left++;
+        rows().removeIf(row -> row.getId().equals(notification.getId()));
+        changed();
     }
 
     @Override
     public void onRepoMarkAsReadClicked(@NonNull Repository repository) {
-        mPresenter.markRepoNotificationsAsRead(repository);
+        perform(() -> {
+            GitHubApi.call(service().markRepoNotificationsAsRead(MarkNotificationReadRequestModel.newInstance(),
+                    repository.getOwner().getLogin(), repository.getName()));
+            return true;
+        }, done -> {
+            for (Notification notification : rows()) {
+                if (notification.getRepository().getId() == repository.getId()) read(notification);
+            }
+            changed();
+        });
     }
 
+    private void markAllRead() {
+        perform(() -> {
+            GitHubApi.call(service().markAllNotificationsAsRead(MarkNotificationReadRequestModel.newInstance()));
+            return true;
+        }, done -> {
+            for (Notification notification : rows()) read(notification);
+            setMore(false); // nothing unread is left behind the last page
+            changed();
+        });
+    }
+
+    private boolean hasUnread() {
+        for (Notification notification : rows()) if (notification.isUnread()) return true;
+        return false;
+    }
+
+    @Nullable
+    @Override
+    protected MenuProvider menuProvider() {
+        if (type != NotificationsType.Unread) return null;
+        return new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+                if (hasUnread()) inflater.inflate(R.menu.menu_notifications, menu);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                if (item.getItemId() != R.id.action_mark_all_as_read) return false;
+                markAllRead();
+                return true;
+            }
+        };
+    }
 }

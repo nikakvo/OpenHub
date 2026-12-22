@@ -2,51 +2,57 @@
 
 package com.thirtydegreesray.openhub.ui.fragment;
 
-import com.thirtydegreesray.openhub.util.PullRefresh;
-import com.thirtydegreesray.openhub.ui.activity.GistsActivity;
-
-import android.app.Activity;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.cardview.widget.CardView;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.cardview.widget.CardView;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.Loads;
+import com.thirtydegreesray.openhub.http.UserService;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
-import com.thirtydegreesray.openhub.inject.component.DaggerFragmentComponent;
-import com.thirtydegreesray.openhub.inject.module.FragmentModule;
-import com.thirtydegreesray.openhub.mvp.contract.IProfileInfoContract;
+import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.User;
-import com.thirtydegreesray.openhub.mvp.presenter.ProfileInfoPresenter;
+import com.thirtydegreesray.openhub.ui.activity.GistsActivity;
 import com.thirtydegreesray.openhub.ui.activity.ProfileActivity;
 import com.thirtydegreesray.openhub.ui.activity.RepoListActivity;
 import com.thirtydegreesray.openhub.ui.activity.UserListActivity;
 import com.thirtydegreesray.openhub.ui.adapter.UsersAdapter;
-import com.thirtydegreesray.openhub.ui.adapter.base.BaseViewHolder;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.ui.widget.ContributionsBox;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
+import com.thirtydegreesray.openhub.util.state.AutoAccess;
+import com.thirtydegreesray.openhub.util.state.DataAutoAccess;
 
 import java.util.ArrayList;
 
-import javax.inject.Inject;
+import io.reactivex.rxjava3.disposables.Disposable;
 
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/23 14:39:19
  */
 
-public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
-        implements IProfileInfoContract.View,
-        BaseViewHolder.OnItemClickListener{
+public class ProfileInfoFragment extends BaseFragment<IBaseContract.Presenter> {
+
+    @AutoAccess User user;
+    /** The organizations were asked for (the tab waits until it is shown). */
+    private boolean started;
+    @Nullable private Disposable loadingOrgs;
+
 
     TextView name;
     TextView bio;
@@ -68,7 +74,7 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
 
     private ContributionsBox contributions;
 
-    @Inject UsersAdapter orgsAdapter;
+    private UsersAdapter orgsAdapter;
 
     public static ProfileInfoFragment create(User user) {
         ProfileInfoFragment fragment = new ProfileInfoFragment();
@@ -83,11 +89,6 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
 
     @Override
     protected void setupFragmentComponent(AppComponent appComponent) {
-        DaggerFragmentComponent.builder()
-                .appComponent(appComponent)
-                .fragmentModule(new FragmentModule(this))
-                .build()
-                .inject(this);
     }
 
     @Override
@@ -95,38 +96,66 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
         ViewUtils.setLongClickCopy(email);
         ViewUtils.setLongClickCopy(link);
         orgsLay.setVisibility(View.GONE);
+        orgsAdapter = new UsersAdapter(requireContext(), this);
+        orgsAdapter.setCardEnable(false);
+        orgsAdapter.setOnItemClickListener((position, view) -> {
+            User org = orgsAdapter.getData().get(position);
+            ProfileActivity.show(requireActivity(), view.findViewById(R.id.avatar), org.getLogin(), org.getAvatarUrl());
+        });
+        orgsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        orgsRecyclerView.setAdapter(orgsAdapter);
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // the arguments were read last: the newer profile this page had wins over them
+        DataAutoAccess.getData(this, savedInstanceState);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        started = false;
+        showWhenShown();
+    }
+
+    private void showWhenShown() {
+        if (started || getView() == null || isPagerFragment() && !isFragmentShowed()) return;
+        started = true;
+        showProfile();
+        loadOrgs(true);
     }
 
     public void onViewClicked(View view) {
         int viewId = view.getId();
         if (viewId == R.id.followers_lay) {
-            if(mPresenter.getUser().getFollowers() == 0) return;
+            if(user.getFollowers() == 0) return;
             UserListActivity.show(getActivity(), UserListFragment.UserListType.FOLLOWERS,
-                    mPresenter.getUser().getLogin());
+                    user.getLogin());
         } else if (viewId == R.id.following_lay) {
-            if(mPresenter.getUser().getFollowing() == 0) return;
+            if(user.getFollowing() == 0) return;
             UserListActivity.show(getActivity(), UserListFragment.UserListType.FOLLOWING,
-                    mPresenter.getUser().getLogin());
+                    user.getLogin());
         } else if (viewId == R.id.repos_lay) {
-            if(mPresenter.getUser().getPublicRepos() == 0) return;
+            if(user.getPublicRepos() == 0) return;
             RepositoriesFragment.RepositoriesType type =
-                    AppData.INSTANCE.getLoggedUser().getLogin().equals(mPresenter.getUser().getLogin()) ?
+                    AppData.INSTANCE.getLoggedUser().getLogin().equals(user.getLogin()) ?
                     RepositoriesFragment.RepositoriesType.OWNED : RepositoriesFragment.RepositoriesType.PUBLIC;
-            RepoListActivity.show(getContext(), type, mPresenter.getUser().getLogin());
+            RepoListActivity.show(getContext(), type, user.getLogin());
         } else if (viewId == R.id.gists_lay) {
-            GistsActivity.show(getActivity(), mPresenter.getUser().getLogin());
+            GistsActivity.show(getActivity(), user.getLogin());
         } else if (viewId == R.id.email) {
-            AppOpener.launchEmail(getActivity(), mPresenter.getUser().getEmail());
+            AppOpener.launchEmail(getActivity(), user.getEmail());
         } else if (viewId == R.id.link) {
-            AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getUser().getBlog());
+            AppOpener.openInCustomTabsOrBrowser(getActivity(), user.getBlog());
         } else if (viewId == R.id.members_lay) {
             UserListActivity.show(getActivity(), UserListFragment.UserListType.ORG_MEMBERS,
-                    mPresenter.getUser().getLogin());
+                    user.getLogin());
         }
     }
 
-    @Override
-    public void showProfileInfo(User user) {
+    private void showProfile() {
 
         String nameStr = StringUtils.isBlank(user.getName()) ? user.getLogin() : user.getName();
         nameStr = user.isUser() ? nameStr : nameStr.concat("(ORG)");
@@ -154,35 +183,28 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
         ViewUtils.setTextView(link, user.getBlog());
     }
 
-    @Override
-    public void showUserOrgs(ArrayList<User> orgs) {
-        if(orgsRecyclerView.getAdapter() == null){
-            orgsLay.setVisibility(View.VISIBLE);
-            orgsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-            orgsRecyclerView.setAdapter(orgsAdapter);
-            orgsAdapter.setOnItemClickListener(this);
-            orgsAdapter.setCardEnable(false);
-        }
-        orgsAdapter.setData(orgs);
-        orgsAdapter.notifyDataSetChanged();
-    }
-
-    @Override
-    public void onItemClick(int position, @NonNull View view) {
-        View userAvatar = view.findViewById(R.id.avatar);
-        ProfileActivity.show((Activity) getContext(), userAvatar, orgsAdapter.getData().get(position).getLogin(),
-                orgsAdapter.getData().get(position).getAvatarUrl());
+    private void loadOrgs(boolean keptFirst) {
+        if (!user.isUser()) return;
+        if (loadingOrgs != null) loadingOrgs.dispose();
+        loadingOrgs = Loads.of(force -> GitHubApi.service(UserService.class).getUserOrgs(force, user.getLogin()),
+                keptFirst).subscribe(answer -> {
+            ArrayList<User> orgs = answer.body();
+            boolean any = orgs != null && !orgs.isEmpty();
+            orgsLay.setVisibility(any ? View.VISIBLE : View.GONE);
+            orgsAdapter.setData(orgs);
+            orgsAdapter.notifyDataSetChanged();
+        }, error -> showErrorToast(ErrorTexts.of(error)));
     }
 
     @Override
     public void onFragmentShowed() {
         super.onFragmentShowed();
-        if(mPresenter != null) mPresenter.prepareLoadData();
+        showWhenShown();
     }
 
     public void updateProfileInfo(User user){
-        mPresenter.setUser(user);
-        showProfileInfo(user);
+        this.user = user;
+        if (started && getView() != null) showProfile();
     }
 
 
@@ -195,13 +217,14 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
 
     private void reloadFromPull() {
         if (getActivity() instanceof ProfileActivity) ((ProfileActivity) getActivity()).reloadProfile();
-        if (mPresenter != null && mPresenter.getUser() != null) mPresenter.reloadOrgs();
+        loadOrgs(false);
         if (contributions != null) contributions.reload();
     }
 
     @Override
     public void onDestroyView() {
         if (contributions != null) contributions.dispose();
+        if (loadingOrgs != null) loadingOrgs.dispose();
         super.onDestroyView();
     }
 
