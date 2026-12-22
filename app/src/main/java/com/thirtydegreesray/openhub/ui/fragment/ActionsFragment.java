@@ -126,6 +126,11 @@ public class ActionsFragment extends PagedListFragment<WorkflowRun, ActionsAdapt
         restart();
     }
 
+    /** Opened from a link, the screen learns the branch from GitHub a moment later. */
+    public void setDefaultBranch(@Nullable String defaultBranch) {
+        if (!StringUtils.isBlank(defaultBranch)) this.defaultBranch = defaultBranch;
+    }
+
     public boolean isSuccessfulOnly() {
         return successfulOnly;
     }

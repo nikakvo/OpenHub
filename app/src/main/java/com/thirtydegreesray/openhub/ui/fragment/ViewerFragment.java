@@ -306,7 +306,7 @@ public class ViewerFragment extends BaseFragment
             return;
         }
         if (GitHubHelper.isImage(url)) {
-            loadImageUrl(fileModel.getDownloadUrl());
+            loadPicture(url);
             return;
         }
         stopLoading();
@@ -329,6 +329,29 @@ public class ViewerFragment extends BaseFragment
                         if (!keptFirst) showErrorToast(ErrorTexts.of(error));
                         return;
                     }
+                    explain(error);
+                });
+    }
+
+    /**
+     * GitHub names an address for the picture that also works for a private repository, but
+     * only for some minutes: it is asked for each time. Or it says why there is none.
+     */
+    private void loadPicture(@NonNull String url) {
+        stopLoading();
+        showWaiting();
+        loading = Loads.of(force -> GitHubApi.service(RepoService.class).getFileInfo(true, url), false)
+                .subscribe(answer -> {
+                    String address = answer.body().getDownloadUrl();
+                    if (!StringUtils.isBlank(address)) {
+                        loadImageUrl(address);
+                        return;
+                    }
+                    loader.setVisibility(View.GONE);
+                    showFileProblem(getString(R.string.url_invalid), null, null, fileModel.getHtmlUrl());
+                }, error -> {
+                    loader.setVisibility(View.GONE);
+                    pullDone();
                     explain(error);
                 });
     }

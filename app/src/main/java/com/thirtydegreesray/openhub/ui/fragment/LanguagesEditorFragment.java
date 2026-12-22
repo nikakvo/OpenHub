@@ -16,7 +16,6 @@ import androidx.annotation.Nullable;
 import androidx.core.view.MenuProvider;
 import androidx.recyclerview.widget.ItemTouchHelper;
 
-import com.google.android.material.snackbar.Snackbar;
 import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.AppConfig;
 import com.thirtydegreesray.openhub.AppData;
@@ -29,6 +28,7 @@ import com.thirtydegreesray.openhub.ui.activity.LanguagesEditorActivity;
 import com.thirtydegreesray.openhub.ui.adapter.LanguagesAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.ItemTouchHelperCallback;
 import com.thirtydegreesray.openhub.ui.fragment.base.PagedListFragment;
+import com.thirtydegreesray.openhub.ui.widget.SwipeUndo;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.TrendingLanguages;
@@ -48,6 +48,7 @@ public class LanguagesEditorFragment extends PagedListFragment<TrendingLanguage,
     /** What the Sort screen has at the moment; the Choose screen starts with it. */
     @AutoAccess ArrayList<TrendingLanguage> selectedLanguages;
 
+    private final SwipeUndo<TrendingLanguage> undo = new SwipeUndo<>();
     private EditText searchEditText;
     @NonNull private String search = "";
 
@@ -208,14 +209,13 @@ public class LanguagesEditorFragment extends PagedListFragment<TrendingLanguage,
     public void onItemSwiped(int position, int direction) {
         TrendingLanguage removed = rows().remove(position);
         adapter.notifyItemRemoved(position);
-        Snackbar.make(recyclerView, getString(R.string.language_removed, removed.getName()), Snackbar.LENGTH_SHORT)
-                .setAction(R.string.undo, v -> {
+        undo.removed(recyclerView, position, removed, getString(R.string.language_removed, removed.getName()),
+                (place, language) -> {
                     if (getView() == null) return;
-                    int place = Math.min(position, rows().size());
-                    rows().add(place, removed);
-                    adapter.notifyItemInserted(place);
-                })
-                .show();
+                    int at = Math.min(place, rows().size());
+                    rows().add(at, language);
+                    adapter.notifyItemInserted(at);
+                });
     }
 
     @Nullable

@@ -10,6 +10,7 @@ import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.Loads;
 import com.thirtydegreesray.openhub.http.RepoService;
+import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
 import com.thirtydegreesray.openhub.mvp.model.Release;
 import com.thirtydegreesray.openhub.ui.activity.ReleaseInfoActivity;
 import com.thirtydegreesray.openhub.ui.activity.ReleasesActivity;
@@ -35,6 +36,9 @@ public class ReleasesFragment extends PagedListFragment<Release, ReleasesAdapter
     @AutoAccess String repo;
     @AutoAccess boolean canEdit;
     @Nullable private Disposable access;
+    @Nullable private Disposable latest;
+    /** The release with the Latest badge. */
+    @AutoAccess String latestId;
 
     public static ReleasesFragment create(String owner, String repo) {
         ReleasesFragment fragment = new ReleasesFragment();
@@ -58,6 +62,7 @@ public class ReleasesFragment extends PagedListFragment<Release, ReleasesAdapter
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         if (canEdit) showAccess();
+        adapter.setLatestId(latestId);
         access = Loads.of(force -> GitHubApi.service(RepoService.class).getRepoInfo(force, owner, repo), true)
                 .subscribe(answer -> {
                     boolean edit = RepoAccess.canPush(answer.body());
@@ -67,6 +72,21 @@ public class ReleasesFragment extends PagedListFragment<Release, ReleasesAdapter
                 }, error -> { }); // without an answer nothing is offered
     }
 
+    /** The newest release is not always the one GitHub calls Latest. */
+    @Override
+    protected void beforeFirstPage() {
+        if (latest != null) latest.dispose();
+        latest = Loads.of(force -> GitHubApi.service(RepoService.class).getLatestRelease(force, owner, repo), true)
+                .subscribe(answer -> showLatest(answer.body().getId()), error -> {
+                    if (error instanceof HttpPageNoFoundError) showLatest(null);
+                });
+    }
+
+    private void showLatest(@Nullable String id) {
+        latestId = id;
+        adapter.setLatestId(id);
+    }
+
     private void showAccess() {
         if (getActivity() instanceof ReleasesActivity) ((ReleasesActivity) getActivity()).setCanCreate(canEdit);
     }
@@ -74,6 +94,7 @@ public class ReleasesFragment extends PagedListFragment<Release, ReleasesAdapter
     @Override
     public void onDestroyView() {
         if (access != null) access.dispose();
+        if (latest != null) latest.dispose();
         super.onDestroyView();
     }
 

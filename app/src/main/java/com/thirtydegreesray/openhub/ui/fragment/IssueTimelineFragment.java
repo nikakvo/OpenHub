@@ -46,9 +46,12 @@ public class IssueTimelineFragment extends PagedListFragment<IssueEvent, IssueTi
 
     @AutoAccess Issue issue;
     @AutoAccess String editingCommentId;
-    /** The first row on the screen before a rotation and how far it was scrolled, -1 = none. */
+    /**
+     * The first row on the screen before a rotation, -1 = none, and which part of its height was
+     * above the screen: in the other direction the same text has another height.
+     */
     @AutoAccess int placeRow = -1;
-    @AutoAccess int placeTop;
+    @AutoAccess float placePart;
 
     public static IssueTimelineFragment create(@NonNull Issue issue) {
         IssueTimelineFragment fragment = new IssueTimelineFragment();
@@ -136,18 +139,18 @@ public class IssueTimelineFragment extends PagedListFragment<IssueEvent, IssueTi
         LinearLayoutManager rows = recyclerView == null ? null : (LinearLayoutManager) recyclerView.getLayoutManager();
         placeRow = rows == null ? -1 : rows.findFirstVisibleItemPosition();
         View row = placeRow < 0 ? null : rows.findViewByPosition(placeRow);
-        placeTop = row == null ? 0 : rows.getDecoratedTop(row) - recyclerView.getPaddingTop();
+        placePart = row == null || row.getHeight() == 0 ? 0
+                : (recyclerView.getPaddingTop() - rows.getDecoratedTop(row)) / (float) row.getHeight();
         super.onSaveInstanceState(outState);
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        // the top of a row can only be off the screen as far as the row is high by now
-        if (savedInstanceState != null && placeRow >= 0 && placeTop < 0) keepPlace(placeRow, placeTop);
+        if (savedInstanceState != null && placeRow >= 0 && placePart > 0) keepPlace(placeRow, placePart);
     }
 
-    private void keepPlace(int position, int top) {
+    private void keepPlace(int position, float part) {
         LinearLayoutManager rows = (LinearLayoutManager) recyclerView.getLayoutManager();
         if (rows == null) return;
         int[] height = {0};
@@ -155,7 +158,7 @@ public class IssueTimelineFragment extends PagedListFragment<IssueEvent, IssueTi
             View row = rows.findViewByPosition(position);
             if (row == null || row.getHeight() == height[0]) return;
             height[0] = row.getHeight();
-            v.post(() -> rows.scrollToPositionWithOffset(position, Math.max(top, 1 - height[0])));
+            v.post(() -> rows.scrollToPositionWithOffset(position, -Math.round(part * height[0])));
         };
         recyclerView.addOnLayoutChangeListener(grown);
         recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {

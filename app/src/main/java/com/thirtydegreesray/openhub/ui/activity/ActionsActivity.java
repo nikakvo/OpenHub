@@ -104,6 +104,7 @@ public class ActionsActivity extends SingleFragmentActivity<ActionsFragment> {
                     com.thirtydegreesray.openhub.mvp.model.RepositoryPermissions p = repository.getPermissions();
                     canRun = p != null && (p.isPush() || p.isAdmin());
                     if (repository.getDefaultBranch() != null) defaultBranch = repository.getDefaultBranch();
+                    if (getFragment() != null) getFragment().setDefaultBranch(defaultBranch);
                     showRunButton();
                     invalidateOptionsMenu();
                 }, error -> { });

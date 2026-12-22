@@ -155,6 +155,29 @@ public final class GitHubLinks {
         return new Blob(parts.get(0), stripGit(parts.get(1)), parts.get(3), path);
     }
 
+    /**
+     * The file behind an address of its bare content: github.com/o/r/raw/ref/path or
+     * raw.githubusercontent.com/o/r/ref/path, or null. These answer 404 for a private
+     * repository; the contents API does not. An address with its own token is left alone.
+     */
+    public static Blob raw(String url) {
+        URI uri = parse(url == null ? null : url.trim());
+        if (uri == null || uri.getHost() == null || !"https".equalsIgnoreCase(uri.getScheme())) return null;
+        if (uri.getRawQuery() != null && uri.getRawQuery().contains("token=")) return null;
+        List<String> parts = segments(uri.getPath());
+        if (isGitHub(uri)) {
+            if (parts.size() < 5 || !"raw".equals(parts.get(2))) return null;
+            parts.remove(2);
+        } else if (!"raw.githubusercontent.com".equalsIgnoreCase(uri.getHost()) || parts.size() < 4) {
+            return null;
+        }
+        // .../refs/heads/main/path
+        int ref = parts.size() > 5 && "refs".equals(parts.get(2))
+                && ("heads".equals(parts.get(3)) || "tags".equals(parts.get(3))) ? 4 : 2;
+        return new Blob(parts.get(0), stripGit(parts.get(1)), parts.get(ref),
+                String.join("/", parts.subList(ref + 1, parts.size())));
+    }
+
     /** github.com/owner/repo/tree/branch[/folder/inside] */
     public static final class Tree {
         public final String owner;

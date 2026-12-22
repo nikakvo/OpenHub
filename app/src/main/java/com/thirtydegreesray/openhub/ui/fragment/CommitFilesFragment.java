@@ -96,7 +96,7 @@ public class CommitFilesFragment extends ListFragment<CommitFilesAdapter> {
         CommitFile file = adapter.getData().get(position).getM2();
         if (file == null) return;
         if (GitHubHelper.isImage(file.getFileName())) {
-            ViewerActivity.showImage(requireContext(), file.getRawUrl());
+            ViewerActivity.show(requireContext(), file);
         } else {
             ViewerActivity.showForDiff(requireContext(), file);
         }

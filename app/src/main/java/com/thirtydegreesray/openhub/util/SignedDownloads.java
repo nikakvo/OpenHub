@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
 public final class SignedDownloads {
 
     private static final String API = "https://api.github.com/repos/";
+    public static final String RAW = "application/vnd.github.raw+json";
     private static final Pattern ARCHIVE =
             Pattern.compile("/([^/]+)/([^/]+)/archive/(.+?)(\\.zip|\\.tar\\.gz)");
     private static final Pattern RELEASE_FILE =
@@ -32,6 +33,18 @@ public final class SignedDownloads {
         if (matcher == null) return null;
         return API + matcher.group(1) + "/" + matcher.group(2)
                 + (".zip".equals(matcher.group(4)) ? "/zipball/" : "/tarball/") + matcher.group(3);
+    }
+
+    /** A file of a repository at the API; asked for with {@link #RAW} it answers with the file itself. */
+    @Nullable
+    public static String contents(@NonNull String url) {
+        GitHubLinks.Blob file = GitHubLinks.raw(url);
+        return file == null ? null : file.apiUrl();
+    }
+
+    /** Whether an address needs the Accept header {@link #RAW}. */
+    public static boolean isContents(@NonNull String url) {
+        return url.startsWith(API) && url.contains("/contents/");
     }
 
     /** The release a file belongs to at the API; its answer has the file, see {@link #file}. */

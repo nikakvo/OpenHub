@@ -1,6 +1,6 @@
 package com.thirtydegreesray.openhub.util;
 
-import androidx.browser.customtabs.CustomTabColorSchemeParams;
+import android.Manifest;
 import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
@@ -11,35 +11,35 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.net.Uri;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.browser.customtabs.CustomTabsIntent;
-
 import android.os.Build;
 import android.widget.Toast;
-import android.Manifest;
 
-import com.thirtydegreesray.openhub.R;
-import com.thirtydegreesray.openhub.service.DownloadService;
-import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.browser.customtabs.CustomTabColorSchemeParams;
+import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+
+import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.model.GitHubName;
 import com.thirtydegreesray.openhub.service.CopyBroadcastReceiver;
+import com.thirtydegreesray.openhub.service.DownloadService;
 import com.thirtydegreesray.openhub.service.ShareBroadcastReceiver;
 import com.thirtydegreesray.openhub.ui.activity.CommitDetailActivity;
 import com.thirtydegreesray.openhub.ui.activity.CommitsListActivity;
 import com.thirtydegreesray.openhub.ui.activity.IssueDetailActivity;
 import com.thirtydegreesray.openhub.ui.activity.IssuesActivity;
 import com.thirtydegreesray.openhub.ui.activity.ProfileActivity;
-import com.thirtydegreesray.openhub.ui.activity.RepoListActivity;
-import com.thirtydegreesray.openhub.ui.activity.UserListActivity;
-import com.thirtydegreesray.openhub.ui.fragment.RepositoriesFragment;
-import com.thirtydegreesray.openhub.ui.fragment.UserListFragment;
 import com.thirtydegreesray.openhub.ui.activity.ReleaseInfoActivity;
 import com.thirtydegreesray.openhub.ui.activity.ReleasesActivity;
+import com.thirtydegreesray.openhub.ui.activity.RepoListActivity;
 import com.thirtydegreesray.openhub.ui.activity.RepositoryActivity;
+import com.thirtydegreesray.openhub.ui.activity.UserListActivity;
 import com.thirtydegreesray.openhub.ui.activity.ViewerActivity;
+import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
+import com.thirtydegreesray.openhub.ui.fragment.RepositoriesFragment;
+import com.thirtydegreesray.openhub.ui.fragment.UserListFragment;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 
 import java.util.ArrayList;
@@ -242,21 +242,13 @@ public class AppOpener {
             return;
         }
         GitHubLinks.Blob blob = GitHubLinks.blob(url);
-        if(GitHubHelper.isImage(url)){
-            // an image in a repository: its file, not the github.com page around it
-            ViewerActivity.showImage(context, blob != null ? blob.rawUrl() : url);
+        // files of a repository, pictures too (README links like docs/INSTALL.md): the file viewer
+        if (blob != null) {
+            ViewerActivity.show(context, blob);
             return;
         }
-        // files of a repository (README links like docs/INSTALL.md) open in the file viewer
-        if (blob != null) {
-            com.thirtydegreesray.openhub.mvp.model.FileModel file =
-                    new com.thirtydegreesray.openhub.mvp.model.FileModel();
-            file.setName(blob.name());
-            file.setPath(blob.path);
-            file.setUrl(blob.apiUrl());
-            file.setHtmlUrl(blob.htmlUrl());
-            file.setDownloadUrl(blob.rawUrl());
-            ViewerActivity.show(context, file, blob.repo);
+        if (GitHubHelper.isImage(url)) {
+            ViewerActivity.showImage(context, url);
             return;
         }
         // an invitation to work in a repository

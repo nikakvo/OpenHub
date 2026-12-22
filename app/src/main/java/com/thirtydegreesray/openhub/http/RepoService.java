@@ -162,6 +162,13 @@ public interface RepoService {
             @Url String url
     );
 
+    /** A file at the contents API without its text; download_url also works for a private repository. */
+    @NonNull @GET
+    Observable<Response<FileModel>> getFileInfo(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Url String url
+    );
+
     @NonNull @GET("repos/{owner}/{repo}/contents/{path}")
     Observable<Response<ArrayList<FileModel>>> getRepoFiles(
             @Header("forceNetWork") boolean forceNetWork,

@@ -2,6 +2,7 @@ package com.thirtydegreesray.openhub.ui.activity;
 
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -17,6 +18,7 @@ import com.thirtydegreesray.openhub.ui.fragment.ViewerFragment;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.GitHubLinks;
 import com.thirtydegreesray.openhub.util.RepoAccess;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
@@ -56,6 +58,11 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
 
     public static void showImage(@NonNull Context context, @NonNull String title,
                                  @NonNull String imageUrl){
+        GitHubLinks.Blob file = GitHubLinks.raw(imageUrl);
+        if (file != null) { // of a repository, maybe a private one: GitHub's API knows the sign-in
+            show(context, file);
+            return;
+        }
         Intent intent = new Intent(context, ViewerActivity.class);
         intent.putExtras(BundleHelper.builder().put("viewerType", ViewerType.Image)
                 .put("title", title).put("imageUrl", imageUrl).build());
@@ -73,8 +80,30 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
         fileModel.setHtmlUrl(htmlUrl);
         fileModel.setDownloadUrl(downloadUrl);
         fileModel.setUrl(url);
-        fileModel.setName(url.substring(url.lastIndexOf("/") + 1,
-                url.contains("?") ? url.indexOf("?") : url.length()));
+        String path = Uri.decode(url.contains("?") ? url.substring(0, url.indexOf('?')) : url);
+        fileModel.setName(path.substring(path.lastIndexOf('/') + 1));
+        show(context, fileModel);
+    }
+
+    /** A file of a repository from a link. */
+    public static void show(@NonNull Context context, @NonNull GitHubLinks.Blob blob) {
+        FileModel file = new FileModel();
+        file.setName(blob.name());
+        file.setPath(blob.path);
+        file.setUrl(blob.apiUrl());
+        file.setHtmlUrl(blob.htmlUrl());
+        file.setDownloadUrl(blob.rawUrl());
+        show(context, file, blob.repo);
+    }
+
+    /** The whole file of a commit, as it was then. */
+    public static void show(@NonNull Context context, @NonNull CommitFile file) {
+        FileModel fileModel = new FileModel();
+        fileModel.setName(file.getShortFileName());
+        fileModel.setPath(file.getFileName());
+        fileModel.setUrl(file.getContentsUrl());
+        fileModel.setHtmlUrl(file.getBlobUrl());
+        fileModel.setDownloadUrl(file.getRawUrl());
         show(context, fileModel);
     }
 
@@ -127,7 +156,7 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
     @Nullable
     private static String[] parseFileRef(@Nullable String url) {
         if (url == null) return null;
-        android.net.Uri uri = android.net.Uri.parse(url);
+        Uri uri = Uri.parse(url);
         java.util.List<String> parts = uri.getPathSegments();
         // repos/{owner}/{repo}/contents/{path...}
         if (parts.size() < 5 || !"repos".equals(parts.get(0)) || !"contents".equals(parts.get(3))) return null;
@@ -158,7 +187,8 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
 
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
-        boolean edit = canEdit && fileRef != null && fileRef[3] != null;
+        // a file of a commit is history: only a branch can be changed
+        boolean edit = canEdit && fileRef != null && fileRef[3] != null && !fileRef[3].matches("[0-9a-f]{40}");
         MenuItem item = menu.findItem(R.id.action_edit_file);
         if (item != null) item.setVisible(edit);
         item = menu.findItem(R.id.action_rename_file);
@@ -261,8 +291,7 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
 
         int selectedItemId = item.getItemId();
         if (selectedItemId == R.id.action_view_file) {
-            ViewerActivity.show(getActivity(), commitFile.getContentsUrl(),
-                    commitFile.getBlobUrl(), commitFile.getRawUrl());
+            ViewerActivity.show(getActivity(), commitFile);
             return true;
         } else if (selectedItemId == R.id.action_download) {
             String downloadUrl ;

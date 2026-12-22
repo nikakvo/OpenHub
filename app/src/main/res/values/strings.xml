@@ -332,6 +332,10 @@
     <string name="bookmark">Bookmark</string>
     <string name="remove_bookmark">Remove bookmark</string>
     <string name="bookmark_saved">Bookmark saved</string>
+    <plurals name="swipe_removed">
+        <item quantity="one">%d removed</item>
+        <item quantity="other">%d removed</item>
+    </plurals>
     <string name="bookmark_removed">Bookmark removed</string>
 
     <string name="user">User</string>

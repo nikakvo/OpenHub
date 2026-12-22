@@ -6,13 +6,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.recyclerview.widget.ItemTouchHelper;
 
-import com.google.android.material.snackbar.Snackbar;
 import com.thirtydegreesray.openhub.AppApplication;
-import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.dao.AppDatabase;
 import com.thirtydegreesray.openhub.http.Loads;
 import com.thirtydegreesray.openhub.ui.adapter.base.BaseAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.base.ItemTouchHelperCallback;
+import com.thirtydegreesray.openhub.ui.widget.SwipeUndo;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
@@ -39,6 +38,7 @@ public abstract class LocalListFragment<T, A extends BaseAdapter<?, T>> extends 
     @AutoAccess int read;
     /** Rows the last page had in the database, also the ones that cannot be shown. */
     private volatile int pageRows;
+    private final SwipeUndo<T> undo = new SwipeUndo<>();
 
     /** Up to {@code limit} rows of the database, null in the place of one that cannot be shown. */
     @NonNull
@@ -114,9 +114,7 @@ public abstract class LocalListFragment<T, A extends BaseAdapter<?, T>> extends 
         adapter.notifyItemRemoved(position);
         rowsShown();
         store(() -> delete(database(), row));
-        Snackbar.make(recyclerView, removedText(), Snackbar.LENGTH_LONG)
-                .setAction(R.string.undo, v -> bringBack(position, row))
-                .show();
+        undo.removed(recyclerView, position, row, getString(removedText()), this::bringBack);
     }
 
     private void bringBack(int position, @NonNull T row) {

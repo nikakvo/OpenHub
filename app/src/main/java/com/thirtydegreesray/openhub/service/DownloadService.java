@@ -589,6 +589,8 @@ public class DownloadService extends Service {
             if (StringUtils.isBlank(token)) return null;
             String archive = SignedDownloads.archive(url);
             if (archive != null) return archive;
+            String contents = SignedDownloads.contents(url);
+            if (contents != null) return contents;
             String release = SignedDownloads.release(url);
             if (release == null) return null;
             Request request = new Request.Builder().url(release).header("User-Agent", "OpenHub")
@@ -620,6 +622,7 @@ public class DownloadService extends Service {
                 // API address of a release asset (e.g. of a draft): ask for the file itself
                 rb.header("Accept", "application/octet-stream");
             }
+            if (SignedDownloads.isContents(url)) rb.header("Accept", SignedDownloads.RAW);
             if (written > 0) rb.header("Range", "bytes=" + written + "-");
 
             call = client.newCall(rb.build());

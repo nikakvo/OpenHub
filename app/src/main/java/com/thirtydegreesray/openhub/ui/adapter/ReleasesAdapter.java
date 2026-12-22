@@ -5,6 +5,7 @@ import android.view.View;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.text.HtmlCompat;
 
 import com.thirtydegreesray.openhub.R;
@@ -20,6 +21,15 @@ import com.thirtydegreesray.openhub.util.StringUtils;
  */
 
 public class ReleasesAdapter extends BaseAdapter<ReleasesAdapter.ViewHolder, Release> {
+
+    /** Which release GitHub calls Latest; null until it said so, or when there is none. */
+    @Nullable private String latestId;
+
+    public void setLatestId(@Nullable String latestId) {
+        if (java.util.Objects.equals(this.latestId, latestId)) return;
+        this.latestId = latestId;
+        notifyDataSetChanged();
+    }
 
     public ReleasesAdapter(Context context, BaseFragment fragment) {
         super(context, fragment);
@@ -52,7 +62,7 @@ public class ReleasesAdapter extends BaseAdapter<ReleasesAdapter.ViewHolder, Rel
         } else if (model.isPreRelease()) {
             holder.badge.setText(R.string.release_prerelease_badge);
             holder.badge.setVisibility(View.VISIBLE);
-        } else if (position == getLatestPosition()) {
+        } else if (latestId != null && latestId.equals(model.getId())) {
             holder.badge.setText(R.string.release_latest_badge);
             holder.badge.setVisibility(View.VISIBLE);
         } else {
@@ -67,16 +77,6 @@ public class ReleasesAdapter extends BaseAdapter<ReleasesAdapter.ViewHolder, Rel
             holder.body.setText("");
             holder.body.setVisibility(View.GONE);
         }
-    }
-
-    /** The newest release that is not a draft or pre-release (what GitHub calls Latest). */
-    private int getLatestPosition() {
-        if (data == null) return -1;
-        for (int i = 0; i < data.size(); i++) {
-            Release release = data.get(i);
-            if (!release.isDraft() && !release.isPreRelease()) return i;
-        }
-        return -1;
     }
 
     class ViewHolder extends BaseViewHolder {
