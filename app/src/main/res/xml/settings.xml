@@ -18,6 +18,12 @@
             android:title="@string/theme_accent_color"
             android:key="accentColor"/>
 
+        <com.thirtydegreesray.openhub.ui.widget.colorChooser.ColorChooserPreference
+            android:icon="@drawable/ic_pref_accent"
+            android:title="@string/matrix_color_title"
+            android:summary="@string/matrix_color_summary"
+            android:key="matrixColor"/>
+
         <Preference
             android:icon="@drawable/ic_pref_list"
             android:title="@string/list_style_title"

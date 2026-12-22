@@ -13,7 +13,9 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
+import androidx.core.graphics.ColorUtils;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
@@ -21,6 +23,7 @@ import com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUpdater;
 import com.thirtydegreesray.openhub.util.GitHubLinkOwner;
+import com.thirtydegreesray.openhub.util.MatrixColor;
 import com.thirtydegreesray.openhub.util.MatrixScreen;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
@@ -121,18 +124,37 @@ public class HelpActivity extends BaseActivity {
         super.onDestroy();
     }
 
+    @NonNull
+    private static String hex(@ColorInt int color) {
+        return String.format(Locale.ROOT, "#%06X", MatrixColor.rgb(color));
+    }
+
+    @NonNull
+    private static String rgba(@ColorInt int color, @NonNull String alpha) {
+        return "rgba(" + Color.red(color) + "," + Color.green(color) + "," + Color.blue(color) + "," + alpha + ")";
+    }
+
     /** CSS variables for the current theme, and the page background. */
     @NonNull
     private String[] palette() {
-        String accent = String.format(Locale.ROOT, "#%06X", 0xFFFFFF & ViewUtils.getAccentColor(this));
+        String accent = hex(ViewUtils.getAccentColor(this));
         String theme = PrefUtils.getTheme();
         String bg;
         String vars;
         if (MatrixScreen.isDark(this)) {
-            // the almost black of the side menu, cards with a faint green tint
-            bg = "#070B08";
-            vars = "--bg:#070B08; --surface:#111713; --surface2:#0B100D; --border:#1E2A22; --border2:#2A3A2F;"
-                    + " --text:#D7DCE1; --dim:#8A9690; --hi:#FFFFFF; --matrix:#39FF7A;";
+            // the almost black of the side menu, cards with a faint tint of the Matrix color
+            int bright = MatrixColor.get(this, R.attr.mx_bright);
+            int card = MatrixColor.get(this, R.attr.mx_card);
+            bg = hex(MatrixScreen.background(this));
+            vars = "--bg:" + bg + "; --surface:" + hex(card)
+                    + "; --surface2:" + hex(MatrixColor.get(this, R.attr.mx_primary))
+                    + "; --border:" + hex(ColorUtils.blendARGB(card, bright, 0.08f))
+                    + "; --border2:" + hex(ColorUtils.blendARGB(card, bright, 0.14f))
+                    + "; --text:#D7DCE1; --dim:#8A9690; --hi:#FFFFFF; --matrix:" + hex(bright)
+                    + "; --mx-text:" + hex(MatrixColor.get(this, R.attr.mx_text))
+                    + "; --mx-second:" + hex(MatrixColor.get(this, R.attr.mx_secondary))
+                    + "; --mx-edge:" + rgba(bright, "0.4") + "; --mx-soft:" + rgba(bright, "0.25")
+                    + "; --mx-glow:" + rgba(bright, "0.12") + ";";
         } else if (PrefUtils.AMOLED_DARK.equals(theme)) {
             bg = "#000000";
             vars = "--bg:#000000; --surface:#0D0F12; --surface2:#08090B; --border:#22262C; --border2:#30353C;"

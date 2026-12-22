@@ -83,21 +83,21 @@
   .prompt, .tile svg, .toc-title .mx { display: none; }
   .matrix .search { display: flex; align-items: center; gap: 10px; background: #050806; }
   .matrix .prompt { display: block; font-family: var(--mono); font-weight: 700; color: var(--matrix); }
-  .matrix .search input { font-family: var(--mono); background: #0A0F0B; color: #CFFFDD; border-color: rgba(57,255,122,.4); box-shadow: 0 0 12px rgba(57,255,122,.12); caret-color: var(--matrix); }
+  .matrix .search input { font-family: var(--mono); background: #0A0F0B; color: var(--mx-text); border-color: var(--mx-edge); box-shadow: 0 0 12px var(--mx-glow); caret-color: var(--matrix); }
   .matrix .search input:focus { border-color: var(--matrix); }
-  .matrix .search input::placeholder { color: #7FBF95; }
+  .matrix .search input::placeholder { color: var(--mx-second); opacity: .85; }
   .matrix .hero { border-left: 1px solid var(--border); border-radius: 14px; }
   .matrix .hero h1 { display: none; }
   .matrix .tile { padding: 10px 12px; border-radius: 12px; }
   .matrix .tile svg { display: block; width: 20px; height: 20px; margin-bottom: 6px; fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .matrix .tile b { color: var(--c); }
-  .matrix .toc { background: #0A0F0B; border-color: rgba(57,255,122,.25); border-radius: 14px; }
+  .matrix .toc { background: #0A0F0B; border-color: var(--mx-soft); border-radius: 14px; }
   .matrix .toc-title .std { display: none; }
   .matrix .toc-title .mx { display: inline; }
   .matrix .toc-title { color: var(--matrix); font-size: 11px; text-transform: none; letter-spacing: .08em; }
-  .matrix .toc a { color: #CFE9D7; border-bottom-color: #24342A; }
+  .matrix .toc a { color: var(--mx-text); border-bottom-color: var(--border2); }
   .matrix .toc a span { color: var(--matrix); }
-  .matrix .sec-title { color: #8FD9A8; }
+  .matrix .sec-title { color: var(--mx-second); }
   .matrix .sec-title::before { content: '> '; color: var(--matrix); }
   .matrix .box { border-radius: 14px; }
 </style>
@@ -786,11 +786,12 @@
   <div class="tw"><table>
     <tr><th>setting</th><th>what it does</th></tr>
     <tr><td>Choose Theme</td><td>Dark (default), Light teal, Light indigo or AMOLED dark (pure black, saves battery on OLED screens)</td></tr>
-    <tr><td>Theme Accent Color</td><td>The color of buttons, links and highlights. The Matrix list style is always green</td></tr>
-    <tr><td>List style</td><td>How lists and pages look. <strong>Automatic</strong> (default): Matrix when the menu header has the Matrix rain and the theme is dark, Cards otherwise. <strong>Cards</strong>: soft cards. <strong>Compact</strong>: thin lines, more rows on the screen. <strong>Matrix</strong>: green on black, on dark themes (a light theme gets cards). <strong>Classic</strong>: the look OpenHub always had. Any of them goes with any theme and menu header</td></tr>
+    <tr><td>Theme Accent Color</td><td>The color of buttons, links and highlights. The Matrix list style has the Matrix color instead, so this row is hidden there</td></tr>
+    <tr><td>Matrix color</td><td>The color of the Matrix rain and of the Matrix list style, with their titles, frames and buttons: green (default), blue, purple, red, orange, white and more. Shown while something of the Matrix is on</td></tr>
+    <tr><td>List style</td><td>How lists and pages look. <strong>Automatic</strong> (default): Matrix when the menu header has the Matrix rain and the theme is dark, Cards otherwise. <strong>Cards</strong>: soft cards. <strong>Compact</strong>: thin lines, more rows on the screen. <strong>Matrix</strong>: one color on black (Matrix color, green by default), on dark themes (a light theme gets cards). <strong>Classic</strong>: the look OpenHub always had. Any of them goes with any theme and menu header</td></tr>
     <tr><td>Profile header</td><td>Behind the picture and the name on a profile: <strong>Automatic</strong> (default: the Matrix rain when the menu header has it and the theme is dark), <strong>Profile picture</strong> (blurred) or <strong>Matrix rain</strong></td></tr>
     <tr><td>Menu icons</td><td>Side menu icons <strong>Colored</strong> (default) or <strong>Plain</strong></td></tr>
-    <tr><td>Menu header</td><td>Background of the account part at the top of the side menu: <strong>Matrix rain</strong> (default: on dark themes the menu turns almost black, with slowly falling green characters behind the account part and down both edges of the menu, with a "Welcome to OpenHub" greeting; animated only while the menu is open) or <strong>Theme color</strong>. Settings, About and Help follow it too: with Matrix rain they get the rain behind a large decoding title ("OpenHub Settings", "OpenHub Help Page", or the app icon and name in About), and on dark themes the same almost black background. Every other screen gets a black top bar with the rain behind it, and its title is decoded letter by letter (again when you open another section from the side menu or come back to the screen); on the profile, repository, issue and commit screens the bar with the menu, Back and &#8942; buttons is black with the rain above the header picture, and the name decodes in it (<strong>My Profile</strong> on your own profile; a long repository name goes on over two or three smaller lines)</td></tr>
+    <tr><td>Menu header</td><td>Background of the account part at the top of the side menu: <strong>Matrix rain</strong> (default: on dark themes the menu turns almost black, with slowly falling characters behind the account part and down both edges of the menu, with a "Welcome to OpenHub" greeting; animated only while the menu is open) or <strong>Theme color</strong>. Settings, About and Help follow it too: with Matrix rain they get the rain behind a large decoding title ("OpenHub Settings", "OpenHub Help Page", or the app icon and name in About), and on dark themes the same almost black background. Every other screen gets a black top bar with the rain behind it, and its title is decoded letter by letter (again when you open another section from the side menu or come back to the screen); on the profile, repository, issue and commit screens the bar with the menu, Back and &#8942; buttons is black with the rain above the header picture, and the name decodes in it (<strong>My Profile</strong> on your own profile; a long repository name goes on over two or three smaller lines)</td></tr>
     <tr><td>App icon</td><td>The launcher icon: <strong>Matrix</strong> (default), <strong>Classic</strong>, <strong>Cosmic</strong> or <strong>Outline</strong>. Some launchers take the old icon off the home screen when it changes; add it again from the app drawer</td></tr>
     <tr><td>Start Page</td><td>Which page opens when you start the app, for example Starred repos or Releases</td></tr>
     <tr><td>Release notifications</td><td>Repositories you follow releases of (<a href="#relnotify">15</a>)</td></tr>

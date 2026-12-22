@@ -10,6 +10,7 @@ import android.view.animation.AlphaAnimation;
 import android.view.animation.Animation;
 import android.widget.TextView;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -32,12 +33,13 @@ import com.thirtydegreesray.openhub.ui.widget.MatrixWelcomeView;
  */
 public final class MatrixScreen {
 
-    /** The same almost black as the side menu with the rain. */
-    public static final int BACKGROUND = 0xFF070B08;
-    /** Cards on the almost black background. */
-    public static final int CARD = 0xFF111713;
-
     private MatrixScreen() {
+    }
+
+    /** The almost black of the screens and of the side menu with the rain. */
+    @ColorInt
+    public static int background(@NonNull Context context) {
+        return MatrixColor.get(context, R.attr.mx_window);
     }
 
     /** True when Settings - Menu header is Matrix rain. */
@@ -88,8 +90,8 @@ public final class MatrixScreen {
         boolean dark = AppUtils.isNightMode();
 
         if (dark) {
-            root.setBackgroundColor(BACKGROUND);
-            EdgeToEdge.setBarColors(activity, Color.BLACK, BACKGROUND);
+            root.setBackgroundColor(background(activity));
+            EdgeToEdge.setBarColors(activity, Color.BLACK, background(activity));
         } else {
             // light themes keep their background; only the bar above the title is black
             EdgeToEdge.setBarColors(activity, Color.BLACK, EdgeToEdge.navigationBarColor(activity));

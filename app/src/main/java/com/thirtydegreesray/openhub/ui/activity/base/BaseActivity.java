@@ -32,6 +32,7 @@ import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.EdgeToEdge;
 import com.thirtydegreesray.openhub.util.Look;
 import com.thirtydegreesray.openhub.util.MatrixBar;
+import com.thirtydegreesray.openhub.util.MatrixColor;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.ProfileHeader;
 import com.thirtydegreesray.openhub.util.ThemeHelper;
@@ -113,7 +114,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     private String lookStamp() {
         return PrefUtils.getTheme() + "|" + PrefUtils.getAccentColor() + "|"
                 + com.thirtydegreesray.openhub.util.DrawerHeader.getStyle(this) + "|"
-                + Look.choice(this) + "|" + ProfileHeader.choice(this);
+                + Look.choice(this) + "|" + ProfileHeader.choice(this) + "|" + MatrixColor.choice(this);
     }
 
     /** A rebuild that was asked for already counts as done for the look check in onResume. */

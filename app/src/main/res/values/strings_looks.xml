@@ -9,10 +9,11 @@
     <string name="list_style_automatic_desc">Follows the menu header and the theme</string>
     <string name="list_style_cards_desc">Soft cards with everything on them</string>
     <string name="list_style_compact_desc">Thin lines, more rows on the screen</string>
-    <string name="list_style_matrix_desc">Green on black. Light themes get cards</string>
+    <string name="list_style_matrix_desc">One color on black. Light themes get cards</string>
     <string name="list_style_classic_desc">The look OpenHub always had</string>
     <string name="list_style_now">Automatic: %1$s</string>
-    <string name="accent_matrix_summary">Green in the Matrix list style</string>
+    <string name="matrix_color_title">Matrix color</string>
+    <string name="matrix_color_summary">The rain and the Matrix list style</string>
     <string name="profile_header_title">Profile header</string>
     <string name="profile_header_picture">Profile picture</string>
     <string name="look_stars">Stars</string>

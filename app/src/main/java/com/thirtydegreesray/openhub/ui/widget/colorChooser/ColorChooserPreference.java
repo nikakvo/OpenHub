@@ -16,6 +16,7 @@ import androidx.preference.PreferenceViewHolder;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.ColorGridDialog;
+import com.thirtydegreesray.openhub.util.MatrixColor;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 
 import java.util.ArrayList;
@@ -67,31 +68,34 @@ public class ColorChooserPreference extends Preference {
         colorView.setBackgroundResource(R.drawable.shape_circle);
         colorView.getBackground().setColorFilter(BlendModeColorFilterCompat
                 .createBlendModeColorFilterCompat(getSelectedColor(), BlendModeCompat.SRC_IN));
-        // the colors of the texts have no paler one for a row that is off
-        holder.itemView.setAlpha(isEnabled() ? 1f : 0.45f);
     }
 
     @Override
     protected void onClick() {
         super.onClick();
         oriColor = getSelectedColor();
-        ColorGridDialog.show(BaseActivity.getCurActivity(), R.string.theme_accent_color,
-                getAccentColors(), oriColor, this::onColorSelection);
+        ColorGridDialog.show(BaseActivity.getCurActivity(), isMatrix() ? R.string.matrix_color_title : R.string.theme_accent_color,
+                getColors(), oriColor, this::onColorSelection);
     }
 
     private void onColorSelection(@ColorInt int selectedColor) {
-        PrefUtils.set(PrefUtils.ACCENT_COLOR, getColorIndex(selectedColor));
+        if (isMatrix()) MatrixColor.save(getContext(), getColorIndex(selectedColor));
+        else PrefUtils.set(PrefUtils.ACCENT_COLOR, getColorIndex(selectedColor));
         if (colorChooserCallback != null && oriColor != selectedColor) {
             colorChooserCallback.onColorChanged(oriColor, selectedColor);
         }
     }
 
 
+    /** The same row for the Matrix color as for the accent color of the theme. */
+    private boolean isMatrix() {
+        return MatrixColor.PREF.equals(getKey());
+    }
 
     @NonNull
-    private int[] getAccentColors() {
-        int[] colorsResId = getContext().getResources().getIntArray(R.array.accent_color_array);
-        return colorsResId;
+    private int[] getColors() {
+        return getContext().getResources().getIntArray(
+                isMatrix() ? R.array.matrix_color_array : R.array.accent_color_array);
     }
 
     private int getColorByIndex(int index) {
@@ -103,11 +107,11 @@ public class ColorChooserPreference extends Preference {
     }
 
     private int getSelectedColor() {
-        return getColorByIndex(PrefUtils.getAccentColor());
+        return getColorByIndex(isMatrix() ? MatrixColor.index(getContext()) : PrefUtils.getAccentColor());
     }
 
     private List<Integer> getColorList() {
-        int[] colorsResId = getContext().getResources().getIntArray(R.array.accent_color_array);
+        int[] colorsResId = getColors();
         List<Integer> list = new ArrayList<>();
         for (int i = 0; i < colorsResId.length; i++) {
             list.add(colorsResId[i]);

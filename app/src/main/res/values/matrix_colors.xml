@@ -1,0 +1,637 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colors of the Matrix look and rain (Settings - Matrix color). Each has the parts of the
+     green original in its own hue, as light as they need to be to read well on black. util/MatrixColor
+     lays one of the styles over the theme; layouts and code name only ?mx_... -->
+<resources>
+    <color name="mx_green_rain">#00FF41</color>
+    <color name="mx_green_head">#D8FFE0</color>
+    <color name="mx_green_title">#C8FFD4</color>
+    <color name="mx_green_bright">#39FF7A</color>
+    <color name="mx_green_text">#CFFFDD</color>
+    <color name="mx_green_secondary">#8FD9A8</color>
+    <color name="mx_green_accent">#7CF5A0</color>
+    <color name="mx_green_button">#14803A</color>
+    <color name="mx_green_stroke">#1F3A29</color>
+    <color name="mx_green_chip">#18301F</color>
+    <color name="mx_green_primary">#0B120D</color>
+    <color name="mx_green_window">#070B08</color>
+    <color name="mx_green_card">#111713</color>
+    <color name="mx_green_line">#4739FF7A</color>
+    <color name="mx_teal_rain">#00FFCC</color>
+    <color name="mx_teal_head">#D8FFF7</color>
+    <color name="mx_teal_title">#C8FFF4</color>
+    <color name="mx_teal_bright">#39FFD7</color>
+    <color name="mx_teal_text">#CFFFF5</color>
+    <color name="mx_teal_secondary">#8FD9CA</color>
+    <color name="mx_teal_accent">#7CF5DD</color>
+    <color name="mx_teal_button">#137C67</color>
+    <color name="mx_teal_stroke">#1F3A35</color>
+    <color name="mx_teal_chip">#18302B</color>
+    <color name="mx_teal_primary">#0B1211</color>
+    <color name="mx_teal_window">#070B0A</color>
+    <color name="mx_teal_card">#111716</color>
+    <color name="mx_teal_line">#4739FFD7</color>
+    <color name="mx_cyan_rain">#00E5FF</color>
+    <color name="mx_cyan_head">#D8FBFF</color>
+    <color name="mx_cyan_title">#C8F9FF</color>
+    <color name="mx_cyan_bright">#39EBFF</color>
+    <color name="mx_cyan_text">#CFFAFF</color>
+    <color name="mx_cyan_secondary">#8FD2D9</color>
+    <color name="mx_cyan_accent">#7CE9F5</color>
+    <color name="mx_cyan_button">#147580</color>
+    <color name="mx_cyan_stroke">#1F373A</color>
+    <color name="mx_cyan_chip">#182E30</color>
+    <color name="mx_cyan_primary">#0B1112</color>
+    <color name="mx_cyan_window">#070B0B</color>
+    <color name="mx_cyan_card">#111617</color>
+    <color name="mx_cyan_line">#4739EBFF</color>
+    <color name="mx_light_blue_rain">#00A6FF</color>
+    <color name="mx_light_blue_head">#D8F1FF</color>
+    <color name="mx_light_blue_title">#C8ECFF</color>
+    <color name="mx_light_blue_bright">#39BAFF</color>
+    <color name="mx_light_blue_text">#CFEEFF</color>
+    <color name="mx_light_blue_secondary">#8FBFD9</color>
+    <color name="mx_light_blue_accent">#7CCBF5</color>
+    <color name="mx_light_blue_button">#176893</color>
+    <color name="mx_light_blue_stroke">#1F313A</color>
+    <color name="mx_light_blue_chip">#182830</color>
+    <color name="mx_light_blue_primary">#0B1012</color>
+    <color name="mx_light_blue_window">#070A0B</color>
+    <color name="mx_light_blue_card">#111517</color>
+    <color name="mx_light_blue_line">#4739BAFF</color>
+    <color name="mx_blue_rain">#5C9AFF</color>
+    <color name="mx_blue_head">#DCE9FF</color>
+    <color name="mx_blue_title">#D2E3FF</color>
+    <color name="mx_blue_bright">#6CA4FF</color>
+    <color name="mx_blue_text">#D9E8FF</color>
+    <color name="mx_blue_secondary">#A0B8DF</color>
+    <color name="mx_blue_accent">#7CAAF5</color>
+    <color name="mx_blue_button">#1E5EC3</color>
+    <color name="mx_blue_stroke">#1F293A</color>
+    <color name="mx_blue_chip">#182130</color>
+    <color name="mx_blue_primary">#0B0E12</color>
+    <color name="mx_blue_window">#07090B</color>
+    <color name="mx_blue_card">#111317</color>
+    <color name="mx_blue_line">#476CA4FF</color>
+    <color name="mx_indigo_rain">#8991FF</color>
+    <color name="mx_indigo_head">#E6E8FF</color>
+    <color name="mx_indigo_title">#DEE1FF</color>
+    <color name="mx_indigo_bright">#959CFF</color>
+    <color name="mx_indigo_text">#E3E5FF</color>
+    <color name="mx_indigo_secondary">#AFB3E4</color>
+    <color name="mx_indigo_accent">#9CA2F7</color>
+    <color name="mx_indigo_button">#434EE2</color>
+    <color name="mx_indigo_stroke">#242643</color>
+    <color name="mx_indigo_chip">#1D1F3A</color>
+    <color name="mx_indigo_primary">#0B0B12</color>
+    <color name="mx_indigo_window">#07070B</color>
+    <color name="mx_indigo_card">#111117</color>
+    <color name="mx_indigo_line">#47959CFF</color>
+    <color name="mx_purple_rain">#B781FF</color>
+    <color name="mx_purple_head">#F0E4FF</color>
+    <color name="mx_purple_title">#EBDCFF</color>
+    <color name="mx_purple_bright">#BE8DFF</color>
+    <color name="mx_purple_text">#EEE1FF</color>
+    <color name="mx_purple_secondary">#C4ACE3</color>
+    <color name="mx_purple_accent">#C097F7</color>
+    <color name="mx_purple_button">#7E33DF</color>
+    <color name="mx_purple_stroke">#302341</color>
+    <color name="mx_purple_chip">#271B37</color>
+    <color name="mx_purple_primary">#0E0B12</color>
+    <color name="mx_purple_window">#09070B</color>
+    <color name="mx_purple_card">#141117</color>
+    <color name="mx_purple_line">#47BE8DFF</color>
+    <color name="mx_magenta_rain">#FF43FF</color>
+    <color name="mx_magenta_head">#FFDEFF</color>
+    <color name="mx_magenta_title">#FFD4FF</color>
+    <color name="mx_magenta_bright">#FF62FF</color>
+    <color name="mx_magenta_text">#FFDBFF</color>
+    <color name="mx_magenta_secondary">#DFA1DF</color>
+    <color name="mx_magenta_accent">#F57CF5</color>
+    <color name="mx_magenta_button">#A91AA9</color>
+    <color name="mx_magenta_stroke">#3A1F3A</color>
+    <color name="mx_magenta_chip">#301830</color>
+    <color name="mx_magenta_primary">#120B12</color>
+    <color name="mx_magenta_window">#0B070B</color>
+    <color name="mx_magenta_card">#171117</color>
+    <color name="mx_magenta_line">#47FF62FF</color>
+    <color name="mx_pink_rain">#FF62A3</color>
+    <color name="mx_pink_head">#FFE0ED</color>
+    <color name="mx_pink_title">#FFD6E7</color>
+    <color name="mx_pink_bright">#FF76AF</color>
+    <color name="mx_pink_text">#FFDFED</color>
+    <color name="mx_pink_secondary">#E1A6BE</color>
+    <color name="mx_pink_accent">#F685B4</color>
+    <color name="mx_pink_button">#BA1D5F</color>
+    <color name="mx_pink_stroke">#3D202C</color>
+    <color name="mx_pink_chip">#331924</color>
+    <color name="mx_pink_primary">#120B0E</color>
+    <color name="mx_pink_window">#0B0709</color>
+    <color name="mx_pink_card">#171113</color>
+    <color name="mx_pink_line">#47FF76AF</color>
+    <color name="mx_red_rain">#FF6A60</color>
+    <color name="mx_red_head">#FFE2E0</color>
+    <color name="mx_red_title">#FFD9D6</color>
+    <color name="mx_red_bright">#FF7D74</color>
+    <color name="mx_red_text">#FFE0DD</color>
+    <color name="mx_red_secondary">#E0A8A4</color>
+    <color name="mx_red_accent">#F68B84</color>
+    <color name="mx_red_button">#BA281D</color>
+    <color name="mx_red_stroke">#3B2220</color>
+    <color name="mx_red_chip">#331B19</color>
+    <color name="mx_red_primary">#120B0B</color>
+    <color name="mx_red_window">#0B0707</color>
+    <color name="mx_red_card">#171111</color>
+    <color name="mx_red_line">#47FF7D74</color>
+    <color name="mx_orange_rain">#FF7300</color>
+    <color name="mx_orange_head">#FFEAD8</color>
+    <color name="mx_orange_title">#FFE1C8</color>
+    <color name="mx_orange_bright">#FF9239</color>
+    <color name="mx_orange_text">#FFE5CF</color>
+    <color name="mx_orange_secondary">#D9B08F</color>
+    <color name="mx_orange_accent">#F5B27C</color>
+    <color name="mx_orange_button">#955017</color>
+    <color name="mx_orange_stroke">#3A2B1F</color>
+    <color name="mx_orange_chip">#302318</color>
+    <color name="mx_orange_primary">#120E0B</color>
+    <color name="mx_orange_window">#0B0907</color>
+    <color name="mx_orange_card">#171411</color>
+    <color name="mx_orange_line">#47FF9239</color>
+    <color name="mx_yellow_rain">#FFCC00</color>
+    <color name="mx_yellow_head">#FFF7D8</color>
+    <color name="mx_yellow_title">#FFF4C8</color>
+    <color name="mx_yellow_bright">#FFD739</color>
+    <color name="mx_yellow_text">#FFF5CF</color>
+    <color name="mx_yellow_secondary">#D9CA8F</color>
+    <color name="mx_yellow_accent">#F5DD7C</color>
+    <color name="mx_yellow_button">#806A14</color>
+    <color name="mx_yellow_stroke">#3A351F</color>
+    <color name="mx_yellow_chip">#302B18</color>
+    <color name="mx_yellow_primary">#12110B</color>
+    <color name="mx_yellow_window">#0B0A07</color>
+    <color name="mx_yellow_card">#171611</color>
+    <color name="mx_yellow_line">#47FFD739</color>
+    <color name="mx_white_rain">#BFBFBF</color>
+    <color name="mx_white_head">#ECECEC</color>
+    <color name="mx_white_title">#E3E3E3</color>
+    <color name="mx_white_bright">#CBCBCB</color>
+    <color name="mx_white_text">#E7E7E7</color>
+    <color name="mx_white_secondary">#B6B6B6</color>
+    <color name="mx_white_accent">#D9D9D9</color>
+    <color name="mx_white_button">#616161</color>
+    <color name="mx_white_stroke">#2C2C2C</color>
+    <color name="mx_white_chip">#242424</color>
+    <color name="mx_white_primary">#0E0E0E</color>
+    <color name="mx_white_window">#090909</color>
+    <color name="mx_white_card">#141414</color>
+    <color name="mx_white_line">#47CBCBCB</color>
+
+    <style name="MatrixColor.Green" parent="">
+        <item name="mx_rain">@color/mx_green_rain</item>
+        <item name="mx_head">@color/mx_green_head</item>
+        <item name="mx_title">@color/mx_green_title</item>
+        <item name="mx_bright">@color/mx_green_bright</item>
+        <item name="mx_text">@color/mx_green_text</item>
+        <item name="mx_secondary">@color/mx_green_secondary</item>
+        <item name="mx_accent">@color/mx_green_accent</item>
+        <item name="mx_button">@color/mx_green_button</item>
+        <item name="mx_stroke">@color/mx_green_stroke</item>
+        <item name="mx_chip">@color/mx_green_chip</item>
+        <item name="mx_primary">@color/mx_green_primary</item>
+        <item name="mx_window">@color/mx_green_window</item>
+        <item name="mx_card">@color/mx_green_card</item>
+        <item name="mx_line">@color/mx_green_line</item>
+        <item name="mx_dialog_theme">@style/DialogThemeMatrix.Green</item>
+        <item name="mx_popup_theme">@style/PopupThemeMatrix.Green</item>
+        <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Green</item>
+    </style>
+    <style name="MatrixColor.Teal" parent="">
+        <item name="mx_rain">@color/mx_teal_rain</item>
+        <item name="mx_head">@color/mx_teal_head</item>
+        <item name="mx_title">@color/mx_teal_title</item>
+        <item name="mx_bright">@color/mx_teal_bright</item>
+        <item name="mx_text">@color/mx_teal_text</item>
+        <item name="mx_secondary">@color/mx_teal_secondary</item>
+        <item name="mx_accent">@color/mx_teal_accent</item>
+        <item name="mx_button">@color/mx_teal_button</item>
+        <item name="mx_stroke">@color/mx_teal_stroke</item>
+        <item name="mx_chip">@color/mx_teal_chip</item>
+        <item name="mx_primary">@color/mx_teal_primary</item>
+        <item name="mx_window">@color/mx_teal_window</item>
+        <item name="mx_card">@color/mx_teal_card</item>
+        <item name="mx_line">@color/mx_teal_line</item>
+        <item name="mx_dialog_theme">@style/DialogThemeMatrix.Teal</item>
+        <item name="mx_popup_theme">@style/PopupThemeMatrix.Teal</item>
+        <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Teal</item>
+    </style>
+    <style name="MatrixColor.Cyan" parent="">
+        <item name="mx_rain">@color/mx_cyan_rain</item>
+        <item name="mx_head">@color/mx_cyan_head</item>
+        <item name="mx_title">@color/mx_cyan_title</item>
+        <item name="mx_bright">@color/mx_cyan_bright</item>
+        <item name="mx_text">@color/mx_cyan_text</item>
+        <item name="mx_secondary">@color/mx_cyan_secondary</item>
+        <item name="mx_accent">@color/mx_cyan_accent</item>
+        <item name="mx_button">@color/mx_cyan_button</item>
+        <item name="mx_stroke">@color/mx_cyan_stroke</item>
+        <item name="mx_chip">@color/mx_cyan_chip</item>
+        <item name="mx_primary">@color/mx_cyan_primary</item>
+        <item name="mx_window">@color/mx_cyan_window</item>
+        <item name="mx_card">@color/mx_cyan_card</item>
+        <item name="mx_line">@color/mx_cyan_line</item>
+        <item name="mx_dialog_theme">@style/DialogThemeMatrix.Cyan</item>
+        <item name="mx_popup_theme">@style/PopupThemeMatrix.Cyan</item>
+        <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Cyan</item>
+    </style>
+    <style name="MatrixColor.LightBlue" parent="">
+        <item name="mx_rain">@color/mx_light_blue_rain</item>
+        <item name="mx_head">@color/mx_light_blue_head</item>
+        <item name="mx_title">@color/mx_light_blue_title</item>
+        <item name="mx_bright">@color/mx_light_blue_bright</item>
+        <item name="mx_text">@color/mx_light_blue_text</item>
+        <item name="mx_secondary">@color/mx_light_blue_secondary</item>
+        <item name="mx_accent">@color/mx_light_blue_accent</item>
+        <item name="mx_button">@color/mx_light_blue_button</item>
+        <item name="mx_stroke">@color/mx_light_blue_stroke</item>
+        <item name="mx_chip">@color/mx_light_blue_chip</item>
+        <item name="mx_primary">@color/mx_light_blue_primary</item>
+        <item name="mx_window">@color/mx_light_blue_window</item>
+        <item name="mx_card">@color/mx_light_blue_card</item>
+        <item name="mx_line">@color/mx_light_blue_line</item>
+        <item name="mx_dialog_theme">@style/DialogThemeMatrix.LightBlue</item>
+        <item name="mx_popup_theme">@style/PopupThemeMatrix.LightBlue</item>
+        <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.LightBlue</item>
+    </style>
+    <style name="MatrixColor.Blue" parent="">
+        <item name="mx_rain">@color/mx_blue_rain</item>
+        <item name="mx_head">@color/mx_blue_head</item>
+        <item name="mx_title">@color/mx_blue_title</item>
+        <item name="mx_bright">@color/mx_blue_bright</item>
+        <item name="mx_text">@color/mx_blue_text</item>
+        <item name="mx_secondary">@color/mx_blue_secondary</item>
+        <item name="mx_accent">@color/mx_blue_accent</item>
+        <item name="mx_button">@color/mx_blue_button</item>
+        <item name="mx_stroke">@color/mx_blue_stroke</item>
+        <item name="mx_chip">@color/mx_blue_chip</item>
+        <item name="mx_primary">@color/mx_blue_primary</item>
+        <item name="mx_window">@color/mx_blue_window</item>
+        <item name="mx_card">@color/mx_blue_card</item>
+        <item name="mx_line">@color/mx_blue_line</item>
+        <item name="mx_dialog_theme">@style/DialogThemeMatrix.Blue</item>
+        <item name="mx_popup_theme">@style/PopupThemeMatrix.Blue</item>
+        <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Blue</item>
+    </style>
+    <style name="MatrixColor.Indigo" parent="">
+        <item name="mx_rain">@color/mx_indigo_rain</item>
+        <item name="mx_head">@color/mx_indigo_head</item>
+        <item name="mx_title">@color/mx_indigo_title</item>
+        <item name="mx_bright">@color/mx_indigo_bright</item>
+        <item name="mx_text">@color/mx_indigo_text</item>
+        <item name="mx_secondary">@color/mx_indigo_secondary</item>
+        <item name="mx_accent">@color/mx_indigo_accent</item>
+        <item name="mx_button">@color/mx_indigo_button</item>
+        <item name="mx_stroke">@color/mx_indigo_stroke</item>
+        <item name="mx_chip">@color/mx_indigo_chip</item>
+        <item name="mx_primary">@color/mx_indigo_primary</item>
+        <item name="mx_window">@color/mx_indigo_window</item>
+        <item name="mx_card">@color/mx_indigo_card</item>
+        <item name="mx_line">@color/mx_indigo_line</item>
+        <item name="mx_dialog_theme">@style/DialogThemeMatrix.Indigo</item>
+        <item name="mx_popup_theme">@style/PopupThemeMatrix.Indigo</item>
+        <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Indigo</item>
+    </style>
+    <style name="MatrixColor.Purple" parent="">
+        <item name="mx_rain">@color/mx_purple_rain</item>
+        <item name="mx_head">@color/mx_purple_head</item>
+        <item name="mx_title">@color/mx_purple_title</item>
+        <item name="mx_bright">@color/mx_purple_bright</item>
+        <item name="mx_text">@color/mx_purple_text</item>
+        <item name="mx_secondary">@color/mx_purple_secondary</item>
+        <item name="mx_accent">@color/mx_purple_accent</item>
+        <item name="mx_button">@color/mx_purple_button</item>
+        <item name="mx_stroke">@color/mx_purple_stroke</item>
+        <item name="mx_chip">@color/mx_purple_chip</item>
+        <item name="mx_primary">@color/mx_purple_primary</item>
+        <item name="mx_window">@color/mx_purple_window</item>
+        <item name="mx_card">@color/mx_purple_card</item>
+        <item name="mx_line">@color/mx_purple_line</item>
+        <item name="mx_dialog_theme">@style/DialogThemeMatrix.Purple</item>
+        <item name="mx_popup_theme">@style/PopupThemeMatrix.Purple</item>
+        <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Purple</item>
+    </style>
+    <style name="MatrixColor.Magenta" parent="">
+        <item name="mx_rain">@color/mx_magenta_rain</item>
+        <item name="mx_head">@color/mx_magenta_head</item>
+        <item name="mx_title">@color/mx_magenta_title</item>
+        <item name="mx_bright">@color/mx_magenta_bright</item>
+        <item name="mx_text">@color/mx_magenta_text</item>
+        <item name="mx_secondary">@color/mx_magenta_secondary</item>
+        <item name="mx_accent">@color/mx_magenta_accent</item>
+        <item name="mx_button">@color/mx_magenta_button</item>
+        <item name="mx_stroke">@color/mx_magenta_stroke</item>
+        <item name="mx_chip">@color/mx_magenta_chip</item>
+        <item name="mx_primary">@color/mx_magenta_primary</item>
+        <item name="mx_window">@color/mx_magenta_window</item>
+        <item name="mx_card">@color/mx_magenta_card</item>
+        <item name="mx_line">@color/mx_magenta_line</item>
+        <item name="mx_dialog_theme">@style/DialogThemeMatrix.Magenta</item>
+        <item name="mx_popup_theme">@style/PopupThemeMatrix.Magenta</item>
+        <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Magenta</item>
+    </style>
+    <style name="MatrixColor.Pink" parent="">
+        <item name="mx_rain">@color/mx_pink_rain</item>
+        <item name="mx_head">@color/mx_pink_head</item>
+        <item name="mx_title">@color/mx_pink_title</item>
+        <item name="mx_bright">@color/mx_pink_bright</item>
+        <item name="mx_text">@color/mx_pink_text</item>
+        <item name="mx_secondary">@color/mx_pink_secondary</item>
+        <item name="mx_accent">@color/mx_pink_accent</item>
+        <item name="mx_button">@color/mx_pink_button</item>
+        <item name="mx_stroke">@color/mx_pink_stroke</item>
+        <item name="mx_chip">@color/mx_pink_chip</item>
+        <item name="mx_primary">@color/mx_pink_primary</item>
+        <item name="mx_window">@color/mx_pink_window</item>
+        <item name="mx_card">@color/mx_pink_card</item>
+        <item name="mx_line">@color/mx_pink_line</item>
+        <item name="mx_dialog_theme">@style/DialogThemeMatrix.Pink</item>
+        <item name="mx_popup_theme">@style/PopupThemeMatrix.Pink</item>
+        <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Pink</item>
+    </style>
+    <style name="MatrixColor.Red" parent="">
+        <item name="mx_rain">@color/mx_red_rain</item>
+        <item name="mx_head">@color/mx_red_head</item>
+        <item name="mx_title">@color/mx_red_title</item>
+        <item name="mx_bright">@color/mx_red_bright</item>
+        <item name="mx_text">@color/mx_red_text</item>
+        <item name="mx_secondary">@color/mx_red_secondary</item>
+        <item name="mx_accent">@color/mx_red_accent</item>
+        <item name="mx_button">@color/mx_red_button</item>
+        <item name="mx_stroke">@color/mx_red_stroke</item>
+        <item name="mx_chip">@color/mx_red_chip</item>
+        <item name="mx_primary">@color/mx_red_primary</item>
+        <item name="mx_window">@color/mx_red_window</item>
+        <item name="mx_card">@color/mx_red_card</item>
+        <item name="mx_line">@color/mx_red_line</item>
+        <item name="mx_dialog_theme">@style/DialogThemeMatrix.Red</item>
+        <item name="mx_popup_theme">@style/PopupThemeMatrix.Red</item>
+        <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Red</item>
+    </style>
+    <style name="MatrixColor.Orange" parent="">
+        <item name="mx_rain">@color/mx_orange_rain</item>
+        <item name="mx_head">@color/mx_orange_head</item>
+        <item name="mx_title">@color/mx_orange_title</item>
+        <item name="mx_bright">@color/mx_orange_bright</item>
+        <item name="mx_text">@color/mx_orange_text</item>
+        <item name="mx_secondary">@color/mx_orange_secondary</item>
+        <item name="mx_accent">@color/mx_orange_accent</item>
+        <item name="mx_button">@color/mx_orange_button</item>
+        <item name="mx_stroke">@color/mx_orange_stroke</item>
+        <item name="mx_chip">@color/mx_orange_chip</item>
+        <item name="mx_primary">@color/mx_orange_primary</item>
+        <item name="mx_window">@color/mx_orange_window</item>
+        <item name="mx_card">@color/mx_orange_card</item>
+        <item name="mx_line">@color/mx_orange_line</item>
+        <item name="mx_dialog_theme">@style/DialogThemeMatrix.Orange</item>
+        <item name="mx_popup_theme">@style/PopupThemeMatrix.Orange</item>
+        <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Orange</item>
+    </style>
+    <style name="MatrixColor.Yellow" parent="">
+        <item name="mx_rain">@color/mx_yellow_rain</item>
+        <item name="mx_head">@color/mx_yellow_head</item>
+        <item name="mx_title">@color/mx_yellow_title</item>
+        <item name="mx_bright">@color/mx_yellow_bright</item>
+        <item name="mx_text">@color/mx_yellow_text</item>
+        <item name="mx_secondary">@color/mx_yellow_secondary</item>
+        <item name="mx_accent">@color/mx_yellow_accent</item>
+        <item name="mx_button">@color/mx_yellow_button</item>
+        <item name="mx_stroke">@color/mx_yellow_stroke</item>
+        <item name="mx_chip">@color/mx_yellow_chip</item>
+        <item name="mx_primary">@color/mx_yellow_primary</item>
+        <item name="mx_window">@color/mx_yellow_window</item>
+        <item name="mx_card">@color/mx_yellow_card</item>
+        <item name="mx_line">@color/mx_yellow_line</item>
+        <item name="mx_dialog_theme">@style/DialogThemeMatrix.Yellow</item>
+        <item name="mx_popup_theme">@style/PopupThemeMatrix.Yellow</item>
+        <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Yellow</item>
+    </style>
+    <style name="MatrixColor.White" parent="">
+        <item name="mx_rain">@color/mx_white_rain</item>
+        <item name="mx_head">@color/mx_white_head</item>
+        <item name="mx_title">@color/mx_white_title</item>
+        <item name="mx_bright">@color/mx_white_bright</item>
+        <item name="mx_text">@color/mx_white_text</item>
+        <item name="mx_secondary">@color/mx_white_secondary</item>
+        <item name="mx_accent">@color/mx_white_accent</item>
+        <item name="mx_button">@color/mx_white_button</item>
+        <item name="mx_stroke">@color/mx_white_stroke</item>
+        <item name="mx_chip">@color/mx_white_chip</item>
+        <item name="mx_primary">@color/mx_white_primary</item>
+        <item name="mx_window">@color/mx_white_window</item>
+        <item name="mx_card">@color/mx_white_card</item>
+        <item name="mx_line">@color/mx_white_line</item>
+        <item name="mx_dialog_theme">@style/DialogThemeMatrix.White</item>
+        <item name="mx_popup_theme">@style/PopupThemeMatrix.White</item>
+        <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.White</item>
+    </style>
+
+    <!-- Dialogs and popup menus have themes of their own: the colors by name, not as ?mx_... -->
+    <style name="DialogThemeMatrix.Green">
+        <item name="look_button">@color/mx_green_button</item>
+        <item name="colorAccent">@color/mx_green_accent</item>
+        <item name="android:windowBackground">@color/mx_green_card</item>
+    </style>
+    <style name="PopupThemeMatrix.Green">
+        <item name="android:colorBackground">@color/mx_green_card</item>
+        <item name="colorBackgroundFloating">@color/mx_green_card</item>
+        <item name="colorAccent">@color/mx_green_accent</item>
+    </style>
+    <style name="ContextPopupThemeMatrix.Green">
+        <item name="android:colorBackground">@color/mx_green_card</item>
+        <item name="android:popupBackground">@color/mx_green_card</item>
+    </style>
+    <style name="DialogThemeMatrix.Teal">
+        <item name="look_button">@color/mx_teal_button</item>
+        <item name="colorAccent">@color/mx_teal_accent</item>
+        <item name="android:windowBackground">@color/mx_teal_card</item>
+    </style>
+    <style name="PopupThemeMatrix.Teal">
+        <item name="android:colorBackground">@color/mx_teal_card</item>
+        <item name="colorBackgroundFloating">@color/mx_teal_card</item>
+        <item name="colorAccent">@color/mx_teal_accent</item>
+    </style>
+    <style name="ContextPopupThemeMatrix.Teal">
+        <item name="android:colorBackground">@color/mx_teal_card</item>
+        <item name="android:popupBackground">@color/mx_teal_card</item>
+    </style>
+    <style name="DialogThemeMatrix.Cyan">
+        <item name="look_button">@color/mx_cyan_button</item>
+        <item name="colorAccent">@color/mx_cyan_accent</item>
+        <item name="android:windowBackground">@color/mx_cyan_card</item>
+    </style>
+    <style name="PopupThemeMatrix.Cyan">
+        <item name="android:colorBackground">@color/mx_cyan_card</item>
+        <item name="colorBackgroundFloating">@color/mx_cyan_card</item>
+        <item name="colorAccent">@color/mx_cyan_accent</item>
+    </style>
+    <style name="ContextPopupThemeMatrix.Cyan">
+        <item name="android:colorBackground">@color/mx_cyan_card</item>
+        <item name="android:popupBackground">@color/mx_cyan_card</item>
+    </style>
+    <style name="DialogThemeMatrix.LightBlue">
+        <item name="look_button">@color/mx_light_blue_button</item>
+        <item name="colorAccent">@color/mx_light_blue_accent</item>
+        <item name="android:windowBackground">@color/mx_light_blue_card</item>
+    </style>
+    <style name="PopupThemeMatrix.LightBlue">
+        <item name="android:colorBackground">@color/mx_light_blue_card</item>
+        <item name="colorBackgroundFloating">@color/mx_light_blue_card</item>
+        <item name="colorAccent">@color/mx_light_blue_accent</item>
+    </style>
+    <style name="ContextPopupThemeMatrix.LightBlue">
+        <item name="android:colorBackground">@color/mx_light_blue_card</item>
+        <item name="android:popupBackground">@color/mx_light_blue_card</item>
+    </style>
+    <style name="DialogThemeMatrix.Blue">
+        <item name="look_button">@color/mx_blue_button</item>
+        <item name="colorAccent">@color/mx_blue_accent</item>
+        <item name="android:windowBackground">@color/mx_blue_card</item>
+    </style>
+    <style name="PopupThemeMatrix.Blue">
+        <item name="android:colorBackground">@color/mx_blue_card</item>
+        <item name="colorBackgroundFloating">@color/mx_blue_card</item>
+        <item name="colorAccent">@color/mx_blue_accent</item>
+    </style>
+    <style name="ContextPopupThemeMatrix.Blue">
+        <item name="android:colorBackground">@color/mx_blue_card</item>
+        <item name="android:popupBackground">@color/mx_blue_card</item>
+    </style>
+    <style name="DialogThemeMatrix.Indigo">
+        <item name="look_button">@color/mx_indigo_button</item>
+        <item name="colorAccent">@color/mx_indigo_accent</item>
+        <item name="android:windowBackground">@color/mx_indigo_card</item>
+    </style>
+    <style name="PopupThemeMatrix.Indigo">
+        <item name="android:colorBackground">@color/mx_indigo_card</item>
+        <item name="colorBackgroundFloating">@color/mx_indigo_card</item>
+        <item name="colorAccent">@color/mx_indigo_accent</item>
+    </style>
+    <style name="ContextPopupThemeMatrix.Indigo">
+        <item name="android:colorBackground">@color/mx_indigo_card</item>
+        <item name="android:popupBackground">@color/mx_indigo_card</item>
+    </style>
+    <style name="DialogThemeMatrix.Purple">
+        <item name="look_button">@color/mx_purple_button</item>
+        <item name="colorAccent">@color/mx_purple_accent</item>
+        <item name="android:windowBackground">@color/mx_purple_card</item>
+    </style>
+    <style name="PopupThemeMatrix.Purple">
+        <item name="android:colorBackground">@color/mx_purple_card</item>
+        <item name="colorBackgroundFloating">@color/mx_purple_card</item>
+        <item name="colorAccent">@color/mx_purple_accent</item>
+    </style>
+    <style name="ContextPopupThemeMatrix.Purple">
+        <item name="android:colorBackground">@color/mx_purple_card</item>
+        <item name="android:popupBackground">@color/mx_purple_card</item>
+    </style>
+    <style name="DialogThemeMatrix.Magenta">
+        <item name="look_button">@color/mx_magenta_button</item>
+        <item name="colorAccent">@color/mx_magenta_accent</item>
+        <item name="android:windowBackground">@color/mx_magenta_card</item>
+    </style>
+    <style name="PopupThemeMatrix.Magenta">
+        <item name="android:colorBackground">@color/mx_magenta_card</item>
+        <item name="colorBackgroundFloating">@color/mx_magenta_card</item>
+        <item name="colorAccent">@color/mx_magenta_accent</item>
+    </style>
+    <style name="ContextPopupThemeMatrix.Magenta">
+        <item name="android:colorBackground">@color/mx_magenta_card</item>
+        <item name="android:popupBackground">@color/mx_magenta_card</item>
+    </style>
+    <style name="DialogThemeMatrix.Pink">
+        <item name="look_button">@color/mx_pink_button</item>
+        <item name="colorAccent">@color/mx_pink_accent</item>
+        <item name="android:windowBackground">@color/mx_pink_card</item>
+    </style>
+    <style name="PopupThemeMatrix.Pink">
+        <item name="android:colorBackground">@color/mx_pink_card</item>
+        <item name="colorBackgroundFloating">@color/mx_pink_card</item>
+        <item name="colorAccent">@color/mx_pink_accent</item>
+    </style>
+    <style name="ContextPopupThemeMatrix.Pink">
+        <item name="android:colorBackground">@color/mx_pink_card</item>
+        <item name="android:popupBackground">@color/mx_pink_card</item>
+    </style>
+    <style name="DialogThemeMatrix.Red">
+        <item name="look_button">@color/mx_red_button</item>
+        <item name="colorAccent">@color/mx_red_accent</item>
+        <item name="android:windowBackground">@color/mx_red_card</item>
+    </style>
+    <style name="PopupThemeMatrix.Red">
+        <item name="android:colorBackground">@color/mx_red_card</item>
+        <item name="colorBackgroundFloating">@color/mx_red_card</item>
+        <item name="colorAccent">@color/mx_red_accent</item>
+    </style>
+    <style name="ContextPopupThemeMatrix.Red">
+        <item name="android:colorBackground">@color/mx_red_card</item>
+        <item name="android:popupBackground">@color/mx_red_card</item>
+    </style>
+    <style name="DialogThemeMatrix.Orange">
+        <item name="look_button">@color/mx_orange_button</item>
+        <item name="colorAccent">@color/mx_orange_accent</item>
+        <item name="android:windowBackground">@color/mx_orange_card</item>
+    </style>
+    <style name="PopupThemeMatrix.Orange">
+        <item name="android:colorBackground">@color/mx_orange_card</item>
+        <item name="colorBackgroundFloating">@color/mx_orange_card</item>
+        <item name="colorAccent">@color/mx_orange_accent</item>
+    </style>
+    <style name="ContextPopupThemeMatrix.Orange">
+        <item name="android:colorBackground">@color/mx_orange_card</item>
+        <item name="android:popupBackground">@color/mx_orange_card</item>
+    </style>
+    <style name="DialogThemeMatrix.Yellow">
+        <item name="look_button">@color/mx_yellow_button</item>
+        <item name="colorAccent">@color/mx_yellow_accent</item>
+        <item name="android:windowBackground">@color/mx_yellow_card</item>
+    </style>
+    <style name="PopupThemeMatrix.Yellow">
+        <item name="android:colorBackground">@color/mx_yellow_card</item>
+        <item name="colorBackgroundFloating">@color/mx_yellow_card</item>
+        <item name="colorAccent">@color/mx_yellow_accent</item>
+    </style>
+    <style name="ContextPopupThemeMatrix.Yellow">
+        <item name="android:colorBackground">@color/mx_yellow_card</item>
+        <item name="android:popupBackground">@color/mx_yellow_card</item>
+    </style>
+    <style name="DialogThemeMatrix.White">
+        <item name="look_button">@color/mx_white_button</item>
+        <item name="colorAccent">@color/mx_white_accent</item>
+        <item name="android:windowBackground">@color/mx_white_card</item>
+    </style>
+    <style name="PopupThemeMatrix.White">
+        <item name="android:colorBackground">@color/mx_white_card</item>
+        <item name="colorBackgroundFloating">@color/mx_white_card</item>
+        <item name="colorAccent">@color/mx_white_accent</item>
+    </style>
+    <style name="ContextPopupThemeMatrix.White">
+        <item name="android:colorBackground">@color/mx_white_card</item>
+        <item name="android:popupBackground">@color/mx_white_card</item>
+    </style>
+
+    <!-- In the order of MatrixColor.COLORS -->
+    <array name="matrix_color_array">
+        <item>@color/mx_green_accent</item>
+        <item>@color/mx_teal_accent</item>
+        <item>@color/mx_cyan_accent</item>
+        <item>@color/mx_light_blue_accent</item>
+        <item>@color/mx_blue_accent</item>
+        <item>@color/mx_indigo_accent</item>
+        <item>@color/mx_purple_accent</item>
+        <item>@color/mx_magenta_accent</item>
+        <item>@color/mx_pink_accent</item>
+        <item>@color/mx_red_accent</item>
+        <item>@color/mx_orange_accent</item>
+        <item>@color/mx_yellow_accent</item>
+        <item>@color/mx_white_accent</item>
+    </array>
+</resources>

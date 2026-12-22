@@ -55,7 +55,7 @@ public final class Look {
     }
 
     /**
-     * Automatic follows the side menu: green on black with its Matrix rain, cards otherwise.
+     * Automatic follows the side menu: Matrix with its rain, cards otherwise.
      * The Matrix look needs a dark theme, a light one gets cards instead.
      */
     @NonNull
@@ -74,6 +74,7 @@ public final class Look {
 
     /** Lays the look over the theme of a screen; again when the theme was set again. */
     public static void apply(@NonNull Context context) {
+        context.getTheme().applyStyle(MatrixColor.style(context), true);
         int style = overlay(current(context), PrefUtils.getTheme());
         if (style != 0) context.getTheme().applyStyle(style, true);
     }
@@ -99,7 +100,7 @@ public final class Look {
         return CLASSIC.equals(current(context));
     }
 
-    /** The accent color is part of the Matrix look. */
+    /** The Matrix look has the Matrix color instead of the accent color of the theme. */
     public static boolean hasOwnAccent(@NonNull Context context) {
         return MATRIX.equals(current(context));
     }

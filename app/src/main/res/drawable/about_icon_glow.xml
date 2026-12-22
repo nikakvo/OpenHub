@@ -3,7 +3,7 @@
     <gradient
         android:type="radial"
         android:gradientRadius="50%p"
-        android:startColor="#7039FF7A"
-        android:centerColor="#2239FF7A"
-        android:endColor="#0039FF7A"/>
+        android:startColor="@color/mx_glow_start"
+        android:centerColor="@color/mx_glow_center"
+        android:endColor="@color/mx_glow_end"/>
 </shape>

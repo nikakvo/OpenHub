@@ -85,7 +85,7 @@ app goes to them; see [Credits](#credits).
   GitHub app, wins) and opens that app's Open by default page
 * The side menu on every screen (≡ always at the top left, Back right next to it), to jump
   anywhere without pressing Back many times
-* **Matrix rain** side menu: slowly falling green characters behind your account and down
+* **Matrix rain** side menu: slowly falling characters behind your account and down
   the edges of the menu, with an animated "Welcome to OpenHub"; or the plain theme color
 * Settings, About and Help in the same Matrix look: the rain behind a large decoding title,
   an almost black screen on dark themes; settings in groups with colored icons
@@ -98,8 +98,10 @@ app goes to them; see [Credits](#credits).
 * **App icon** to choose: Matrix, Classic, Cosmic or Outline
 * Searchable in-app help that explains every screen, written for people new to GitHub;
   its feature tiles jump to the matching section
-* **List styles**: soft cards, compact lines, green-on-black Matrix or the classic look;
+* **List styles**: soft cards, compact lines, Matrix (one color on black) or the classic look;
   Automatic picks one that fits the side menu and the theme, and everything can be mixed
+* **Matrix color**: the rain and the Matrix list style in green, blue, purple, red, orange,
+  white and more
 * Light, dark and AMOLED dark themes, many accent colors, colored or plain side menu icons
 * Comments look like on github.com (GitHub's own rendering): pictures, tables, task lists,
   alerts with GitHub's icons, quotes, nested lists, footnotes, keys, bold `@mentions` and

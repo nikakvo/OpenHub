@@ -48,6 +48,7 @@ import com.thirtydegreesray.openhub.util.DeviceSecurity;
 import com.thirtydegreesray.openhub.util.DrawerIcons;
 import com.thirtydegreesray.openhub.util.EdgeToEdge;
 import com.thirtydegreesray.openhub.util.Look;
+import com.thirtydegreesray.openhub.util.MatrixColor;
 import com.thirtydegreesray.openhub.util.MatrixScreen;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.ThemeHelper;
@@ -142,12 +143,12 @@ public class AboutActivity extends AppCompatActivity {
         if (sha != null) {
             String shortSha = sha.substring(0, 8) + "..." + sha.substring(sha.length() - 6);
             View row = addItem(appItems, R.drawable.ic_pref_key, getString(R.string.about_signing),
-                    getString(R.string.about_signing_summary, shortSha), 0xFF39FF7A,
+                    getString(R.string.about_signing_summary, shortSha), MatrixColor.get(this, R.attr.mx_bright),
                     v -> AppUtils.copyToClipboard(this, sha));
             if (matrixDark) {
                 TextView sub = row.findViewById(R.id.about_item_subtitle);
                 sub.setTypeface(Typeface.MONOSPACE);
-                sub.setTextColor(0xFF8FD9A8);
+                sub.setTextColor(MatrixColor.get(this, R.attr.mx_secondary));
             }
         }
 
@@ -167,12 +168,12 @@ public class AboutActivity extends AppCompatActivity {
                 v -> ProfileActivity.show(this, "nikakvo"));
 
         if (matrixDark) {
-            darkCard(findViewById(R.id.about_app_card), MatrixScreen.CARD);
-            darkCard(findViewById(R.id.about_credit_card), 0xFF0A0F0B);
+            darkCard(findViewById(R.id.about_app_card), MatrixColor.get(this, R.attr.mx_card));
+            darkCard(findViewById(R.id.about_credit_card), MatrixColor.get(this, R.attr.mx_primary));
             TextView creditsTitle = findViewById(R.id.about_credits_title);
             creditsTitle.setText(R.string.about_credits_matrix);
             creditsTitle.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-            creditsTitle.setTextColor(0xFF39FF7A);
+            creditsTitle.setTextColor(MatrixColor.get(this, R.attr.mx_bright));
             // the original author by his GitHub name, without the Chinese display name
             ((TextView) original.findViewById(R.id.about_item_title))
                     .setText(getString(R.string.author_login_id));
@@ -180,7 +181,7 @@ public class AboutActivity extends AppCompatActivity {
                     .setText(R.string.about_credit_original_short);
             terminalRow(original, 0xFFE3B341);
             terminalRow(fork, 0xFFA371F7);
-            terminalRow(self, 0xFF39FF7A);
+            terminalRow(self, MatrixColor.get(this, R.attr.mx_bright));
         }
     }
 

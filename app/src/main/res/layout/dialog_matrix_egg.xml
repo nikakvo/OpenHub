@@ -39,7 +39,7 @@
             android:lineSpacingMultiplier="1.3"
             android:fontFamily="monospace"
             android:textSize="14sp"
-            android:textColor="#CFFFDD"
+            android:textColor="?mx_text"
             android:text="@string/about_egg_text"/>
 
         <TextView
@@ -56,7 +56,7 @@
             android:focusable="true"
             android:fontFamily="monospace"
             android:textSize="14sp"
-            android:textColor="#39FF7A"
+            android:textColor="?mx_bright"
             android:text="@string/about_egg_exit"/>
     </LinearLayout>
 </FrameLayout>

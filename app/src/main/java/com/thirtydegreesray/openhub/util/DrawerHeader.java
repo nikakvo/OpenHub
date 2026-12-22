@@ -24,9 +24,6 @@ public final class DrawerHeader {
     public static final String STYLE_THEME = "theme";
     public static final String[] STYLES = {STYLE_MATRIX, STYLE_THEME};
 
-    /** Menu background with the rain on dark themes: almost black, a faint green tint. */
-    private static final int MATRIX_MENU_BACKGROUND = 0xFF070B08;
-
     private DrawerHeader() {
     }
 
@@ -76,7 +73,7 @@ public final class DrawerHeader {
             nav.setTag(R.id.menu_background_tag, new Drawable[]{nav.getBackground()});
         }
         if (matrix && AppUtils.isNightMode()) {
-            nav.setBackgroundColor(MATRIX_MENU_BACKGROUND);
+            nav.setBackgroundColor(MatrixScreen.background(nav.getContext()));
         } else {
             nav.setBackground(((Drawable[]) nav.getTag(R.id.menu_background_tag))[0]);
         }

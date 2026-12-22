@@ -43,6 +43,25 @@
     <attr name="look_heading" format="reference"/>
     <attr name="look_mono" format="string"/>
 
+    <!-- The Matrix look and rain in the chosen color, set by the styles in matrix_colors.xml. -->
+    <attr name="mx_rain" format="color|reference"/>
+    <attr name="mx_head" format="color|reference"/>
+    <attr name="mx_title" format="color|reference"/>
+    <attr name="mx_bright" format="color|reference"/>
+    <attr name="mx_text" format="color|reference"/>
+    <attr name="mx_secondary" format="color|reference"/>
+    <attr name="mx_accent" format="color|reference"/>
+    <attr name="mx_button" format="color|reference"/>
+    <attr name="mx_stroke" format="color|reference"/>
+    <attr name="mx_chip" format="color|reference"/>
+    <attr name="mx_primary" format="color|reference"/>
+    <attr name="mx_window" format="color|reference"/>
+    <attr name="mx_card" format="color|reference"/>
+    <attr name="mx_line" format="color|reference"/>
+    <attr name="mx_dialog_theme" format="reference"/>
+    <attr name="mx_popup_theme" format="reference"/>
+    <attr name="mx_context_popup_theme" format="reference"/>
+
     <declare-styleable name="CodeWebView">
         <attr name="webview_background" format="color"/>
     </declare-styleable>

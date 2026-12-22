@@ -59,7 +59,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
             android:textSize="14sp"
-            android:textColor="#CFFFDD"/>
+            android:textColor="?mx_text"/>
 
         <TextView
             android:id="@+id/about_version_cursor"
@@ -67,7 +67,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
             android:textSize="14sp"
-            android:textColor="#39FF7A"
+            android:textColor="?mx_bright"
             android:text="_"
             android:importantForAccessibility="no"/>
     </LinearLayout>
@@ -80,7 +80,7 @@
         android:minHeight="16dp"
         android:fontFamily="monospace"
         android:textSize="12sp"
-        android:textColor="#8FD9A8"
+        android:textColor="?mx_secondary"
         android:accessibilityLiveRegion="polite"/>
 
     <TextView
@@ -99,5 +99,5 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#4739FF7A"/>
+        android:background="?mx_line"/>
 </LinearLayout>

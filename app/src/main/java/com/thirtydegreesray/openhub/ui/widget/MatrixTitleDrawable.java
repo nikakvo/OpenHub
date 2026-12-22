@@ -21,16 +21,17 @@ import androidx.appcompat.widget.ActionMenuView;
 import androidx.appcompat.widget.Toolbar;
 
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.util.MatrixColor;
 
 import java.util.Random;
 import java.util.function.Supplier;
 
 /**
  * The toolbar title in the Matrix style: drawn over the toolbar's own title (which is made
- * transparent but stays for TalkBack), its letters arrive as green glyphs and are decoded
+ * transparent but stays for TalkBack), its letters arrive as glyphs and are decoded
  * one by one, then the title stays with a soft glow and a short flicker now and then.
  * A new title (another section of the side menu) is decoded again, and so is the title
- * when the screen comes back ({@link #restart}). The subtitle gets a green terminal font.
+ * when the screen comes back ({@link #restart}). The subtitle gets a terminal font.
  *
  * Unlike the large title of Settings, About and Help, the toolbar title does not break up
  * and come back in a loop: on lists it has to stay readable.
@@ -38,10 +39,9 @@ import java.util.function.Supplier;
 public final class MatrixTitleDrawable extends android.graphics.drawable.Drawable
         implements ViewTreeObserver.OnPreDrawListener {
 
-    private static final int TEXT_COLOR = 0xFFC8FFD4;
-    private static final int GLYPH_COLOR = 0x00FF41;
-    private static final int GLOW_COLOR = 0xFF00FF41;
-    public static final int SUBTITLE_COLOR = 0xFF8FD9A8;
+    private final int textColor;
+    private final int glyphColor;
+    private final int glowColor;
 
     private static final long ARRIVE = 500;
     private static final long DECODE = 1200;
@@ -84,6 +84,9 @@ public final class MatrixTitleDrawable extends android.graphics.drawable.Drawabl
 
     private MatrixTitleDrawable(@NonNull Toolbar toolbar) {
         this.toolbar = toolbar;
+        textColor = MatrixColor.get(toolbar.getContext(), R.attr.mx_title);
+        glowColor = MatrixColor.get(toolbar.getContext(), R.attr.mx_rain);
+        glyphColor = MatrixColor.rgb(glowColor);
         glowRadius = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 5,
                 toolbar.getResources().getDisplayMetrics());
         paint.setTypeface(mono);
@@ -111,7 +114,7 @@ public final class MatrixTitleDrawable extends android.graphics.drawable.Drawabl
         drawable.barText = barText;
         toolbar.setTag(R.id.matrix_title_tag, drawable);
         toolbar.setTitleTextColor(Color.TRANSPARENT);
-        toolbar.setSubtitleTextColor(SUBTITLE_COLOR);
+        toolbar.setSubtitleTextColor(MatrixColor.get(toolbar.getContext(), R.attr.mx_secondary));
         toolbar.getOverlay().add(drawable);
         toolbar.getViewTreeObserver().addOnPreDrawListener(drawable);
         toolbar.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
@@ -336,21 +339,21 @@ public final class MatrixTitleDrawable extends android.graphics.drawable.Drawabl
                 if (t < arrives) continue;
                 if (t < decodes) {
                     c = glyphs[i];
-                    color = GLYPH_COLOR;
+                    color = glyphColor;
                     alpha = 200;
                 } else {
                     c = real;
-                    color = TEXT_COLOR & 0x00FFFFFF;
+                    color = MatrixColor.rgb(textColor);
                     alpha = 255;
                 }
             } else {
                 c = real;
-                color = TEXT_COLOR & 0x00FFFFFF;
+                color = MatrixColor.rgb(textColor);
                 alpha = flicker ? 90 : 255;
             }
             paint.setColor((alpha << 24) | color);
             if (c == real) {
-                paint.setShadowLayer(glowRadius * 0.7f, 0, 0, GLOW_COLOR);
+                paint.setShadowLayer(glowRadius * 0.7f, 0, 0, glowColor);
             } else {
                 paint.clearShadowLayer();
             }

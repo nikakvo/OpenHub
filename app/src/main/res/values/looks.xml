@@ -13,6 +13,23 @@
         <item name="look_button">?colorAccent</item>
         <item name="floatingActionButtonStyle">@style/LookFab</item>
         <item name="switchStyle">@style/LookSwitch</item>
+        <item name="mx_rain">@color/mx_green_rain</item>
+        <item name="mx_head">@color/mx_green_head</item>
+        <item name="mx_title">@color/mx_green_title</item>
+        <item name="mx_bright">@color/mx_green_bright</item>
+        <item name="mx_text">@color/mx_green_text</item>
+        <item name="mx_secondary">@color/mx_green_secondary</item>
+        <item name="mx_accent">@color/mx_green_accent</item>
+        <item name="mx_button">@color/mx_green_button</item>
+        <item name="mx_stroke">@color/mx_green_stroke</item>
+        <item name="mx_chip">@color/mx_green_chip</item>
+        <item name="mx_primary">@color/mx_green_primary</item>
+        <item name="mx_window">@color/mx_green_window</item>
+        <item name="mx_card">@color/mx_green_card</item>
+        <item name="mx_line">@color/mx_green_line</item>
+        <item name="mx_dialog_theme">@style/DialogThemeMatrix.Green</item>
+        <item name="mx_popup_theme">@style/PopupThemeMatrix.Green</item>
+        <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Green</item>
         <item name="look_corner">2dp</item>
         <item name="look_side">8dp</item>
         <item name="look_gap">4dp</item>
@@ -247,60 +264,43 @@
         <item name="android:textColorSecondary">@color/look_light_secondary</item>
     </style>
 
-    <!-- ==== Matrix: green on black, dark themes only ==== -->
+    <!-- ==== Matrix: one color on black (matrix_colors.xml), dark themes only ==== -->
     <style name="Look.Matrix" parent="Look.Cards">
         <item name="look_corner">10dp</item>
-        <item name="look_button">@color/look_matrix_button</item>
-        <item name="look_stroke">#1F3A29</item>
-        <item name="look_chip">#18301F</item>
+        <item name="look_button">?mx_button</item>
+        <item name="look_stroke">?mx_stroke</item>
+        <item name="look_chip">?mx_chip</item>
         <item name="look_chip_corner">4dp</item>
         <item name="look_dot_corner">0dp</item>
         <item name="look_name">@style/LookName.Matrix</item>
         <item name="look_number">@style/LookNumber.Matrix</item>
         <item name="look_heading">@style/LookHeading.Matrix</item>
         <item name="look_mono">monospace</item>
-        <item name="card_background">@color/look_matrix_card</item>
-        <item name="selected_color">@color/look_matrix_selected</item>
-        <item name="colorAccent">@color/look_matrix_accent</item>
-        <item name="colorPrimary">@color/look_matrix_primary</item>
+        <item name="card_background">?mx_card</item>
+        <item name="selected_color">?mx_chip</item>
+        <item name="colorAccent">?mx_accent</item>
+        <item name="colorPrimary">?mx_primary</item>
         <item name="colorPrimaryDark">@android:color/black</item>
-        <item name="android:windowBackground">@color/look_matrix_window</item>
-        <item name="android:textColorSecondary">@color/look_matrix_secondary</item>
-        <item name="colorBackgroundFloating">@color/look_matrix_card</item>
+        <item name="android:windowBackground">?mx_window</item>
+        <item name="android:textColorSecondary">?mx_secondary</item>
+        <item name="colorBackgroundFloating">?mx_card</item>
         <item name="popup_menu_theme">@style/PopupMenuMatrix</item>
-        <item name="popup_theme">@style/PopupThemeMatrix</item>
-        <item name="android:contextPopupMenuStyle">@style/ContextPopupThemeMatrix</item>
-        <item name="alertDialogTheme">@style/DialogThemeMatrix</item>
-        <item name="android:alertDialogTheme">@style/DialogThemeMatrix</item>
+        <item name="popup_theme">?mx_popup_theme</item>
+        <item name="android:contextPopupMenuStyle">?mx_context_popup_theme</item>
+        <item name="alertDialogTheme">?mx_dialog_theme</item>
+        <item name="android:alertDialogTheme">?mx_dialog_theme</item>
     </style>
     <style name="PopupMenuMatrix" parent="PopupMenuDark">
-        <item name="android:popupBackground">@color/look_matrix_card</item>
+        <item name="android:popupBackground">?mx_card</item>
     </style>
-    <style name="PopupThemeMatrix" parent="PopupThemeDark">
-        <item name="android:colorBackground">@color/look_matrix_card</item>
-        <item name="colorBackgroundFloating">@color/look_matrix_card</item>
-        <item name="colorAccent">@color/look_matrix_accent</item>
-    </style>
-    <style name="ContextPopupThemeMatrix" parent="ContextPopupThemeDark">
-        <item name="android:colorBackground">@color/look_matrix_card</item>
-        <item name="android:popupBackground">@color/look_matrix_card</item>
-    </style>
-    <style name="DialogThemeMatrix" parent="DialogThemeDark">
-        <item name="look_button">@color/look_matrix_button</item>
-        <item name="colorAccent">@color/look_matrix_accent</item>
-        <item name="android:windowBackground">@color/look_matrix_card</item>
-    </style>
+    <!-- One of each in every Matrix color: matrix_colors.xml -->
+    <style name="PopupThemeMatrix" parent="PopupThemeDark"/>
+    <style name="ContextPopupThemeMatrix" parent="ContextPopupThemeDark"/>
+    <style name="DialogThemeMatrix" parent="DialogThemeDark"/>
 
     <!-- Theme colors as resources: NavigationView looks up the id and fails on a plain #color. -->
     <color name="look_dark_secondary">#A9B1BA</color>
     <color name="look_light_secondary">#59636E</color>
-    <color name="look_matrix_secondary">#8FD9A8</color>
-    <color name="look_matrix_selected">#18301F</color>
-    <color name="look_matrix_primary">#0B120D</color>
     <color name="look_light_window">#EEF1F4</color>
     <color name="look_compact_window">#17191D</color>
-    <color name="look_matrix_window">#070B08</color>
-    <color name="look_matrix_card">#111713</color>
-    <color name="look_matrix_button">#14803A</color>
-    <color name="look_matrix_accent">#7CF5A0</color>
 </resources>

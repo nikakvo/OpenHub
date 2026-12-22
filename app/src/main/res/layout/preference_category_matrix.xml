@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings group title on a Matrix screen: "> APPEARANCE" in green monospace. -->
+<!-- Settings group title on a Matrix screen: "> APPEARANCE" in the Matrix color. -->
 <TextView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/title"
@@ -13,6 +13,6 @@
     android:textStyle="bold"
     android:textSize="12sp"
     android:letterSpacing="0.12"
-    android:textColor="#39FF7A"
+    android:textColor="?mx_bright"
     android:accessibilityHeading="true"
     android:tag="look_group"/>

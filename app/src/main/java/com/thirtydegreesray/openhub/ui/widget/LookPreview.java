@@ -7,8 +7,10 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 
+import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.Look;
+import com.thirtydegreesray.openhub.util.MatrixColor;
 
 /** A tiny picture of a list style, in the colors of the dark or light theme (Settings - List style). */
 public final class LookPreview extends View {
@@ -58,7 +60,7 @@ public final class LookPreview extends View {
         boolean compact = Look.COMPACT.equals(style);
         boolean matrix = Look.MATRIX.equals(style);
         boolean classic = Look.CLASSIC.equals(style);
-        fill(canvas, matrix ? 0xFF070B08 : compact ? (night ? 0xFF17191D : 0xFFFFFFFF)
+        fill(canvas, matrix ? color(R.attr.mx_window) : compact ? (night ? 0xFF17191D : 0xFFFFFFFF)
                 : night ? 0xFF22252A : 0xFFE3E8ED, 0, 0, getWidth(), getHeight(), 0);
         float side = compact ? 0 : classic ? 3 * dp : 5 * dp;
         float gap = compact ? 0 : classic ? 2 * dp : 3 * dp;
@@ -68,8 +70,8 @@ public final class LookPreview extends View {
             float top = gap + i * (height + gap);
             float right = getWidth() - side;
             if (matrix) {
-                fill(canvas, 0xFF1F3A29, side, top, right, top + height, corner);
-                fill(canvas, 0xFF111713, side + dp, top + dp, right - dp, top + height - dp, corner);
+                fill(canvas, color(R.attr.mx_stroke), side, top, right, top + height, corner);
+                fill(canvas, color(R.attr.mx_card), side + dp, top + dp, right - dp, top + height - dp, corner);
             } else if (compact) {
                 fill(canvas, night ? 0xFF3B4047 : 0xFFC9D0D7, 0, top + height - dp, getWidth(), top + height, 0);
             } else {
@@ -81,13 +83,17 @@ public final class LookPreview extends View {
                 canvas.drawCircle(left + 3 * dp, top + height / 2, 3.5f * dp, paint);
                 left += 10 * dp;
             }
-            int name = matrix ? 0xFF7CF5A0 : compact ? (night ? 0xFFF2F4F6 : 0xFF1F2328)
+            int name = matrix ? color(R.attr.mx_accent) : compact ? (night ? 0xFFF2F4F6 : 0xFF1F2328)
                     : night ? 0xFF40C4FF : 0xFF0068B5;
             float middle = top + height / 2;
             fill(canvas, name, left, middle - 4 * dp, left + NAMES[i] * getWidth(), middle - dp, dp);
-            fill(canvas, matrix ? 0xFF3F6E50 : night ? 0xFF6B737C : 0xFFA3ABB3, left, middle + dp,
+            fill(canvas, matrix ? 0x80000000 | MatrixColor.rgb(color(R.attr.mx_secondary)) : night ? 0xFF6B737C : 0xFFA3ABB3, left, middle + dp,
                     left + 0.5f * getWidth(), middle + 3 * dp, dp);
         }
+    }
+
+    private int color(int attr) {
+        return MatrixColor.get(getContext(), attr);
     }
 
     private void fill(Canvas canvas, int color, float left, float top, float right, float bottom, float corner) {
