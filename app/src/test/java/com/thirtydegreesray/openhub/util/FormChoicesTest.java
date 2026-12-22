@@ -93,12 +93,14 @@ public class FormChoicesTest {
     @Test
     public void numbersOnTilesGetSmaller() throws Exception {
         String fit = "com.thirtydegreesray.openhub.ui.widget.FitTextView";
-        String[][] tiles = {{"layout/fragment_repo_info.xml", "5"}, {"layout/fragment_profile_info.xml", "4"}};
+        String[][] tiles = {{"layout/fragment_repo_info.xml", "5"}, {"layout/fragment_profile_info.xml", "4"},
+                {"layout/layout_item_diff_line.xml", "2"}};
         for (String[] tile : tiles) {
             NodeList texts = read(tile[0], fit);
             int found = 0;
             for (int i = 0; i < texts.getLength(); i++) {
-                if (((Element) texts.item(i)).getAttribute("android:id").endsWith("_num_text")) found++;
+                String id = ((Element) texts.item(i)).getAttribute("android:id");
+                if (id.endsWith("_num_text") || id.endsWith("_no")) found++;
             }
             assertEquals(tile[0], Integer.parseInt(tile[1]), found);
         }

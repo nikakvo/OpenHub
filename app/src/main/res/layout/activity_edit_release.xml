@@ -136,7 +136,8 @@
                     <TextView
                         android:id="@+id/generate_notes_bn"
                         android:layout_width="wrap_content"
-                        android:layout_height="40dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
                         android:gravity="center_vertical"
                         android:paddingStart="@dimen/spacing_small"
                         android:paddingEnd="@dimen/spacing_small"
@@ -202,7 +203,8 @@
                     <TextView
                         android:id="@+id/add_files_bn"
                         android:layout_width="wrap_content"
-                        android:layout_height="40dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
                         android:gravity="center_vertical"
                         android:drawablePadding="@dimen/spacing_mini"
                         android:paddingStart="@dimen/spacing_small"

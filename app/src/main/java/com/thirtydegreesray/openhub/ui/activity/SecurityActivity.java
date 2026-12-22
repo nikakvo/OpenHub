@@ -44,6 +44,7 @@ import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.DependabotDetails;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.Json;
+import com.thirtydegreesray.openhub.util.Look;
 import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.SealedBox;
 import com.thirtydegreesray.openhub.util.SecretNames;
@@ -140,7 +141,8 @@ public class SecurityActivity extends BaseActivity {
         // all tabs visible at once: the alerts in the first row, Secrets and Variables
         // (admins) in a second row below it
         tabLayout.setVisibility(View.VISIBLE);
-        tabLayout.setTabMode(TabLayout.MODE_FIXED);
+        // with a big font they scroll instead of breaking in the middle of a word
+        tabLayout.setTabMode(Look.hasBigText(this) ? TabLayout.MODE_SCROLLABLE : TabLayout.MODE_FIXED);
         tabLayout.addTab(tabLayout.newTab().setText(R.string.security_dependabot), false);
         tabLayout.addTab(tabLayout.newTab().setText(R.string.security_code_scanning), false);
         tabLayout.addTab(tabLayout.newTab().setText(R.string.security_secret_scanning), false);

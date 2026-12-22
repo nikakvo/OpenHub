@@ -5,6 +5,7 @@ package com.thirtydegreesray.openhub.ui.adapter;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -102,7 +103,20 @@ public class RepositoriesAdapter extends BaseAdapter<RepositoriesAdapter.ViewHol
             ownerLay = root.findViewById(R.id.owner_lay);
             forkMark = root.findViewById(R.id.fork_mark);
             ViewUtils.setOnClick(root, R.id.iv_user_avatar, v -> onUserClick());
+            if (tvSide != null && root.getResources().getConfiguration().fontScale > 1.1f) stack(tvSide);
         }
+    }
+
+    /** With a bigger font the date finds no room beside the numbers: it stands below them. */
+    private static void stack(@NonNull TextView side) {
+        LinearLayout row = (LinearLayout) side.getParent();
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setGravity(Gravity.START);
+        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) side.getLayoutParams();
+        params.width = LinearLayout.LayoutParams.MATCH_PARENT;
+        params.weight = 0;
+        params.setMarginStart(0);
+        side.setGravity(Gravity.START);
     }
 
     @Override
@@ -144,6 +158,7 @@ public class RepositoriesAdapter extends BaseAdapter<RepositoriesAdapter.ViewHol
             Date pushed = repository.getPushedAt();
             holder.tvSide.setText(since != null ? since : pushed == null ? ""
                     : StringUtils.getNewsTimeStr(context, pushed));
+            holder.tvSide.setVisibility(since == null && pushed == null ? View.GONE : View.VISIBLE);
         }
         holder.forkMark.setVisibility(repository.isFork() ? View.VISIBLE : View.GONE);
     }

@@ -7,7 +7,7 @@
     android:orientation="horizontal"
     android:minHeight="22dp">
 
-    <TextView
+    <com.thirtydegreesray.openhub.ui.widget.FitTextView
         android:id="@+id/diff_old_no"
         android:layout_width="34dp"
         android:layout_height="match_parent"
@@ -17,7 +17,7 @@
         android:textSize="11sp"
         android:textColor="?android:textColorSecondary"/>
 
-    <TextView
+    <com.thirtydegreesray.openhub.ui.widget.FitTextView
         android:id="@+id/diff_new_no"
         android:layout_width="34dp"
         android:layout_height="match_parent"
