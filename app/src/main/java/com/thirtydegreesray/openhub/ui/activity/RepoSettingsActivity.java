@@ -28,6 +28,7 @@ import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.AccountChanges;
+import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.RepoSettingsService;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
@@ -189,6 +190,9 @@ public class RepoSettingsActivity extends BaseActivity<IBaseContract.Presenter> 
                 false, v -> startActivity(BranchesActivity.createIntent(this, owner, repo)));
         actionRow(getString(R.string.rulesets), getString(R.string.settings_rulesets_summary),
                 false, v -> startActivity(RulesetsActivity.createIntent(this, owner, repo)));
+        actionRow(getString(R.string.collaborators), getString(R.string.settings_collaborators_summary),
+                false, v -> startActivity(CollaboratorsActivity.createIntent(this, owner, repo,
+                        "Organization".equals(Json.str(repoJson, "owner.type")))));
         actionRow(getString(R.string.deploy_keys), getString(R.string.settings_deploy_keys_summary),
                 false, v -> startActivity(DeployKeysActivity.createIntent(this, owner, repo)));
         actionRow(getString(R.string.webhooks), getString(R.string.settings_webhooks_summary),

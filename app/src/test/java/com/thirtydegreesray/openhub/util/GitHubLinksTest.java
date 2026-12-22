@@ -1,6 +1,7 @@
 package com.thirtydegreesray.openhub.util;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -124,5 +125,13 @@ public class GitHubLinksTest {
         assertNull(GitHubLinks.tree("https://github.com/o/r/blob/main/a.txt"));
         assertNull(GitHubLinks.tree("https://github.com/orgs/x/tree/y"));
         assertTrue(GitHubLinks.blob("https://github.com/o/r.git/blob/main/a.txt").repo.equals("r"));
+    }
+
+    @Test
+    public void invitations() {
+        assertTrue(GitHubLinks.isInvitation("https://github.com/nikakvo/test/invitations"));
+        assertFalse(GitHubLinks.isInvitation("https://github.com/nikakvo/test"));
+        assertFalse(GitHubLinks.isInvitation("https://github.com/orgs/x/invitations"));
+        assertFalse(GitHubLinks.isInvitation("https://example.com/a/b/invitations"));
     }
 }

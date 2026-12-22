@@ -32,7 +32,17 @@ public interface WebhookService {
     Observable<Response<JsonObject>> getHook(@Path("owner") String owner, @Path("repo") String repo,
             @Path("id") long id);
 
-    /** Body: active (and only what changes) */
+    /** Body: name web, active, events, config (url, content_type, insecure_ssl, secret) */
+    @NonNull @POST("repos/{owner}/{repo}/hooks")
+    Observable<Response<JsonObject>> createHook(@Path("owner") String owner, @Path("repo") String repo,
+            @Body Map<String, Object> body);
+
+    /** Body: only what changes of url, content_type, insecure_ssl and secret */
+    @NonNull @PATCH("repos/{owner}/{repo}/hooks/{id}/config")
+    Observable<Response<JsonObject>> updateConfig(@Path("owner") String owner, @Path("repo") String repo,
+            @Path("id") long id, @Body Map<String, Object> body);
+
+    /** Body: active and events, only what changes */
     @NonNull @PATCH("repos/{owner}/{repo}/hooks/{id}")
     Observable<Response<JsonObject>> updateHook(@Path("owner") String owner, @Path("repo") String repo,
             @Path("id") long id, @Body Map<String, Object> body);
@@ -45,11 +55,11 @@ public interface WebhookService {
     Observable<Response<ResponseBody>> ping(@Path("owner") String owner, @Path("repo") String repo,
             @Path("id") long id);
 
-    /** Newest first. */
+    /** Newest first; the Link header has the cursor of the next, older ones. */
     @NonNull @GET("repos/{owner}/{repo}/hooks/{id}/deliveries")
     @Headers("Cache-Control: no-cache, no-store")
     Observable<Response<JsonArray>> getDeliveries(@Path("owner") String owner, @Path("repo") String repo,
-            @Path("id") long id, @Query("per_page") int perPage);
+            @Path("id") long id, @Query("per_page") int perPage, @Query("cursor") String cursor);
 
     /** With the request (headers, payload) and the receiver's response. */
     @NonNull @GET("repos/{owner}/{repo}/hooks/{id}/deliveries/{delivery}")

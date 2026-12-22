@@ -259,6 +259,13 @@ public class AppOpener {
             ViewerActivity.show(context, file, blob.repo);
             return;
         }
+        // an invitation to work in a repository
+        if (GitHubLinks.isInvitation(url)) {
+            Intent invitations = com.thirtydegreesray.openhub.ui.activity.InvitationsActivity.createIntent(context);
+            if (!(context instanceof android.app.Activity)) invitations.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(invitations);
+            return;
+        }
         // wiki pages (github.com/owner/repo/wiki/Page)
         GitHubLinks.Wiki wiki = GitHubLinks.wiki(url);
         if (wiki != null) {

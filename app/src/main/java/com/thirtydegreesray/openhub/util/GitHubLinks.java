@@ -424,6 +424,15 @@ public final class GitHubLinks {
         return parts;
     }
 
+    /** github.com/owner/repo/invitations: an invitation to work in the repository. */
+    public static boolean isInvitation(String url) {
+        URI uri = parse(url);
+        if (uri == null || !isGitHub(uri)) return false;
+        List<String> parts = segments(uri.getRawPath());
+        return parts.size() == 3 && "invitations".equals(parts.get(2))
+                && !RESERVED.contains(parts.get(0).toLowerCase(Locale.ROOT));
+    }
+
     /** Percent-encodes everything except unreserved characters (RFC 3986). */
     public static String encodeSegment(String text) {
         StringBuilder out = new StringBuilder();

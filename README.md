@@ -155,8 +155,10 @@ app goes to them; see [Credits](#credits).
   14 days; the phone keeps them, with an optional daily check
 * **Deploy keys**: add (paste the key or pick a .pub file; private keys are refused on the
   phone) and delete, with SHA256 fingerprints and when each key was last used
-* **Webhooks**: how the last delivery went, turn off and on, ping, delete; recent
-  deliveries with the receiver's answer and the payload, and redeliver
+* **Collaborators**: who has access, invite, cancel invitations, remove; roles in repositories
+  of organizations. Invitations you received: accept or decline
+* **Webhooks**: add, edit, turn off and on, ping, delete, how the last delivery went; all
+  deliveries GitHub still keeps, with the receiver's answer and the payload, and redeliver
 * **Secrets**: add, update and delete the secrets of Actions, Dependabot and environments;
   values are encrypted on the phone as GitHub requires
 * **Actions variables** of the repository and of environments: add, edit, rename, copy and

@@ -6,6 +6,8 @@ import androidx.core.os.BundleCompat;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import android.view.View;
@@ -64,6 +66,23 @@ public class NotificationsActivity extends PagerActivity {
         super.onStop();
         // threads were read or marked done here: the home screen widget shows it too
         if (!isChangingConfigurations()) com.thirtydegreesray.openhub.util.InboxSurfaces.inboxChanged(this);
+    }
+
+    private static final int MENU_INVITATIONS = 1;
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        menu.add(0, MENU_INVITATIONS, 10, R.string.invitations);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == MENU_INVITATIONS) {
+            startActivity(InvitationsActivity.createIntent(this));
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override

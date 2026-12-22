@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Collaborators of a repository (CollaboratorsActivity) and received invitations -->
+    <string name="collaborators">Collaborators</string>
+    <string name="settings_collaborators_summary">People who can work in this repository, and invitations</string>
+    <string name="collaborators_people">People</string>
+    <string name="collaborators_waiting">Waiting for an answer</string>
+    <string name="collaborators_owner">Owner</string>
+    <string name="collaborators_you">%1$s (you)</string>
+    <string name="collaborators_invite">Invite</string>
+    <string name="collaborators_invite_title">Invite a collaborator</string>
+    <string name="collaborators_login_hint">GitHub user name</string>
+    <string name="collaborators_invite_note">Collaborators can push to the repository and manage issues and pull requests. GitHub sends an invitation; nothing changes until it is accepted.</string>
+    <string name="collaborators_invite_note_org">GitHub sends an invitation; nothing changes until it is accepted.</string>
+    <string name="collaborators_not_a_login">This is not a GitHub user name</string>
+    <string name="collaborators_no_user">GitHub knows no user %1$s</string>
+    <string name="collaborators_invited">Invitation sent to %1$s</string>
+    <string name="collaborators_already">%1$s has access already</string>
+    <string name="collaborators_role">Change role</string>
+    <string name="collaborators_role_set">%1$s: %2$s</string>
+    <string name="collaborators_role_not_changed">GitHub did not change the role</string>
+    <string name="collaborators_remove">Remove access</string>
+    <string name="collaborators_remove_message">Remove %1$s from %2$s? They can no longer push here and are unassigned from issues. If the repository is private, GitHub also deletes their fork of it.</string>
+    <string name="collaborators_leave">Leave the repository</string>
+    <string name="collaborators_leave_message">Leave %1$s? You can no longer push here. If it is private, you cannot open it any more and GitHub deletes your fork of it.</string>
+    <string name="collaborators_removed">%1$s removed</string>
+    <string name="collaborators_still_there">GitHub still lists %1$s</string>
+    <string name="collaborators_invited_on">%1$s, invited %2$s</string>
+    <string name="collaborators_expired">expired</string>
+    <string name="collaborators_copy_link">Copy invitation link</string>
+    <string name="collaborators_link_copied">Link copied</string>
+    <string name="collaborators_cancel_invitation">Cancel invitation</string>
+    <string name="collaborators_cancel_message">Cancel the invitation of %1$s?</string>
+    <string name="collaborators_canceled">Invitation canceled</string>
+    <string name="collaborators_open_profile">Open profile</string>
+    <string-array name="collaborator_roles">
+        <item>Read</item>
+        <item>Triage</item>
+        <item>Write</item>
+        <item>Maintain</item>
+        <item>Admin</item>
+    </string-array>
+
+    <string name="invitations">Invitations</string>
+    <string name="invitations_none">No invitations. When somebody invites you to their repository, it appears here.</string>
+    <string name="invitations_from">%1$s invited you %2$s, role: %3$s</string>
+    <string name="invitations_message">%1$s invites you to work in this repository.</string>
+    <string name="invitations_accept">Accept</string>
+    <string name="invitations_decline">Decline</string>
+    <string name="invitations_accepted">You are now a collaborator of %1$s</string>
+    <string name="invitations_declined">Invitation declined</string>
+</resources>

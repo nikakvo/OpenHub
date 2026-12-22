@@ -354,6 +354,14 @@
     <li><span class="ui">Commits</span> may say that GitHub is still counting: it counts only when somebody asks. The app asks again by itself.</li>
     <li><span class="ui">Delete history</span> at the bottom deletes this repository's history from the phone; <strong>Settings → Delete the history</strong> deletes all of it. Logging out deletes the history of that account. It is not in backups, and <span class="ui">Clear cache</span> does not touch it.</li>
   </ul>
+  <h3 id="collaborators">Collaborators</h3>
+  <p><span class="ui">Collaborators</span> in the repository settings (under Rulesets) shows who can work in the repository and which invitations wait for an answer.</p>
+  <ul>
+    <li><strong>+</strong> invites somebody by their GitHub user name. GitHub sends the invitation; nothing changes until it is accepted. In a personal repository a collaborator can push and manage issues and pull requests. In the repository of an organization you choose the role: Read, Triage, Write, Maintain or Admin.</li>
+    <li>Tap a person: <span class="ui">Open profile</span>, <span class="ui">Change role</span> (organizations) and <span class="ui">Remove access</span>. If the repository is private, GitHub also deletes that person's fork of it.</li>
+    <li>Tap an invitation: <span class="ui">Copy invitation link</span> or <span class="ui">Cancel invitation</span>.</li>
+    <li>When somebody invites <strong>you</strong>, tap the notification, or open <span class="ui">Invitations</span> in the menu of Notifications: <span class="ui">Accept</span> or <span class="ui">Decline</span>.</li>
+  </ul>
   <h3 id="deploykeys">Deploy keys</h3>
   <p>A <strong>deploy key</strong> is an SSH key that gives one server, device or script access to this one repository, without your account: for example a build server, a backup job or Termux on another phone. <span class="ui">Deploy keys</span> in the repository settings (under Rulesets) lists them, like github.com.</p>
   <ul>
@@ -363,11 +371,12 @@
     <li>Tap a key: <span class="ui">Copy fingerprint</span>, <span class="ui">Copy public key</span>, <span class="ui">Delete key</span>. GitHub does not let a key be changed: delete it and add it again. Whatever uses a deleted key loses access at once.</li>
   </ul>
   <h3 id="webhooks">Webhooks</h3>
-  <p>A <strong>webhook</strong> makes GitHub send a message to a web address whenever something happens in the repository, for example a push or a new issue: a chat bot, a build server or a deploy script listens there. <span class="ui">Webhooks</span> in the repository settings (under Deploy keys) shows them. New webhooks are created on github.com.</p>
+  <p>A <strong>webhook</strong> makes GitHub send a message to a web address whenever something happens in the repository, for example a push or a new issue: a chat bot, a build server or a deploy script listens there. <span class="ui">Webhooks</span> in the repository settings (under Deploy keys) shows them.</p>
   <ul>
+    <li><strong>+</strong> adds a webhook: the address, an optional secret (with it the receiver can check that a message really comes from GitHub), the format, which events are sent (only push, everything, or the ones you choose) and whether the receiver's certificate is checked.</li>
     <li>Each row shows the address, the events it gets (<span class="ui">All events</span> or their names), <span class="ui">Active</span> or <span class="ui">Inactive</span>, and how the last delivery went (the answer code of the receiver, or why it failed).</li>
-    <li>Tap a webhook: <span class="ui">Recent deliveries</span>, <span class="ui">Turn off</span> / <span class="ui">Turn on</span> (an inactive webhook keeps its settings, GitHub just sends nothing), <span class="ui">Send a ping</span> (a test message, its result appears under Recent deliveries), <span class="ui">Copy URL</span>, <span class="ui">Delete webhook</span> and <span class="ui">Open in browser</span>.</li>
-    <li><span class="ui">Recent deliveries</span> lists the last 50 messages GitHub sent, newest first: the event (e.g. <code>push</code> or <code>issues.opened</code>), the receiver's answer (green when it was accepted, red when it failed or GitHub <span class="ui">could not connect</span>), how long it took and when. Tap one for <span class="ui">Details</span> (the receiver's answer and the payload GitHub sent, with <span class="ui">Copy payload</span>) or <span class="ui">Redeliver</span> to send it again, e.g. after fixing the receiver; the new attempt appears at the top, marked <span class="ui">Redelivery</span>.</li>
+    <li>Tap a webhook: <span class="ui">Recent deliveries</span>, <span class="ui">Edit webhook</span> (GitHub never shows the secret; leave it empty to keep it), <span class="ui">Turn off</span> / <span class="ui">Turn on</span> (an inactive webhook keeps its settings, GitHub just sends nothing), <span class="ui">Send a ping</span> (a test message, its result appears under Recent deliveries), <span class="ui">Copy URL</span>, <span class="ui">Delete webhook</span> and <span class="ui">Open in browser</span>.</li>
+    <li><span class="ui">Recent deliveries</span> lists the messages GitHub sent, newest first, 50 at a time; <span class="ui">Older deliveries</span> at the end loads more: the event (e.g. <code>push</code> or <code>issues.opened</code>), the receiver's answer (green when it was accepted, red when it failed or GitHub <span class="ui">could not connect</span>), how long it took and when. Tap one for <span class="ui">Details</span> (the receiver's answer and the payload GitHub sent, with <span class="ui">Copy payload</span>) or <span class="ui">Redeliver</span> to send it again, e.g. after fixing the receiver; the new attempt appears at the top, marked <span class="ui">Redelivery</span>.</li>
   </ul>
   <h3>Security</h3>
   <p><strong>Security</strong> in the repository menu (repositories you can push to) has the tabs of the Security page on github.com:</p>

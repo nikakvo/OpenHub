@@ -243,6 +243,8 @@
         <activity android:name=".ui.activity.TagsActivity"/>
         <activity android:name=".ui.activity.DeployKeysActivity"/>
         <activity android:name=".ui.activity.InsightsActivity"/>
+        <activity android:name=".ui.activity.CollaboratorsActivity"/>
+        <activity android:name=".ui.activity.InvitationsActivity"/>
         <activity android:name=".ui.activity.WebhooksActivity"/>
         <activity android:name=".ui.activity.BlameActivity"/>
         <activity android:name=".ui.activity.JobLogActivity"/>

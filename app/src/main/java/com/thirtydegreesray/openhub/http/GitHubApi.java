@@ -52,6 +52,12 @@ public final class GitHubApi {
      */
     @Nullable
     public static <T> T call(@NonNull Observable<Response<T>> observable) throws IOException {
+        return response(observable).body();
+    }
+
+    /** Like {@link #call}, for answers whose headers matter. */
+    @NonNull
+    public static <T> Response<T> response(@NonNull Observable<Response<T>> observable) throws IOException {
         Response<T> response;
         try {
             response = observable.blockingFirst();
@@ -63,7 +69,7 @@ public final class GitHubApi {
         if (!response.isSuccessful()) {
             throw new ApiException(response.code(), errorMessage(response));
         }
-        return response.body();
+        return response;
     }
 
     /** Readable text for a failed response: "Validation Failed: tag_name already exists". */

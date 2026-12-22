@@ -13,6 +13,7 @@ import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -24,6 +25,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.ContextCompat;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -36,9 +38,11 @@ import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
+import com.thirtydegreesray.openhub.ui.widget.WebhookDialog;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.ButtonStyles;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.PullRefresh;
@@ -59,11 +63,12 @@ import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.functions.Consumer;
 import io.reactivex.rxjava3.schedulers.Schedulers;
+import retrofit2.Response;
 
 /**
  * Webhooks of a repository, like github.com/owner/repo/settings/hooks (admins): where
  * GitHub sends events, whether it is active and how the last delivery went. A webhook can
- * be turned off and on, pinged and deleted. With a hook id the screen shows the recent
+ * be added, changed, turned off and on, pinged and deleted. With a hook id the screen shows the recent
  * deliveries of that webhook instead: their result, details and Redeliver.
  * Every state shown is GitHub's answer; after a change it is read again.
  */
@@ -98,6 +103,9 @@ public class WebhooksActivity extends BaseActivity<IBaseContract.Presenter> {
     private LinearLayout list;
     private TextView emptyText;
     private ProgressBar loader;
+    private FloatingActionButton addBn;
+    /** under the deliveries while GitHub has older ones */
+    @Nullable private Button olderBn;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
 
@@ -120,6 +128,7 @@ public class WebhooksActivity extends BaseActivity<IBaseContract.Presenter> {
         setToolbarBackEnable();
         if (showsDeliveries()) {
             setToolbarTitle(getString(R.string.webhooks_deliveries), Webhooks.host(hookUrl));
+            addBn.setVisibility(View.GONE);
         } else {
             setToolbarTitle(getString(R.string.webhooks), owner + "/" + repo);
         }
@@ -249,6 +258,7 @@ public class WebhooksActivity extends BaseActivity<IBaseContract.Presenter> {
         boolean active = Json.bool(hook, "active");
         PopupMenu popup = new ScreenPopupMenu(this, anchor, Gravity.NO_GRAVITY, R.attr.popup_menu_theme, 0);
         popup.getMenu().add(0, 1, 0, R.string.webhooks_deliveries);
+        popup.getMenu().add(0, 7, 1, R.string.webhooks_edit);
         popup.getMenu().add(0, 2, 1, active ? R.string.webhooks_turn_off : R.string.webhooks_turn_on);
         popup.getMenu().add(0, 3, 2, R.string.webhooks_ping);
         popup.getMenu().add(0, 4, 3, R.string.webhooks_copy_url);
@@ -264,11 +274,11 @@ public class WebhooksActivity extends BaseActivity<IBaseContract.Presenter> {
                         new ScreenDialog.Builder(this)
                                 .setTitle(R.string.webhooks_turn_off)
                                 .setMessage(getString(R.string.webhooks_turn_off_message, Webhooks.host(url)))
-                                .setPositiveButton(R.string.webhooks_turn_off, (d, w) -> setActive(id, false))
+                                .setPositiveButton(R.string.webhooks_turn_off, (d, w) -> setActive(hook, false))
                                 .setNegativeButton(R.string.cancel, null)
                                 .show();
                     } else {
-                        setActive(id, true);
+                        setActive(hook, true);
                     }
                     return true;
                 case 3:
@@ -286,6 +296,9 @@ public class WebhooksActivity extends BaseActivity<IBaseContract.Presenter> {
                             .setNegativeButton(R.string.cancel, null)
                             .show();
                     return true;
+                case 7:
+                    WebhookDialog.show(this, hook, (form, dialog) -> saveHook(hook, form, dialog));
+                    return true;
                 case 6:
                     AppOpener.openInCustomTabsOrBrowser(this, Webhooks.settingsUrl(owner, repo, id));
                     return true;
@@ -296,16 +309,63 @@ public class WebhooksActivity extends BaseActivity<IBaseContract.Presenter> {
         popup.show();
     }
 
+    /** Creates; the dialog stays with its text when GitHub refuses. */
+    private void createHook(@NonNull Webhooks.Form form, @NonNull AlertDialog dialog) {
+        showProgressDialog(getString(R.string.please_wait));
+        work(() -> GitHubApi.response(service().createHook(owner, repo, Webhooks.create(form))),
+                (Response<JsonObject> created) -> {
+            dialog.dismiss();
+            showSuccessToast(getString(R.string.webhooks_added));
+            reload();
+        });
+    }
+
+    /** Sends only what changed; the secret goes last, so nothing after it can remove it. */
+    private void saveHook(@NonNull JsonObject hook, @NonNull Webhooks.Form form, @NonNull AlertDialog dialog) {
+        long id = Json.lng(hook, "id");
+        Webhooks.Form old = Webhooks.form(hook);
+        Map<String, Object> changes = Webhooks.changes(old, form);
+        Map<String, Object> config = Webhooks.configChanges(old, form);
+        if (changes.isEmpty() && config.isEmpty()) {
+            dialog.dismiss();
+            return;
+        }
+        boolean secretExpected = Webhooks.hasSecret(hook) || !form.secret.isEmpty();
+        showProgressDialog(getString(R.string.please_wait));
+        work(() -> {
+            if (!changes.isEmpty()) GitHubApi.call(service().updateHook(owner, repo, id, changes));
+            if (!config.isEmpty()) GitHubApi.call(service().updateConfig(owner, repo, id, config));
+            return Webhooks.hasSecret(GitHubApi.call(service().getHook(owner, repo, id)));
+        }, (Boolean secretNow) -> {
+            dialog.dismiss();
+            if (secretExpected && !secretNow) showSecretLost();
+            else showSuccessToast(getString(R.string.webhooks_saved));
+            reload();
+        });
+    }
+
+    /** GitHub can drop the secret when a webhook changes: never silently. */
+    private void showSecretLost() {
+        new ScreenDialog.Builder(this)
+                .setTitle(R.string.webhooks_secret)
+                .setMessage(R.string.webhooks_secret_lost)
+                .setPositiveButton(R.string.ok, null)
+                .show();
+    }
+
     /** Changes active, then reads the webhook back: the toast tells GitHub's real state. */
-    private void setActive(long id, boolean active) {
+    private void setActive(@NonNull JsonObject hook, boolean active) {
+        long id = Json.lng(hook, "id");
         showProgressDialog(getString(R.string.please_wait));
         Map<String, Object> body = new HashMap<>();
         body.put("active", active);
         work(() -> {
             GitHubApi.call(service().updateHook(owner, repo, id, body));
-            return Json.bool(GitHubApi.call(service().getHook(owner, repo, id)), "active");
-        }, (Boolean now) -> {
-            if (now == active) {
+            return GitHubApi.response(service().getHook(owner, repo, id));
+        }, (Response<JsonObject> answer) -> {
+            JsonObject now = answer.body();
+            if (Webhooks.hasSecret(hook) && !Webhooks.hasSecret(now)) showSecretLost();
+            if (Json.bool(now, "active") == active) {
                 showSuccessToast(getString(active ? R.string.webhooks_turned_on : R.string.webhooks_turned_off));
             } else {
                 showWarningToast(getString(R.string.webhooks_state_not_changed));
@@ -349,24 +409,46 @@ public class WebhooksActivity extends BaseActivity<IBaseContract.Presenter> {
     // ---------------------------------------------------------------------------------
 
     private void loadDeliveries() {
+        loadDeliveries(null);
+    }
+
+    /** @param cursor null for the newest ones; otherwise the older ones are added below */
+    private void loadDeliveries(@Nullable String cursor) {
         loader.setVisibility(View.VISIBLE);
         emptyText.setVisibility(View.GONE);
-        background(() -> {
-            JsonArray items = GitHubApi.call(service().getDeliveries(owner, repo, hookId, Webhooks.DELIVERIES));
-            List<JsonObject> all = new ArrayList<>();
-            if (items != null) {
-                for (JsonElement e : items) if (e.isJsonObject()) all.add(e.getAsJsonObject());
-            }
-            return all;
-        }, (List<JsonObject> deliveries) -> {
+        background(() -> GitHubApi.response(service().getDeliveries(owner, repo, hookId, Webhooks.DELIVERIES, cursor)),
+                (Response<JsonArray> answer) -> {
             loader.setVisibility(View.GONE);
-            list.removeAllViews();
-            for (JsonObject delivery : deliveries) list.addView(deliveryRow(delivery));
-            if (deliveries.isEmpty()) {
+            if (cursor == null) list.removeAllViews();
+            else if (olderBn != null) list.removeView(olderBn);
+            olderBn = null;
+            JsonArray items = answer.body();
+            if (items != null) {
+                for (JsonElement e : items) if (e.isJsonObject()) list.addView(deliveryRow(e.getAsJsonObject()));
+            }
+            String older = Webhooks.nextCursor(answer.headers().get("Link"));
+            if (older != null) addOlderButton(older);
+            if (list.getChildCount() == 0) {
                 emptyText.setText(R.string.webhooks_deliveries_none);
                 emptyText.setVisibility(View.VISIBLE);
             }
         });
+    }
+
+    private void addOlderButton(@NonNull String cursor) {
+        Button button = new Button(this);
+        button.setText(R.string.webhooks_older);
+        button.setAllCaps(false);
+        ButtonStyles.tonal(button);
+        button.setOnClickListener(v -> {
+            if (loader.getVisibility() != View.VISIBLE) loadDeliveries(cursor);
+        });
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.gravity = Gravity.CENTER_HORIZONTAL;
+        params.topMargin = getResources().getDimensionPixelSize(R.dimen.spacing_normal);
+        list.addView(button, params);
+        olderBn = button;
     }
 
     @NonNull
@@ -548,6 +630,8 @@ public class WebhooksActivity extends BaseActivity<IBaseContract.Presenter> {
     @Override
     protected void bindViews(View root) {
         super.bindViews(root);
+        addBn = root.findViewById(R.id.add_hook_bn);
+        addBn.setOnClickListener(v -> WebhookDialog.show(this, null, this::createHook));
         list = root.findViewById(R.id.hooks_list);
         emptyText = root.findViewById(R.id.empty_text);
         loader = root.findViewById(R.id.loader);

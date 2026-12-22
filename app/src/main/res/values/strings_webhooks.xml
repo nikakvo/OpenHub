@@ -3,7 +3,7 @@
     <!-- Webhooks of a repository (WebhooksActivity) -->
     <string name="webhooks">Webhooks</string>
     <string name="settings_webhooks_summary">Addresses GitHub notifies when something happens in this repository</string>
-    <string name="webhooks_none">No webhooks. A webhook makes GitHub send a message to a web address (a chat bot, a build server) whenever something happens here, e.g. a push. They are created on github.com; here you can watch, test and turn them off.</string>
+    <string name="webhooks_none">No webhooks. A webhook makes GitHub send a message to a web address (a chat bot, a build server) whenever something happens here, e.g. a push. Tap + to add one.</string>
     <string name="webhooks_all_events">All events</string>
     <string name="webhooks_no_events">No events</string>
     <string name="webhooks_active">Active</string>
@@ -24,7 +24,7 @@
     <string name="webhooks_copy_url">Copy URL</string>
     <string name="webhooks_url_copied">URL copied</string>
     <string name="webhooks_delete">Delete webhook</string>
-    <string name="webhooks_delete_message">Delete the webhook to %s? GitHub stops sending to it and its delivery history is gone. It can only be created again on github.com.</string>
+    <string name="webhooks_delete_message">Delete the webhook to %s? GitHub stops sending to it and its delivery history is gone.</string>
     <string name="webhooks_deleted">Webhook deleted</string>
     <string name="webhooks_still_there">GitHub still lists the webhook</string>
     <string name="webhooks_deliveries_none">No deliveries in the last days. Send a ping from the webhook\'s menu to try it.</string>
@@ -38,4 +38,26 @@
     <string name="webhooks_request_payload">Payload GitHub sent</string>
     <string name="webhooks_copy_payload">Copy payload</string>
     <string name="webhooks_payload_copied">Payload copied</string>
+    <string name="webhooks_add">Add webhook</string>
+    <string name="webhooks_edit">Edit webhook</string>
+    <string name="webhooks_added">Webhook added</string>
+    <string name="webhooks_saved">Webhook saved</string>
+    <string name="webhooks_url">Address (https://...)</string>
+    <string name="webhooks_bad_url">Enter an address that starts with https:// or http://</string>
+    <string name="webhooks_secret">Secret</string>
+    <string name="webhooks_secret_note">Optional. With it the receiver can check that a message really comes from GitHub.</string>
+    <string name="webhooks_secret_set">A secret is set; GitHub does not show it. Leave this empty to keep it.</string>
+    <string name="webhooks_secret_none">No secret is set.</string>
+    <string name="webhooks_secret_lost">GitHub removed the secret of this webhook with the change. If the receiver checks it, set it again: tap the webhook, Edit webhook, Secret.</string>
+    <string name="webhooks_content_type">Format</string>
+    <string name="webhooks_type_json">JSON (application/json)</string>
+    <string name="webhooks_type_form">Form (application/x-www-form-urlencoded)</string>
+    <string name="webhooks_which_events">Events</string>
+    <string name="webhooks_only_push">Only push</string>
+    <string name="webhooks_everything">Everything</string>
+    <string name="webhooks_choose">Choose events</string>
+    <string name="webhooks_chosen">Chosen events: %1$d (tap to change)</string>
+    <string name="webhooks_verify">Check the certificate (SSL)</string>
+    <string name="webhooks_verify_note">Without the check somebody in between could read the messages.</string>
+    <string name="webhooks_older">Older deliveries</string>
 </resources>

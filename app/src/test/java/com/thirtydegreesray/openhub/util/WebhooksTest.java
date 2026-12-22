@@ -61,4 +61,44 @@ public class WebhooksTest {
         assertEquals("https://github.com/o/r/settings/hooks/7", Webhooks.settingsUrl("o", "r", 7));
         assertEquals("https://github.com/o/r/settings/hooks", Webhooks.settingsUrl("o", "r", 0));
     }
+
+    @Test
+    public void olderDeliveries() {
+        assertEquals("v1_12077215967", Webhooks.nextCursor("<https://api.github.com/repositories/1/hooks/2/"
+                + "deliveries?per_page=50&cursor=v1_12077215967>; rel=\"next\""));
+        assertEquals("b=", Webhooks.nextCursor("<https://a?cursor=a>; rel=\"prev\", <https://a?cursor=b%3D&per_page=5>;"
+                + " rel=\"next\""));
+        assertNull(Webhooks.nextCursor("<https://a?cursor=a>; rel=\"prev\""));
+        assertNull(Webhooks.nextCursor(null));
+    }
+
+    @Test
+    public void onlyChangesAreSent() {
+        com.google.gson.JsonObject hook = com.google.gson.JsonParser.parseString("{\"active\":true,"
+                + "\"events\":[\"push\",\"issues\"],\"config\":{\"url\":\"https://a.example/x\","
+                + "\"content_type\":\"form\",\"insecure_ssl\":\"0\",\"secret\":\"********\"}}").getAsJsonObject();
+        assertTrue(Webhooks.hasSecret(hook));
+        Webhooks.Form old = Webhooks.form(hook);
+        Webhooks.Form form = Webhooks.form(hook);
+        Collections.reverse(form.events);
+        assertTrue(Webhooks.changes(old, form).isEmpty());
+        assertTrue(Webhooks.configChanges(old, form).isEmpty());
+        form.url = "https://b.example/";
+        form.active = false;
+        assertEquals(Collections.singletonMap("active", false), Webhooks.changes(old, form));
+        // the secret is not among them, so GitHub keeps it
+        assertEquals(Collections.singletonMap("url", "https://b.example/"), Webhooks.configChanges(old, form));
+        form.secret = "new";
+        assertEquals("new", Webhooks.configChanges(old, form).get("secret"));
+    }
+
+    @Test
+    public void urlsAndEvents() {
+        assertTrue(Webhooks.isUrl("https://example.com/hook"));
+        assertTrue(!Webhooks.isUrl("example.com/hook"));
+        assertTrue(!Webhooks.isUrl("ftp://example.com"));
+        assertTrue(!Webhooks.isUrl(""));
+        assertTrue(Webhooks.eventNames(Collections.singletonList("brand_new")).contains("brand_new"));
+        assertTrue(Webhooks.eventNames(Collections.emptyList()).contains("push"));
+    }
 }
