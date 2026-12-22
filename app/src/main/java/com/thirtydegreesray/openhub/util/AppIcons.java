@@ -1,10 +1,14 @@
 package com.thirtydegreesray.openhub.util;
 
+import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.content.res.Resources;
+import android.os.Build;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 
 import com.thirtydegreesray.openhub.R;
 
@@ -77,6 +81,27 @@ public final class AppIcons {
             pm.setComponentEnabledSetting(component(context, other),
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
         }
+    }
+
+    /** Android's start screen shows the chosen icon from the next start on (Android remembers it). */
+    @RequiresApi(Build.VERSION_CODES.S)
+    public static void showOnStartScreen(@NonNull Activity activity) {
+        int theme;
+        switch (current(activity)) {
+            case CLASSIC:
+                theme = R.style.StartScreenClassic;
+                break;
+            case COSMIC:
+                theme = R.style.StartScreenCosmic;
+                break;
+            case OUTLINE:
+                theme = R.style.StartScreenOutline;
+                break;
+            default:
+                theme = Resources.ID_NULL; // the one of the manifest
+                break;
+        }
+        activity.getSplashScreen().setSplashScreenTheme(theme);
     }
 
     /** The launcher icon the user chose, for the About screen. */

@@ -138,7 +138,8 @@ public final class SavedReplies {
     @NonNull
     public static Attachments.Insertion insert(@NonNull String text, int selectionStart, int selectionEnd,
                                                @NonNull String body) {
-        String reply = body.trim();
+        // also the wide and no-break spaces that trim() leaves
+        String reply = body.replaceAll("^[\\s\\p{Z}]+|[\\s\\p{Z}]+$", "");
         if (reply.contains("\n")) return Attachments.insert(text, selectionStart, selectionEnd, reply);
         int start = Math.min(selectionStart, selectionEnd);
         int end = Math.max(selectionStart, selectionEnd);

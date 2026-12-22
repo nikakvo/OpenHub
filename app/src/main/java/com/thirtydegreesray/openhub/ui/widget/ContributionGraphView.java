@@ -126,6 +126,7 @@ public class ContributionGraphView extends View {
             if (day.weekday != row) continue;
             selected = day;
             invalidate();
+            performClick();
             if (listener != null) listener.onDay(day);
         }
     }

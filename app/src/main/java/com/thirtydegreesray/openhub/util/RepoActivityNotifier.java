@@ -74,7 +74,7 @@ public final class RepoActivityNotifier {
     /** The first check of an account: only what is opened from now on is announced. */
     public static void start(@NonNull Context context, @NonNull String login, @NonNull String time) {
         prefs(context).edit().putString(KEY_LOGIN, login).putString(KEY_START, time)
-                .remove(KEY_LAST_CHECK).remove(KEY_SEEN).commit();
+                .remove(KEY_LAST_CHECK).remove(KEY_SEEN).apply();
     }
 
     @Nullable
@@ -83,7 +83,7 @@ public final class RepoActivityNotifier {
     }
 
     public static void setLastCheck(@NonNull Context context, @NonNull String time) {
-        prefs(context).edit().putString(KEY_LAST_CHECK, time).commit();
+        prefs(context).edit().putString(KEY_LAST_CHECK, time).apply();
     }
 
     /** Announced issues and pull requests ({@link RepoActivity#key}) with the time of each. */
@@ -104,14 +104,14 @@ public final class RepoActivityNotifier {
     public static void setSeen(@NonNull Context context, @NonNull Map<String, String> seen) {
         JsonObject json = new JsonObject();
         for (Map.Entry<String, String> entry : seen.entrySet()) json.addProperty(entry.getKey(), entry.getValue());
-        prefs(context).edit().putString(KEY_SEEN, json.toString()).commit();
+        prefs(context).edit().putString(KEY_SEEN, json.toString()).apply();
     }
 
     // ---- scheduling
 
     /** Called when the switch changes: a fresh start announces only what comes after it. */
     public static void onEnabledChanged(@NonNull Context context, boolean enabled) {
-        prefs(context).edit().remove(KEY_LOGIN).remove(KEY_START).remove(KEY_LAST_CHECK).remove(KEY_SEEN).commit();
+        prefs(context).edit().remove(KEY_LOGIN).remove(KEY_START).remove(KEY_LAST_CHECK).remove(KEY_SEEN).apply();
         schedule(context, true);
         if (enabled) checkNow(context);
     }

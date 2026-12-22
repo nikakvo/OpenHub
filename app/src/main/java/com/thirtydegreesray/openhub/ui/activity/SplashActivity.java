@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewTreeObserver;
 import androidx.annotation.Nullable;
 
+import com.thirtydegreesray.openhub.util.AppIcons;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.inject.component.DaggerActivityComponent;
@@ -36,7 +37,10 @@ public class SplashActivity extends BaseActivity<SplashPresenter> implements ISp
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) keepSystemSplash();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            keepSystemSplash();
+            AppIcons.showOnStartScreen(this);
+        }
     }
 
     /**

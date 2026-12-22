@@ -594,6 +594,9 @@ public class SettingsFragment extends PreferenceFragmentCompat
                     dialog.dismiss();
                     if (AppIcons.ICONS[which].equals(current)) return;
                     AppIcons.set(getContext(), AppIcons.ICONS[which]);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && getActivity() != null) {
+                        AppIcons.showOnStartScreen(getActivity());
+                    }
                     updateAppIconSummary();
                     Toast.makeText(getContext(), R.string.app_icon_changed, Toast.LENGTH_LONG).show();
                 })

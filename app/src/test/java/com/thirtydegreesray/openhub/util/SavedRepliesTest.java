@@ -55,6 +55,8 @@ public class SavedRepliesTest {
         assertEquals(10, result.cursor);
         assertEquals("thanks!", SavedReplies.insert("", 0, 0, "thanks!").text);
         assertEquals("a X b", SavedReplies.insert("a old b", 5, 2, "X").text);
+        // no-break spaces around a text copied from a web page
+        assertEquals("X", SavedReplies.insert("", 0, 0, "\u00A0\u00A0X\u2003").text);
         assertEquals("Hi X", SavedReplies.insert("Hi", -1, -1, "X").text);
     }
 
