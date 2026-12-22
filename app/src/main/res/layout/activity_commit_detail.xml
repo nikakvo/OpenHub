@@ -43,8 +43,7 @@
                     android:id="@+id/user_avatar"
                     android:layout_width="72dp"
                     android:layout_height="72dp"
-                    android:transitionName="userAvatar"
-                    android:tint="?android:textColorSecondary"/>
+                    android:transitionName="userAvatar"/>
 
                 <LinearLayout
                     android:id="@+id/state_lay"
