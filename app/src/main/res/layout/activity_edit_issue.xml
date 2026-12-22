@@ -40,7 +40,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_x_large"
-            android:hint="@string/leave_a_comment"
+            android:hint="@string/pull_description_hint"
             android:layout_below="@id/title_layout">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/comment_edit"

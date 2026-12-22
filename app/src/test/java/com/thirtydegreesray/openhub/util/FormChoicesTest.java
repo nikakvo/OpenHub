@@ -12,7 +12,7 @@ import java.io.File;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 
-/** What the user chose in a form (repository, branch, license) is shown whole, never cut. */
+/** Long names: a choice in a form is shown whole, and a badge beside a name keeps its place. */
 public class FormChoicesTest {
 
     private static final String[] CUTS = {"android:maxLines", "android:lines", "android:singleLine", "android:ellipsize"};
@@ -63,6 +63,28 @@ public class FormChoicesTest {
                 for (String cut : CUTS) assertFalse(value[0] + " " + value[1] + " " + cut, text.hasAttribute(cut));
             }
             assertTrue(value[0] + " " + value[1], found);
+        }
+    }
+
+    /** Without a weight a long tag takes the whole row, and the badge gets one letter per line. */
+    @Test
+    public void namesGiveWayToBadges() throws Exception {
+        String[][] names = {
+                {"layout/layout_item_release_feed.xml", "feed_tag"},
+                {"layout/layout_item_release.xml", "release_name"},
+                {"layout/layout_item_release_classic.xml", "release_name"},
+                {"layout/fragment_repo_info.xml", "latest_release_tag"},
+                {"layout/activity_workflow_run.xml", "run_status"}};
+        for (String[] name : names) {
+            NodeList texts = read(name[0], "TextView");
+            boolean found = false;
+            for (int i = 0; i < texts.getLength(); i++) {
+                Element text = (Element) texts.item(i);
+                if (!text.getAttribute("android:id").equals("@+id/" + name[1])) continue;
+                found = true;
+                assertEquals(name[0] + " " + name[1], "1", text.getAttribute("android:layout_weight"));
+            }
+            assertTrue(name[0] + " " + name[1], found);
         }
     }
 }

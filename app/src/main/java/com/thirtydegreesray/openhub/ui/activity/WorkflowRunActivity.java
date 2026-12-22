@@ -42,6 +42,7 @@ import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.PullRefresh;
+import com.thirtydegreesray.openhub.util.RepoAccess;
 import com.thirtydegreesray.openhub.util.RunChanges;
 import com.thirtydegreesray.openhub.util.RunStatus;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -81,6 +82,8 @@ public class WorkflowRunActivity extends BaseActivity {
     @AutoAccess String owner;
     @AutoAccess String repo;
     @AutoAccess long runId;
+    /** Write access: may run again and cancel. Null until GitHub answered. */
+    @Nullable private Boolean canWrite;
 
     private SwipeRefreshLayout refreshLayout;
     private TextView titleText;
@@ -164,6 +167,10 @@ public class WorkflowRunActivity extends BaseActivity {
         return GitHubApi.service(ActionsService.class);
     }
 
+    private boolean mayWrite() {
+        return Boolean.TRUE.equals(canWrite);
+    }
+
     private boolean isCompleted() {
         return run != null && "completed".equals(Json.str(run, "status"));
     }
@@ -191,11 +198,21 @@ public class WorkflowRunActivity extends BaseActivity {
             } catch (Exception ignored) {
                 // artifacts are optional
             }
-            return new Object[]{runJson, jobsJson, artifactsResult};
+            Boolean write = canWrite;
+            if (write == null) {
+                try {
+                    write = RepoAccess.canPush(GitHubApi.call(GitHubApi.service(RepoService.class)
+                            .getRepoInfo(false, owner, repo)));
+                } catch (Exception ignored) {
+                    // asked again with the next load
+                }
+            }
+            return new Object[]{runJson, jobsJson, artifactsResult, write};
         }, (Object[] result) -> {
             loading = false;
             refreshLayout.setRefreshing(false);
             run = (JsonObject) result[0];
+            canWrite = (Boolean) result[3];
             jobs.clear();
             JsonElement list = Json.get((JsonObject) result[1], "jobs");
             if (list != null && list.isJsonArray()) {
@@ -501,7 +518,7 @@ public class WorkflowRunActivity extends BaseActivity {
     private void showJobMenu(@NonNull View anchor, @NonNull JsonObject job) {
         PopupMenu popup = new ScreenPopupMenu(this, anchor, Gravity.NO_GRAVITY, R.attr.popup_menu_theme, 0);
         popup.getMenu().add(0, 1, 0, R.string.run_log);
-        if ("completed".equals(Json.str(job, "status")) && isCompleted()) {
+        if (mayWrite() && "completed".equals(Json.str(job, "status")) && isCompleted()) {
             popup.getMenu().add(0, 2, 1, R.string.run_rerun_job);
         }
         popup.getMenu().add(0, 3, 2, R.string.open_in_browser);
@@ -597,10 +614,10 @@ public class WorkflowRunActivity extends BaseActivity {
         boolean completed = isCompleted();
         String conclusion = run == null ? null : Json.str(run, "conclusion");
         boolean anyFailed = !"success".equals(conclusion) && !"skipped".equals(conclusion);
-        menu.findItem(2).setVisible(run != null && completed);
-        menu.findItem(3).setVisible(run != null && completed && anyFailed);
-        menu.findItem(4).setVisible(run != null && !completed);
-        menu.findItem(5).setVisible(run != null && !completed);
+        menu.findItem(2).setVisible(run != null && mayWrite() && completed);
+        menu.findItem(3).setVisible(run != null && mayWrite() && completed && anyFailed);
+        menu.findItem(4).setVisible(run != null && mayWrite() && !completed);
+        menu.findItem(5).setVisible(run != null && mayWrite() && !completed);
         return super.onPrepareOptionsMenu(menu);
     }
 

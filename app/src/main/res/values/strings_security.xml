@@ -95,7 +95,7 @@
     <string name="scope_actions_secrets">Repository secrets (Actions) ▾</string>
     <string name="scope_dependabot_secrets">Dependabot secrets ▾</string>
     <string name="scope_actions_variables">Repository variables (Actions) ▾</string>
-    <string name="scope_environment">Environment: %1$s ▾</string>
+    <string name="scope_environment">Environment ▾ %1$s</string>
     <string name="scope_choose">Show</string>
     <string name="scope_repository_secrets">Repository secrets (Actions)</string>
     <string name="scope_repository_variables">Repository variables (Actions)</string>

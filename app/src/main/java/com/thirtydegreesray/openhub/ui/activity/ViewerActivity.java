@@ -193,14 +193,24 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
                 invalidateOptionsMenu();
                 PullRefresh.freshFromNow();
                 getFragment().refresh();
-                String url = fileModel.getUrl();
-                if (shaLookup != null) shaLookup.dispose();
-                shaLookup = Loads.of(force -> GitHubApi.service(RepoService.class).getFileInfo(true, url), false)
-                        .subscribe(answer -> {
-                            fileModel.setSha(answer.body().getSha());
-                            invalidateOptionsMenu();
-                        }, error -> { }); // without it only Rename is not offered
+                lookUpSha();
             });
+
+    /** The id of the file as it is now; without it only Rename is not offered. */
+    private void lookUpSha() {
+        String url = fileModel.getUrl();
+        if (shaLookup != null) shaLookup.dispose();
+        shaLookup = Loads.of(force -> GitHubApi.service(RepoService.class).getFileInfo(true, url), false)
+                .subscribe(answer -> {
+                    fileModel.setSha(answer.body().getSha());
+                    invalidateOptionsMenu();
+                }, error -> { });
+    }
+
+    /** A file of a commit is history: only a branch can be changed. */
+    private boolean isOnBranch() {
+        return fileRef != null && fileRef[3] != null && !fileRef[3].matches("[0-9a-f]{40}");
+    }
 
     /** The file is gone. Opened from a link there is no screen below: the repository instead. */
     private void leave() {
@@ -225,14 +235,15 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
                     canEdit = RepoAccess.canPush(repository);
                     if (fileRef[3] == null) fileRef[3] = repository.getDefaultBranch();
                     invalidateOptionsMenu();
+                    // opened from a link: the list of files knows the id, a link does not
+                    if (canEdit && isOnBranch() && fileModel.getSha() == null) lookUpSha();
                 }, error -> { });
     }
 
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
-        // a file of a commit is history: only a branch can be changed
         boolean missing = getFragment() != null && getFragment().isMissing();
-        boolean edit = canEdit && !missing && fileRef != null && fileRef[3] != null && !fileRef[3].matches("[0-9a-f]{40}");
+        boolean edit = canEdit && !missing && isOnBranch();
         MenuItem item = menu.findItem(R.id.action_edit_file);
         if (item != null) item.setVisible(edit);
         item = menu.findItem(R.id.action_rename_file);

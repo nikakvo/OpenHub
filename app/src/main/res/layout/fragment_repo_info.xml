@@ -316,17 +316,18 @@
                 <TextView
                     android:id="@+id/latest_release_tag"
                     style="?look_name"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
+                    android:layout_weight="1"
+                    android:maxLines="2"
                     android:ellipsize="end"/>
                 <TextView
                     android:id="@+id/latest_release_meta"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="?android:textColorSecondary"
                     android:textSize="13sp"
-                    android:layout_weight="1"
+                    android:maxWidth="180dp"
                     android:layout_marginStart="@dimen/spacing_small"
                     android:gravity="end"
                     android:maxLines="2"/>

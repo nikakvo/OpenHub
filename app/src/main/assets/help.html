@@ -281,7 +281,7 @@
     <li>Long-press a file: <strong>Edit file</strong>, <strong>Rename or move</strong>, <strong>Delete file</strong>, <strong>Download</strong>. An open file has the same actions in its toolbar (pencil) and menu.</li>
     <li>A code file opens at a readable font size. Its menu has <span class="ui">Wrap lines</span>: on, long lines go on below at the screen width, next to their line number; off, they stay whole and the page scrolls sideways. The choice is remembered.</li>
     <li>The editor shows the file in a monospace font; Markdown files also get <span class="ui">Write</span> and <span class="ui">Preview</span>. Text files up to 512 KB can be edited.</li>
-    <li>At the bottom: <span class="ui">Branch: main ▾</span>. Tap it to commit to another branch; an open file is then loaded again from that branch.</li>
+    <li>At the bottom: <span class="ui">Branch ▾ main</span>. Tap it to commit to another branch; an open file is then loaded again from that branch.</li>
   </ul>
   <h3>History and blame</h3>
   <ul>
@@ -674,7 +674,7 @@
   <h3>Logs, re-run and cancel</h3>
   <ul>
     <li><strong>Tap a job</strong> (or <span class="ui">Log</span>) for its log. Groups are folded like on github.com (tap to open; groups with an error are open), errors are red and warnings amber. The menu has <span class="ui">Find</span> / <span class="ui">Find next</span>, <span class="ui">Next error</span>, <span class="ui">Expand all</span>, <span class="ui">Go to the end</span> and <span class="ui">Download log</span> (the whole file, also for very long logs, of which the screen shows the last 100,000 lines). While a job runs, the log shows what GitHub has so far (or a note, if it has nothing yet) and loads again when the job has finished.</li>
-    <li>Menu of a finished run: <span class="ui">Re-run all jobs</span> or <span class="ui">Re-run failed jobs</span>; long-press a job for <span class="ui">Re-run this job</span>. Tick <span class="ui">Enable debug logging</span> for more detailed logs. You get a notification when the re-run finishes.</li>
+    <li>In repositories you can write to, the menu of a finished run has <span class="ui">Re-run all jobs</span> or <span class="ui">Re-run failed jobs</span>; long-press a job for <span class="ui">Re-run this job</span>. Tick <span class="ui">Enable debug logging</span> for more detailed logs. You get a notification when the re-run finishes.</li>
     <li>Menu of a running run: <span class="ui">Cancel run</span>, and <span class="ui">Force cancel</span> when a normal cancel does not end it. GitHub needs a minute or two to stop the jobs; until then the run shows <em>Cancelling…</em>.</li>
     <li>Links to runs and jobs (from notifications, Telegram, issues) open here too.</li>
     <li><strong>Artifact to a release</strong>: tap an artifact (the arrow downloads it right away) → <span class="ui">Add to a release…</span>. OpenHub downloads and unpacks it, you tick the files you want (e.g. the AnyKernel zip and <code>boot.img</code>), and the upload screen opens for this repository: choose a release or <span class="ui">New release</span>, or commit the files to the repository instead.</li>

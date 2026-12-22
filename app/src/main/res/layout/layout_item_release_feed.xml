@@ -49,8 +49,9 @@
                     android:text="@string/release_feed_new"/>
             </LinearLayout>
 
+            <!-- as wide as its texts: a long tag gives way to the badge (weight), a short one keeps it beside -->
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_micro"
                 android:orientation="horizontal"
@@ -59,10 +60,11 @@
                     android:id="@+id/feed_tag"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:textSize="@dimen/text_small"
                     android:textStyle="bold"
                     android:textColor="?android:textColorPrimary"
-                    android:maxLines="1"
+                    android:maxLines="2"
                     android:ellipsize="end"/>
                 <TextView
                     android:id="@+id/feed_pre"

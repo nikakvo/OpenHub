@@ -112,6 +112,21 @@ public class PullRequestsActivity extends BaseActivity {
         updateTabs();
         PullRefresh.wrap(findViewById(R.id.pulls_scroll), this::reload).follow(loader);
         reload();
+        if (!canTriage) askRights();
+    }
+
+    /** Opened from a link nobody has told what GitHub allows here. */
+    private void askRights() {
+        actions.add(Single.fromCallable(() -> GitHubApi.call(GitHubApi.service(RepoService.class)
+                        .getRepoInfo(false, owner, repo)))
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(repository -> {
+                    canTriage = repository.getPermissions() != null && repository.getPermissions().canTriage();
+                    if (!canTriage) return;
+                    tabArchived.setVisibility(View.VISIBLE);
+                    if (showClosed) reload(); // with the marks of the archived ones
+                }, error -> { })); // the list says what is wrong
     }
 
     @Override
