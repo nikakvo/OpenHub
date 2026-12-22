@@ -135,6 +135,79 @@ public final class PullStacks {
         return new ArrayList<>();
     }
 
+    /** What a stack can be made of, or what can go on top of an existing one. */
+    public static final class Plan {
+        /** 0 = a new stack */
+        public final int stack;
+        /** Bottom first. */
+        @NonNull public final List<Entry> entries;
+
+        Plan(int stack, @NonNull List<Entry> entries) {
+            this.stack = stack;
+            this.entries = entries;
+        }
+
+        /** A new stack needs two pull requests, an existing one takes one more. */
+        public boolean possible() {
+            return entries.size() >= (stack == 0 ? 2 : 1);
+        }
+    }
+
+    /**
+     * Follows the branches from {@code current}: down to the pull request whose branch is its
+     * base, and so on, and up to the ones that build on it. Where two build on the same branch
+     * the older one is taken; a plan made from the top one has no such choice.
+     *
+     * @param open   the open pull requests of the repository, none from a fork
+     * @param stacks stack number of the ones that are in a stack already
+     */
+    @NonNull
+    public static Plan plan(@NonNull List<Entry> open, @NonNull Map<Integer, Integer> stacks, int current) {
+        Entry start = null;
+        for (Entry e : open) if (e.number == current) start = e;
+        List<Entry> entries = new ArrayList<>();
+        if (start == null) return new Plan(0, entries);
+        Set<Integer> used = new HashSet<>();
+        Integer stack = stacks.get(current);
+        if (stack == null) {
+            for (Entry at = start; at != null && used.add(at.number); at = oldest(open, at.baseRef, true)) {
+                stack = stacks.get(at.number);
+                if (stack != null) break; // it goes on top of this one
+                entries.add(0, at);
+            }
+        } else {
+            // from the top of its stack
+            Entry above = start;
+            while (above != null && stack.equals(stacks.get(above.number)) && used.add(above.number)) {
+                start = above;
+                above = inStack(open, stacks, stack, above.headRef);
+            }
+        }
+        used.add(start.number);
+        for (Entry at = oldest(open, start.headRef, false); at != null && used.add(at.number)
+                && !stacks.containsKey(at.number); at = oldest(open, at.headRef, false)) {
+            entries.add(at);
+        }
+        return new Plan(stack == null ? 0 : stack, entries);
+    }
+
+    @Nullable
+    private static Entry inStack(@NonNull List<Entry> open, @NonNull Map<Integer, Integer> stacks,
+                                 @NonNull Integer stack, @NonNull String base) {
+        for (Entry e : open) if (e.baseRef.equals(base) && stack.equals(stacks.get(e.number))) return e;
+        return null;
+    }
+
+    /** The oldest pull request with this head ({@code below}) or base branch. */
+    @Nullable
+    private static Entry oldest(@NonNull List<Entry> open, @NonNull String branch, boolean below) {
+        Entry found = null;
+        for (Entry e : open) {
+            if ((below ? e.headRef : e.baseRef).equals(branch) && (found == null || e.number < found.number)) found = e;
+        }
+        return found;
+    }
+
     /** "#11, #12 and #13" for the pull requests other than {@code current}. */
     @NonNull
     public static String numbers(@NonNull List<Entry> entries, int current, @NonNull String and) {

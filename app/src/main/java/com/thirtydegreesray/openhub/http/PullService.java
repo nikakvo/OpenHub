@@ -37,6 +37,40 @@ public interface PullService {
             @Query("page") int page
     );
 
+    /** The open ones, 100 on a page; a stacked one has "stack" (number, position). */
+    @NonNull @GET("repos/{owner}/{repo}/pulls?state=open&per_page=100")
+    @Headers("Cache-Control: no-cache, no-store")
+    Observable<Response<JsonArray>> getOpenPulls(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Query("page") int page
+    );
+
+    /** Body: pull_requests, the numbers from the bottom to the top; each one's base is the branch of the one before. */
+    @NonNull @POST("repos/{owner}/{repo}/stacks")
+    Observable<Response<JsonObject>> createStack(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Body Map<String, Object> body
+    );
+
+    /** Body: pull_requests, the numbers that go on top, from the present top upward. */
+    @NonNull @POST("repos/{owner}/{repo}/stacks/{stack}/add")
+    Observable<Response<JsonObject>> addToStack(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("stack") int stack,
+            @Body Map<String, Object> body
+    );
+
+    /** Takes every pull request that is not merged out of the stack; 204 = nothing is left of it. */
+    @NonNull @POST("repos/{owner}/{repo}/stacks/{stack}/unstack")
+    Observable<Response<ResponseBody>> unstack(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("stack") int stack
+    );
+
     /** Pull requests from one branch ("owner:branch") into base. */
     @NonNull @GET("repos/{owner}/{repo}/pulls")
     @Headers("Cache-Control: no-cache, no-store")

@@ -178,7 +178,9 @@ app goes to them; see [Credits](#credits).
   with bypass of the rules when you may); delete and restore the branch
 * Archive and unarchive pull requests (triage access or higher), with an Archived tab
 * **Stacked pull requests**: the stack in the list and on the pull request, with links
-  to every pull request in it; merging takes the open ones below along
+  to every pull request in it; merging takes the open ones below along; create a stack,
+  add to it and dissolve it
+* **Auto-merge**: GitHub merges by itself once the requirements are met, also for a stack
 * A blocked merge lists what the base branch asks for: the rules of its rulesets and
   branch protection, approvals so far, and unresolved conversations
 * Line-by-line review of the diff: comment on one or several lines, suggest changes,

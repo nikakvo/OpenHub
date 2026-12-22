@@ -77,4 +77,42 @@ public class PullStacksTest {
         four.add(open(14, "c", "d"));
         assertEquals("#11, #12 and #13", PullStacks.numbers(PullStacks.mergedWith(four, 14), 14, "and"));
     }
+
+    private static String plan(List<PullStacks.Entry> open, java.util.Map<Integer, Integer> stacks, int current) {
+        PullStacks.Plan plan = PullStacks.plan(open, stacks, current);
+        return plan.stack + ":" + numbers(plan.entries) + (plan.possible() ? "" : " no");
+    }
+
+    @Test
+    public void findsTheChainFromAnyPlace() {
+        java.util.Map<Integer, Integer> none = new java.util.HashMap<>();
+        for (int n : new int[]{11, 12, 13}) assertEquals("0:11,12,13", plan(stack, none, n));
+        assertEquals("0:11 no", plan(Arrays.asList(open(11, "main", "a"), open(20, "main", "x")), none, 11));
+        assertEquals("0: no", plan(stack, none, 99));
+    }
+
+    @Test
+    public void putsPullRequestsOnAnExistingStack() {
+        java.util.Map<Integer, Integer> two = new java.util.HashMap<>();
+        two.put(11, 5);
+        two.put(12, 5);
+        for (int n : new int[]{11, 12, 13}) assertEquals("5:13", plan(stack, two, n));
+        two.put(13, 5);
+        for (int n : new int[]{11, 12, 13}) assertEquals("5: no", plan(stack, two, n));
+    }
+
+    @Test
+    public void aForkInTheChainTakesTheOlderOneButTheTopDecides() {
+        List<PullStacks.Entry> fork = Arrays.asList(
+                open(11, "main", "a"), open(14, "a", "y"), open(12, "a", "b"));
+        java.util.Map<Integer, Integer> none = new java.util.HashMap<>();
+        assertEquals("0:11,12", plan(fork, none, 11));
+        assertEquals("0:11,14", plan(fork, none, 14));
+    }
+
+    @Test
+    public void branchesInACircleEnd() {
+        List<PullStacks.Entry> circle = Arrays.asList(open(1, "b", "a"), open(2, "a", "b"));
+        assertEquals("0:2,1", plan(circle, new java.util.HashMap<>(), 1));
+    }
 }

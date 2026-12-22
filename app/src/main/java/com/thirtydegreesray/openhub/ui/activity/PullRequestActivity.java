@@ -48,10 +48,12 @@ import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.ArchivedPulls;
 import com.thirtydegreesray.openhub.util.AsyncMerge;
+import com.thirtydegreesray.openhub.util.AutoMerge;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.CommentDrafts;
 import com.thirtydegreesray.openhub.util.CommentQuote;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.GraphQl;
 import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.MarkdownHtml;
 import com.thirtydegreesray.openhub.util.MergeRules;
@@ -144,6 +146,7 @@ public class PullRequestActivity extends BaseActivity {
     private TextView checksStatus;
     private TextView mergeStatus;
     private Button mergeBn;
+    private Button autoMergeBn;
     private Button readyBn;
     private Button deleteBranchBn;
     private Button closeBn;
@@ -174,6 +177,8 @@ public class PullRequestActivity extends BaseActivity {
     @Nullable private Blocked blocked;
     /** The stack this pull request belongs to, bottom first; null when it is not stacked. */
     @Nullable private List<PullStacks.Entry> stack;
+    /** Auto-merge of an open pull request; null when GitHub did not say. */
+    @Nullable private AutoMerge autoMerge;
     /** GitHub's search lists this pull request as archived (is:archived; only triage+ can see that). */
     private boolean archived;
     /** After Archive / Unarchive: the state GitHub confirmed, until search shows it (it lags). */
@@ -306,6 +311,14 @@ public class PullRequestActivity extends BaseActivity {
             Blocked why = "open".equals(Json.str(p, "state"))
                     && "blocked".equals(Json.str(p, "mergeable_state")) ? blockedBy(p, reviews) : null;
             List<PullStacks.Entry> stackEntries = loadStack(p);
+            AutoMerge auto = null;
+            if ("open".equals(Json.str(p, "state"))) {
+                try {
+                    auto = AutoMerge.read(owner, repo, number, stackEntries != null);
+                } catch (Exception ignored) {
+                    // the merge box then leaves auto-merge out
+                }
+            }
             boolean isArchived = false;
             if ("closed".equals(Json.str(p, "state")) && canTriage(r)) {
                 try {
@@ -315,7 +328,7 @@ public class PullRequestActivity extends BaseActivity {
                 }
             }
             return new Object[]{p, r, items, checks, branchExists, lineComments, threads, why, stackEntries,
-                    isArchived};
+                    isArchived, auto};
         }, (Object[] result) -> {
             loader.setVisibility(View.GONE);
             pull = (JsonObject) result[0];
@@ -326,6 +339,7 @@ public class PullRequestActivity extends BaseActivity {
             //noinspection unchecked
             stack = (List<PullStacks.Entry>) result[8];
             archived = (Boolean) result[9];
+            autoMerge = (AutoMerge) result[10];
             if (expectArchived != null) {
                 if (expectArchived == archived) {
                     expectArchived = null;
@@ -690,6 +704,7 @@ public class PullRequestActivity extends BaseActivity {
         boolean author = isAuthor();
 
         mergeBn.setVisibility(View.GONE);
+        autoMergeBn.setVisibility(View.GONE);
         readyBn.setVisibility(View.GONE);
         deleteBranchBn.setVisibility(View.GONE);
         closeBn.setVisibility((write || author) && !isMerged() && !archived ? View.VISIBLE : View.GONE);
@@ -752,6 +767,49 @@ public class PullRequestActivity extends BaseActivity {
                     PullStacks.numbers(mergedWithThis(), number, getString(R.string.pull_stack_and))));
         }
         if (write && !state.equals("dirty")) mergeBn.setVisibility(View.VISIBLE);
+        showAutoMerge(state);
+    }
+
+    /** Auto-merge is on: who and how. Off: the button, while something still stops the merge. */
+    private void showAutoMerge(@NonNull String state) {
+        AutoMerge auto = autoMerge;
+        if (auto == null) return;
+        if (auto.active()) {
+            String by = auto.by.isEmpty() ? getString(R.string.pull_auto_merge_on, auto.method)
+                    : getString(R.string.pull_auto_merge_on_by, auto.method, auto.by);
+            if (auto.onForStack && auto.number != 0 && auto.number != number) {
+                by += "\n" + getString(R.string.pull_auto_merge_from, auto.number);
+            }
+            mergeStatus.append("\n\n" + by);
+            autoMergeBn.setText(R.string.pull_auto_merge_disable);
+            autoMergeBn.setVisibility(auto.canDisable ? View.VISIBLE : View.GONE);
+            return;
+        }
+        // GitHub refuses it for a pull request that can be merged right now
+        boolean ready = state.equals("clean") || state.equals("unstable") || state.equals("has_hooks");
+        autoMergeBn.setText(R.string.pull_auto_merge_enable);
+        autoMergeBn.setVisibility(auto.canEnable && (!ready || mergedWithThis().size() > 1)
+                ? View.VISIBLE : View.GONE);
+    }
+
+    private void toggleAutoMerge() {
+        AutoMerge auto = autoMerge;
+        if (auto == null || pull == null) return;
+        if (!auto.active()) {
+            mergeDialog(true);
+            return;
+        }
+        String id = Json.str(pull, "node_id");
+        new ScreenDialog.Builder(this)
+                .setTitle(R.string.pull_auto_merge_disable)
+                .setMessage(auto.onForStack ? R.string.pull_auto_merge_disable_stack
+                        : R.string.pull_auto_merge_disable_message)
+                .setPositiveButton(R.string.pull_auto_merge_disable, (d, w) -> run(() -> {
+                    AutoMerge.disable(id, auto.onForStack);
+                    return Boolean.TRUE;
+                }, getString(R.string.pull_auto_merge_disabled)))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     /** The rules of the base branch that can stop a merge, with what is still missing. */
@@ -1016,6 +1074,11 @@ public class PullRequestActivity extends BaseActivity {
     }
 
     private void merge() {
+        mergeDialog(false);
+    }
+
+    /** @param auto GitHub merges later, once the requirements are met, instead of now */
+    private void mergeDialog(boolean auto) {
         List<String> methods = new ArrayList<>();
         List<CharSequence> labels = new ArrayList<>();
         if (Json.bool(repoJson, "allow_merge_commit") || !repoJson.has("allow_merge_commit")) {
@@ -1047,29 +1110,42 @@ public class PullRequestActivity extends BaseActivity {
         ComposeDialog.Builder dialog = new ComposeDialog.Builder(this)
                 .repo(owner + "/" + repo)
                 .choices(labels.toArray(new CharSequence[0]), 0)
-                .positive(getString(R.string.pull_merge_confirm));
+                .positive(getString(auto ? R.string.pull_auto_merge_enable : R.string.pull_merge_confirm));
         if (several) {
             String base = Json.str(pull, "stack.base.ref");
             if (base.isEmpty()) base = together.get(0).baseRef;
-            dialog.title(getString(R.string.pull_stack_merge_title, together.size()))
-                    .header(getString(R.string.pull_stack_merge_header,
+            dialog.title(getString(auto ? R.string.pull_auto_merge_stack_title
+                            : R.string.pull_stack_merge_title, together.size()))
+                    .header(getString(auto ? R.string.pull_auto_merge_stack_header
+                                    : R.string.pull_stack_merge_header,
                             PullStacks.numbers(together, -1, getString(R.string.pull_stack_and)), base))
                     .noBody();
         } else {
-            dialog.title(getString(R.string.pull_merge))
+            if (auto) dialog.header(getString(R.string.pull_auto_merge_header));
+            dialog.title(getString(auto ? R.string.pull_auto_merge_enable : R.string.pull_merge))
                     .titleField(getString(R.string.pull_merge_commit_title),
                             methods.get(0).equals("squash") ? squashTitle : mergeTitle)
                     .body(getString(R.string.pull_merge_commit_message),
                             methods.get(0).equals("merge") ? title : Json.str(pull, "body"));
         }
-        if (blockedNow) dialog.checkbox(getString(R.string.pull_merge_bypass), false, bypass);
+        if (blockedNow && !auto) dialog.checkbox(getString(R.string.pull_merge_bypass), false, bypass);
         dialog.callback((choice, commitTitle, message) -> {
             String method = methods.get(choice);
+            boolean ownText = !several && !method.equals("rebase");
+            if (auto) {
+                String id = Json.str(pull, "node_id");
+                String sha = Json.str(pull, "head.sha");
+                run(() -> {
+                    AutoMerge.enable(id, method, ownText ? commitTitle : null, message, sha, several);
+                    return Boolean.TRUE;
+                }, getString(R.string.pull_auto_merge_enabled));
+                return;
+            }
             Map<String, Object> data = new HashMap<>();
             data.put("merge_method", method);
             data.put("sha", Json.str(pull, "head.sha"));
             if (bypass[0]) data.put("bypass_rules", true);
-            if (!several && !method.equals("rebase")) {
+            if (ownText) {
                 data.put("commit_title", commitTitle);
                 data.put("commit_message", message);
             }
@@ -1105,6 +1181,83 @@ public class PullRequestActivity extends BaseActivity {
         });
     }
 
+    // ---- stacks (write access)
+
+    private int stackNumber() {
+        return pull == null ? 0 : Json.integer(pull, "stack.number");
+    }
+
+    /** Looks for open pull requests that build on each other around this one, then asks. */
+    private void growStack() {
+        showProgressDialog(getString(R.string.please_wait));
+        background(() -> {
+            List<PullStacks.Entry> open = new ArrayList<>();
+            Map<Integer, Integer> stacks = new HashMap<>();
+            for (int page = 1; page <= 10; page++) {
+                JsonArray array = GitHubApi.call(pulls().getOpenPulls(owner, repo, page));
+                if (array == null) break;
+                for (JsonElement e : array) {
+                    JsonObject p = e.getAsJsonObject();
+                    if (!isOwnHeadBranch(p)) continue; // a branch of a fork cannot be in a stack
+                    int n = Json.integer(p, "number");
+                    open.add(new PullStacks.Entry(n, Json.str(p, "title"), Json.str(p, "base.ref"),
+                            Json.str(p, "head.ref"), true, false, Json.bool(p, "draft")));
+                    int in = Json.integer(p, "stack.number");
+                    if (in > 0) stacks.put(n, in);
+                }
+                if (array.size() < 100) break;
+            }
+            return PullStacks.plan(open, stacks, number);
+        }, plan -> {
+            dismissProgressDialog();
+            confirmStack(plan);
+        }, error -> dismissProgressDialog());
+    }
+
+    private void confirmStack(@NonNull PullStacks.Plan plan) {
+        ScreenDialog.Builder dialog = new ScreenDialog.Builder(this);
+        dialog.setTitle(plan.stack == 0 ? R.string.pull_stack_create : R.string.pull_stack_add);
+        if (!plan.possible()) {
+            dialog.setMessage(getString(stackNumber() > 0 ? R.string.pull_stack_nothing_above
+                    : R.string.pull_stack_nothing, Json.str(pull, "head.ref")))
+                    .setPositiveButton(R.string.ok, null).show();
+            return;
+        }
+        List<Integer> numbers = new ArrayList<>();
+        StringBuilder rows = new StringBuilder();
+        for (PullStacks.Entry e : plan.entries) {
+            numbers.add(e.number);
+            // top first, like the stack box
+            rows.insert(0, "#" + e.number + "  " + e.title + "\n");
+        }
+        String text = getString(plan.stack == 0 ? R.string.pull_stack_create_message
+                : R.string.pull_stack_add_message) + "\n\n" + rows.toString().trim();
+        Map<String, Object> body = new HashMap<>();
+        body.put("pull_requests", numbers);
+        dialog.setMessage(text)
+                .setPositiveButton(plan.stack == 0 ? R.string.pull_stack_create : R.string.pull_stack_add,
+                        (d, w) -> run(() -> {
+                            GitHubApi.call(plan.stack == 0 ? pulls().createStack(owner, repo, body)
+                                    : pulls().addToStack(owner, repo, plan.stack, body));
+                            return Boolean.TRUE;
+                        }, getString(plan.stack == 0 ? R.string.pull_stack_created : R.string.pull_stack_added)))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void dissolveStack() {
+        int stackNumber = stackNumber();
+        new ScreenDialog.Builder(this)
+                .setTitle(R.string.pull_stack_dissolve)
+                .setMessage(R.string.pull_stack_dissolve_message)
+                .setPositiveButton(R.string.pull_stack_dissolve, (d, w) -> run(() -> {
+                    GitHubApi.call(pulls().unstack(owner, repo, stackNumber));
+                    return Boolean.TRUE;
+                }, getString(R.string.pull_stack_dissolved)))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
     private void toggleClosed() {
         boolean reopen = isClosed();
         Runnable change = () -> {
@@ -1135,18 +1288,7 @@ public class PullRequestActivity extends BaseActivity {
     /** A GraphQL mutation with $id = this pull request; GraphQL errors (HTTP 200) are thrown. */
     @Nullable
     private JsonObject mutate(@NonNull String mutation) throws java.io.IOException {
-        Map<String, Object> variables = new HashMap<>();
-        variables.put("id", Json.str(pull, "node_id"));
-        Map<String, Object> data = new HashMap<>();
-        data.put("query", mutation);
-        data.put("variables", variables);
-        JsonObject answer = GitHubApi.call(pulls().graphql(data));
-        if (answer != null && answer.has("errors") && answer.get("errors").isJsonArray()
-                && answer.getAsJsonArray("errors").size() > 0) {
-            throw new GitHubApi.ApiException(422,
-                    Json.str(answer.getAsJsonArray("errors").get(0).getAsJsonObject(), "message"));
-        }
-        return answer;
+        return GraphQl.run(mutation, GraphQl.vars("id", Json.str(pull, "node_id")));
     }
 
     /**
@@ -1313,7 +1455,9 @@ public class PullRequestActivity extends BaseActivity {
         menu.add(0, 4, 3, R.string.copy_url);
         menu.add(0, 5, 4, R.string.open_in_browser);
         menu.add(0, 6, 5, R.string.review_discard);
-        menu.add(0, 7, 6, R.string.pull_archive);
+        menu.add(0, 8, 6, R.string.pull_stack_create);
+        menu.add(0, 9, 7, R.string.pull_stack_dissolve);
+        menu.add(0, 7, 8, R.string.pull_archive);
         return true;
     }
 
@@ -1323,6 +1467,14 @@ public class PullRequestActivity extends BaseActivity {
         if (edit != null) edit.setVisible(pull != null && (canWrite() || isAuthor()));
         MenuItem discard = menu.findItem(6);
         if (discard != null) discard.setVisible(ReviewDrafts.count(this, owner, repo, number) > 0);
+        MenuItem grow = menu.findItem(8);
+        MenuItem dissolve = menu.findItem(9);
+        boolean stackable = pull != null && canWrite() && !isClosed();
+        if (grow != null) {
+            grow.setVisible(stackable && isOwnHeadBranch(pull));
+            grow.setTitle(stackNumber() > 0 ? R.string.pull_stack_add : R.string.pull_stack_create);
+        }
+        if (dissolve != null) dissolve.setVisible(stackable && stackNumber() > 0);
         MenuItem archive = menu.findItem(7);
         if (archive != null) {
             // GitHub refuses to archive a merged pull request ("Cannot archive a merged pull request")
@@ -1363,6 +1515,12 @@ public class PullRequestActivity extends BaseActivity {
             case 7:
                 if (pull != null) toggleArchived();
                 return true;
+            case 8:
+                if (pull != null) growStack();
+                return true;
+            case 9:
+                if (pull != null) dissolveStack();
+                return true;
         }
         return super.onOptionsItemSelected(item);
     }
@@ -1399,6 +1557,8 @@ public class PullRequestActivity extends BaseActivity {
         mergeStatus = root.findViewById(R.id.merge_status);
         mergeBn = root.findViewById(R.id.merge_bn);
         readyBn = root.findViewById(R.id.ready_bn);
+        autoMergeBn = root.findViewById(R.id.auto_merge_bn);
+        autoMergeBn.setOnClickListener(v -> toggleAutoMerge());
         deleteBranchBn = root.findViewById(R.id.delete_branch_bn);
         closeBn = root.findViewById(R.id.close_bn);
         commitsList = root.findViewById(R.id.commits_list);

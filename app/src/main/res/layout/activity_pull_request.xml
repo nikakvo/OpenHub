@@ -172,6 +172,13 @@
                         android:layout_marginTop="@dimen/spacing_small"
                         android:text="@string/pull_merge"/>
                     <Button
+                        android:id="@+id/auto_merge_bn"
+                        style="@style/OpenHubButton.Tonal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/pull_auto_merge_enable"
+                        android:visibility="gone"/>
+                    <Button
                         android:id="@+id/ready_bn"
                         style="@style/OpenHubButton.Tonal"
                         android:layout_width="match_parent"

@@ -150,6 +150,30 @@
     <string name="pull_merge_pending">GitHub is still merging. Pull down in a moment to see the result.</string>
     <string name="pull_merge_earlier">A merge was already requested for this pull request; that one was followed.</string>
     <string name="pull_merged_stack_toast">%1$d pull requests merged</string>
+    <!-- Making and dissolving stacks, auto-merge (3.20.0) -->
+    <string name="pull_stack_create">Create stack</string>
+    <string name="pull_stack_create_message">These pull requests build on each other and become one stack, the first one on top:</string>
+    <string name="pull_stack_created">Stack created</string>
+    <string name="pull_stack_add">Add to stack</string>
+    <string name="pull_stack_add_message">Goes on top of the stack:</string>
+    <string name="pull_stack_added">Added to the stack</string>
+    <string name="pull_stack_nothing">No other open pull request builds on %1$s, and this one does not build on the branch of another. A stack needs a pull request whose base is the branch of the one below it: open one into %1$s first.</string>
+    <string name="pull_stack_nothing_above">No open pull request builds on the top of this stack.</string>
+    <string name="pull_stack_dissolve">Dissolve stack</string>
+    <string name="pull_stack_dissolve_message">All pull requests of the stack that are not merged leave it. They stay open and keep their branches; only the stack is gone.</string>
+    <string name="pull_stack_dissolved">Stack dissolved</string>
+    <string name="pull_auto_merge_enable">Enable auto-merge</string>
+    <string name="pull_auto_merge_enabled">Auto-merge is on</string>
+    <string name="pull_auto_merge_disable">Disable auto-merge</string>
+    <string name="pull_auto_merge_disabled">Auto-merge is off</string>
+    <string name="pull_auto_merge_on">Auto-merge (%1$s) is on: GitHub merges by itself once the requirements are met.</string>
+    <string name="pull_auto_merge_on_by">Auto-merge (%1$s) was turned on by %2$s: GitHub merges by itself once the requirements are met.</string>
+    <string name="pull_auto_merge_from">It covers the stack up to #%1$d.</string>
+    <string name="pull_auto_merge_header">GitHub merges this pull request by itself as soon as the requirements of the base branch are met.</string>
+    <string name="pull_auto_merge_stack_title">Auto-merge %1$d stacked pull requests</string>
+    <string name="pull_auto_merge_stack_header">GitHub merges %1$s into %2$s by itself, bottom first, once their requirements are met. GitHub writes the commit messages.</string>
+    <string name="pull_auto_merge_disable_message">The pull request stays open until somebody merges it.</string>
+    <string name="pull_auto_merge_disable_stack">Auto-merge goes off for every pull request of the stack it covers.</string>
     <!-- Archived pull requests (3.12.0) -->
     <string name="pulls_archived">Archived</string>
     <string name="pulls_none_archived">No archived pull requests</string>
