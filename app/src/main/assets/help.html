@@ -85,7 +85,7 @@
   .flow b { color: var(--acc); font-weight: normal; } .flow .g { color: var(--green); } .flow .p { color: var(--purple); }
   .steps { counter-reset: s; list-style: none; margin-left: 0 !important; }
   .steps li { counter-increment: s; position: relative; padding-left: 34px; margin-bottom: 9px; }
-  .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 11px; background: var(--acc); color: var(--bg); font-size: 12px; font-weight: 700; text-align: center; line-height: 22px; }
+  .steps li::before { content: counter(s); width: 22px; height: 22px; margin: 0 12px 0 -34px; vertical-align: middle; border-radius: 11px; background: var(--acc); color: var(--bg); font-size: 12px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
   .top { position: fixed; right: 16px; bottom: 18px; width: 44px; height: 44px; border-radius: 22px; background: var(--acc); color: var(--bg); align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.4); display: none; }
   .footer { text-align: center; padding: 26px 16px 8px; font-size: 11px; font-family: var(--mono); color: var(--dim); }
   .hidden { display: none !important; }
@@ -954,6 +954,8 @@
     var wide = root.clientWidth > 0 && root.scrollWidth > root.clientWidth;
     document.querySelectorAll('.tw').forEach(function (t) { if (t.scrollWidth > t.clientWidth + 1) wide = true; });
     root.classList.toggle('big', wide);
+    // a jump stops below the search field, however high the font makes it
+    root.style.scrollPaddingTop = (document.querySelector('.search').offsetHeight + 8) + 'px';
   }
   fitColumns();
   window.addEventListener('load', fitColumns);
