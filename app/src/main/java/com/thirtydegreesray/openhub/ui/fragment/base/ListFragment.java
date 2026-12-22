@@ -272,6 +272,11 @@ public abstract class ListFragment <P extends IBaseContract.Presenter, A extends
         curPage = 1;
     }
 
+    /** The list was rebuilt with the rows of this many pages. */
+    protected void restorePages(int pages) {
+        curPage = pages;
+    }
+
     /** The page asked for last did not come: the next scroll to the end asks for it again. */
     protected void pageFailed() {
         if (curPage > 1) curPage--;

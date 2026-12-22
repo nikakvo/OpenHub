@@ -14,6 +14,8 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import com.thirtydegreesray.openhub.ui.widget.LoadFailed;
+import com.thirtydegreesray.openhub.ui.widget.HeaderBelowToolbar;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
@@ -139,7 +141,7 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         // the header's own title only shows once it is collapsed into the toolbar
         if (toolbarLayout != null) toolbarLayout.setExpandedTitleColor(android.graphics.Color.TRANSPARENT);
         profileName.setText(mPresenter.getLoginId());
-        keepHeaderBelowToolbar();
+        HeaderBelowToolbar.keep(toolbarLayout, toolbar, findViewById(R.id.profile_header_info));
         setUserAvatar();
     }
 
@@ -148,9 +150,6 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         int itemId = item.getItemId();
         if (itemId == R.id.action_follow) {
             mPresenter.followUser(!mPresenter.isFollowing());
-            invalidateOptionsMenu();
-            showSuccessToast(mPresenter.isFollowing() ?
-                    getString(R.string.followed) : getString(R.string.unfollowed));
         } else if (itemId == R.id.action_bookmark) {
             mPresenter.bookmark(!mPresenter.isBookmarked());
             invalidateOptionsMenu();
@@ -166,25 +165,15 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         return super.onOptionsItemSelected(item);
     }
 
-    /** The header block starts a small gap below the toolbar (status bar height varies). */
-    private void keepHeaderBelowToolbar() {
-        final View headerInfo = findViewById(R.id.profile_header_info);
-        if (toolbar == null || toolbarLayout == null || headerInfo == null) return;
-        final int gap = getResources().getDimensionPixelSize(R.dimen.spacing_small);
-        toolbarLayout.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            androidx.core.view.WindowInsetsCompat insets =
-                    androidx.core.view.ViewCompat.getRootWindowInsets(v);
-            int statusTop = insets == null ? 0 : insets.getInsets(
-                    androidx.core.view.WindowInsetsCompat.Type.systemBars()
-                            | androidx.core.view.WindowInsetsCompat.Type.displayCutout()).top;
-            int top = statusTop + toolbar.getHeight() + gap;
-            android.view.ViewGroup.MarginLayoutParams lp =
-                    (android.view.ViewGroup.MarginLayoutParams) headerInfo.getLayoutParams();
-            if (toolbar.getHeight() > 0 && lp.topMargin != top) {
-                lp.topMargin = top;
-                headerInfo.setLayoutParams(lp);
-            }
-        });
+    @Override
+    public void showLoadFailed(@NonNull String reason) {
+        LoadFailed.show(this, reason, () -> mPresenter.retry());
+    }
+
+    @Override
+    public void showFollowChanged(boolean following) {
+        invalidateOptionsMenu();
+        showSuccessToast(getString(following ? R.string.followed : R.string.unfollowed));
     }
 
     @Override

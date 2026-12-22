@@ -50,22 +50,29 @@ public class FragmentPagerModel {
     }
 
     public static List<FragmentPagerModel> createRepoPagerList(@NonNull Context context
-            , @NonNull final Repository repository, @NonNull ArrayList<Fragment> fragments) {
+            , @NonNull final Repository repository, @NonNull String branch
+            , @NonNull ArrayList<Fragment> fragments) {
 
         return setPagerFragmentFlag(Arrays.asList(
                 new FragmentPagerModel(context.getString(R.string.info),
-                        getFragment(fragments, 0, () -> RepoInfoFragment.create(repository))),
+                        getFragment(fragments, 0, () -> atBranch(RepoInfoFragment.create(repository), branch))),
                 new FragmentPagerModel(context.getString(R.string.files),
-                        getFragment(fragments, 1, () -> RepoFilesFragment.create(repository))),
+                        getFragment(fragments, 1, () -> atBranch(RepoFilesFragment.create(repository), branch))),
                 new FragmentPagerModel(context.getString(R.string.commits),
                         getFragment(fragments, 2,
                                 () -> CommitsFragment.createForRepo(repository.getOwner().getLogin(),
-                                repository.getName(), repository.getDefaultBranch()))),
+                                repository.getName(), branch))),
                 new FragmentPagerModel(context.getString(R.string.activity),
                         getFragment(fragments, 3,
                                 () -> ActivityFragment.create(ActivityFragment.ActivityType.Repository,
                                 repository.getOwner().getLogin(), repository.getName())))
         ));
+    }
+
+    @NonNull
+    private static Fragment atBranch(@NonNull Fragment page, @NonNull String branch) {
+        page.requireArguments().putString("curBranch", branch);
+        return page;
     }
 
     public static List<FragmentPagerModel> createProfilePagerList(Context context, final User user

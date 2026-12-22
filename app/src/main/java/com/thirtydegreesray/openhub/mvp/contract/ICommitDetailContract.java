@@ -2,6 +2,7 @@
 
 package com.thirtydegreesray.openhub.mvp.contract;
 
+import androidx.annotation.NonNull;
 import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.RepoCommit;
 import com.thirtydegreesray.openhub.mvp.model.RepoCommitExt;
@@ -16,6 +17,8 @@ public interface ICommitDetailContract {
         void showCommit(RepoCommit commit);
         void showCommitInfo(RepoCommitExt commitExt);
         void showUserAvatar(String userAvatarUrl);
+        /** The first load failed: the reason and a button to try again instead of an empty screen. */
+        void showLoadFailed(@NonNull String reason);
     }
 
     interface Presenter extends IBaseContract.Presenter<ICommitDetailContract.View>{

@@ -5,6 +5,8 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import com.thirtydegreesray.openhub.ui.widget.LoadFailed;
+import com.thirtydegreesray.openhub.ui.widget.HeaderBelowToolbar;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.ReleaseWatcher;
 import com.thirtydegreesray.openhub.util.RepoChanges;
@@ -16,7 +18,6 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -176,31 +177,7 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
         // ...and not a second time in the toolbar above it
         if (getSupportActionBar() != null) getSupportActionBar().setDisplayShowTitleEnabled(false);
         repoName.setText(mPresenter.getRepoName());
-        keepHeaderBelowToolbar();
-    }
-
-    /**
-     * The name, description and info start right below the toolbar, whatever the status bar
-     * height. The toolbar's own position cannot be used: the header moves it below the
-     * status bar only after it has been laid out.
-     */
-    private void keepHeaderBelowToolbar() {
-        final View headerInfo = findViewById(R.id.repo_header_info);
-        if (toolbar == null || toolbarLayout == null || headerInfo == null) return;
-        final int gap = getResources().getDimensionPixelSize(R.dimen.spacing_small);
-        toolbarLayout.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            androidx.core.view.WindowInsetsCompat insets =
-                    androidx.core.view.ViewCompat.getRootWindowInsets(v);
-            int statusTop = insets == null ? 0 : insets.getInsets(
-                    androidx.core.view.WindowInsetsCompat.Type.systemBars()
-                            | androidx.core.view.WindowInsetsCompat.Type.displayCutout()).top;
-            int top = statusTop + toolbar.getHeight() + gap;
-            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) headerInfo.getLayoutParams();
-            if (toolbar.getHeight() > 0 && lp.topMargin != top) {
-                lp.topMargin = top;
-                headerInfo.setLayoutParams(lp);
-            }
-        });
+        HeaderBelowToolbar.keep(toolbarLayout, toolbar, findViewById(R.id.repo_header_info));
     }
 
     /** In the Matrix bar: the repository name (the header's title is turned off). */
@@ -341,6 +318,16 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
     }
 
     @Override
+    public void showLoadFailed(@NonNull String reason) {
+        LoadFailed.show(this, reason, () -> mPresenter.retry());
+    }
+
+    @Override
+    public void showBranch(@NonNull Branch branch) {
+        noticeBranchChanged(branch);
+    }
+
+    @Override
     public void showRepoNotFound() {
         String owner = getIntent().getStringExtra("owner");
         String name = getIntent().getStringExtra("repoName");
@@ -370,7 +357,7 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
 
         if (pagerAdapter.getCount() == 0) {
             pagerAdapter.setPagerList(FragmentPagerModel
-                    .createRepoPagerList(getActivity(), repo, getFragments()));
+                    .createRepoPagerList(getActivity(), repo, mPresenter.getCurBranchName(), getFragments()));
             tabLayout.setVisibility(View.VISIBLE);
             setupPager();
             showFirstPager();
@@ -428,7 +415,6 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
             @Override
             public void onItemClick(int position, @NonNull View view) {
                 Branch branch = list.get(position);
-                mPresenter.getRepository().setDefaultBranch(branch.getName());
                 mPresenter.setCurBranch(branch);
                 noticeBranchChanged(branch);
                 alertDialog.dismiss();

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A screen whose first load failed (LoadFailed); looks like an empty list (fragment_list). -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/load_failed"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="@dimen/spacing_large"
+    app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:importantForAccessibility="no"
+        android:tint="?android:textColorSecondary"
+        app:srcCompat="@drawable/ic_cloud_off"/>
+
+    <TextView
+        android:id="@+id/load_failed_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textColor="?android:textColorSecondary"
+        android:textSize="@dimen/text_small"/>
+
+    <Button
+        android:id="@+id/load_failed_retry"
+        style="@style/OpenHubButton.Tonal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_small"
+        android:text="@string/tap_to_retry"
+        android:textSize="@dimen/text_normal"/>
+</LinearLayout>

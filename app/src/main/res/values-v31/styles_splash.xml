@@ -4,18 +4,18 @@
          SplashActivity keeps it until the app is ready, so there is one start screen instead
          of two. -->
     <style name="SplashTheme" parent="BaseSplashTheme">
-        <item name="android:windowSplashScreenBackground">@color/logo_background</item>
+        <item name="android:windowSplashScreenBackground">@color/icon_matrix_background</item>
     </style>
 
     <!-- The start screen with an icon chosen in Settings (App icon): some phones (HyperOS)
          always take the first one from the manifest. AppIcons.showOnStartScreen sets them.
          The background is the one of the icon, or the icon stands in a dark square. -->
     <style name="StartScreenMatrix" parent="SplashTheme">
-        <item name="android:windowSplashScreenBackground">@color/icon_matrix_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@mipmap/logo_matrix</item>
     </style>
 
     <style name="StartScreenClassic" parent="SplashTheme">
+        <item name="android:windowSplashScreenBackground">@color/logo_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@mipmap/logo</item>
     </style>
 

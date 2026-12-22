@@ -22,6 +22,7 @@ import java.util.UUID;
 
 import javax.inject.Inject;
 
+import okhttp3.ResponseBody;
 import retrofit2.Response;
 import io.reactivex.rxjava3.core.Observable;
 
@@ -72,6 +73,12 @@ public class ProfilePresenter extends BasePresenter<IProfileContract.View>
         if (isTransitionComplete) getProfileInfo(false);
     }
 
+    @Override
+    public void retry() {
+        getProfileInfo();
+        checkFollowingStatus();
+    }
+
     private void getProfileInfo(){
         getProfileInfo(true);
     }
@@ -81,7 +88,8 @@ public class ProfilePresenter extends BasePresenter<IProfileContract.View>
         HttpObserver<User> httpObserver = new HttpObserver<User>() {
             @Override
             public void onError(Throwable error) {
-                mView.showErrorToast(getErrorTip(error));
+                if (user == null) mView.showLoadFailed(getErrorTip(error));
+                else mView.showErrorToast(getErrorTip(error));
                 mView.hideLoading();
             }
 
@@ -144,9 +152,21 @@ public class ProfilePresenter extends BasePresenter<IProfileContract.View>
 
     @Override
     public void followUser(boolean follow) {
-        following = follow;
-        executeSimpleRequest(follow ?
-                getUserService().followUser(loginId) : getUserService().unfollowUser(loginId));
+        // it changes only when GitHub has answered (no state the server did not confirm)
+        HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                if (mView != null) mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                following = follow;
+                if (mView != null) mView.showFollowChanged(follow);
+            }
+        };
+        generalRxHttpExecute(forceNetWork -> follow ? getUserService().followUser(loginId)
+                : getUserService().unfollowUser(loginId), httpObserver);
     }
 
     @Override

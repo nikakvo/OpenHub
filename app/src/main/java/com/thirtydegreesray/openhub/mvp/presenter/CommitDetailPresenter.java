@@ -73,7 +73,8 @@ public class CommitDetailPresenter extends BasePresenter<ICommitDetailContract.V
             @Override
             public void onError(Throwable error) {
                 mView.hideLoading();
-                mView.showErrorToast(getErrorTip(error));
+                if (commitExt == null) mView.showLoadFailed(getErrorTip(error));
+                else mView.showErrorToast(getErrorTip(error));
             }
 
             @Override

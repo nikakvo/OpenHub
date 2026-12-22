@@ -5,6 +5,8 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
@@ -49,10 +51,20 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
 
     /** What GitHub has sent so far; null before the first answer. */
     @Nullable private ArrayList<T> items;
+    /** The last page that came. */
+    private int lastPage = 1;
+    /** False while the first page is asked for: its rows are not GitHub's answer of now yet. */
+    private boolean settled;
     /** The first load was started (a page of a pager waits until it is shown). */
     private boolean started;
     @Nullable private Disposable loading;
     private final CompositeDisposable actions = new CompositeDisposable();
+
+    /** Rows and pages outlive a rotation, so the list stays where it was. */
+    public static final class Kept extends ViewModel {
+        @Nullable private ArrayList<?> items;
+        private int lastPage;
+    }
 
     @NonNull
     protected abstract A createAdapter();
@@ -90,6 +102,28 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
         super.onCreate(savedInstanceState);
         // the arguments were read last: what this screen had changed wins over them
         DataAutoAccess.getData(this, savedInstanceState);
+        restoreRows();
+    }
+
+    @SuppressWarnings("unchecked") // the same screen kept them
+    private void restoreRows() {
+        Kept kept = new ViewModelProvider(this).get(Kept.class);
+        if (kept.items == null) return;
+        items = (ArrayList<T>) kept.items;
+        lastPage = kept.lastPage;
+        kept.items = null;
+        settled = true;
+        started = true;
+        restorePages(lastPage);
+        adapter.setData(items);
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        Kept kept = new ViewModelProvider(this).get(Kept.class);
+        kept.items = settled ? items : null;
+        kept.lastPage = lastPage;
     }
 
     @Override
@@ -124,6 +158,7 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
     /** What is listed has changed (another branch, another search): load it from the start. */
     protected void restart() {
         started = false;
+        settled = false; // the old rows must not come back after a rotation
         loadWhenShown();
     }
 
@@ -141,12 +176,13 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
     private void load(int page, boolean reload) {
         if (loading != null) loading.dispose();
         showLoading();
+        if (page == 1) settled = false;
         boolean cacheFirst = page == 1 && !reload && PrefUtils.isCacheFirstEnable();
         loading = Observable.<ArrayList<T>>create(emitter -> fetch(emitter, page, cacheFirst))
                 .subscribeOn(Schedulers.io())
                 // true: the kept rows are shown before a failure that comes right behind them
                 .observeOn(AndroidSchedulers.mainThread(), true)
-                .subscribe(rows -> show(page, rows), error -> failed(page, error));
+                .subscribe(rows -> show(page, rows), error -> failed(page, error), () -> settled = true);
     }
 
     /** In the background: a kept first page at once, then GitHub's answer of now. */
@@ -201,12 +237,14 @@ public abstract class PagedListFragment<T, A extends BaseAdapter<?, T>>
         }
         if (page == 1 || items == null) items = new ArrayList<>(rows);
         else items.addAll(rows);
+        lastPage = page;
         adapter.setData(items);
         postNotifyDataSetChanged();
     }
 
     private void failed(int page, @NonNull Throwable error) {
         hideLoading();
+        settled = true;
         if (page > 1) pageFailed();
         if (items != null && !items.isEmpty()) showErrorToast(ErrorTexts.of(error));
         else showFailure(error);

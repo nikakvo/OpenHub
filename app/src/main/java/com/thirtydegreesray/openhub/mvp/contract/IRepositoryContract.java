@@ -1,5 +1,6 @@
 package com.thirtydegreesray.openhub.mvp.contract;
 
+import androidx.annotation.NonNull;
 import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.Branch;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
@@ -14,6 +15,10 @@ public interface IRepositoryContract {
 
     interface View extends IBaseContract.View{
         void showRepo(Repository repo);
+        /** The first load failed: the reason and a button to try again instead of an empty screen. */
+        void showLoadFailed(@NonNull String reason);
+        /** The tabs show this branch from now on. */
+        void showBranch(@NonNull Branch branch);
         void showBranchesAndTags(ArrayList<Branch> list, Branch curBranch);
         void invalidateOptionsMenu();
 
@@ -35,5 +40,6 @@ public interface IRepositoryContract {
 
         /** Loads the repository again from GitHub (after a commit on another screen). */
         void refreshRepository();
+        void retry();
     }
 }

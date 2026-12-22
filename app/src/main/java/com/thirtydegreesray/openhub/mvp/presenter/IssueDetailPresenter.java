@@ -83,7 +83,8 @@ public class IssueDetailPresenter extends BasePresenter<IIssueDetailContract.Vie
                     mView.openAsDiscussion(user, repo, issueNumber);
                     return;
                 }
-                mView.showErrorToast(getErrorTip(error));
+                if (issue == null) mView.showLoadFailed(getErrorTip(error));
+                else mView.showErrorToast(getErrorTip(error));
                 mView.hideLoading();
             }
 
@@ -101,6 +102,11 @@ public class IssueDetailPresenter extends BasePresenter<IIssueDetailContract.Vie
             }
         }, httpObserver, readCacheFirst);
         mView.showLoading();
+    }
+
+    @Override
+    public void retry() {
+        loadIssueInfo();
     }
 
     private void initIssueInfo(){

@@ -68,7 +68,8 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
         if (repository != null) {
             owner = repository.getOwner().getLogin();
             repoName = repository.getName();
-            initCurBranch();
+            // rebuilt after a rotation: the chosen branch stays
+            if (curBranch == null) useBranch(repository.getDefaultBranch());
             mView.showRepo(repository);
             getRepoInfo(false);
             checkStatus();
@@ -206,6 +207,11 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
         if (repository != null) getRepoInfo(false, false);
     }
 
+    @Override
+    public void retry() {
+        getRepoInfo(true);
+    }
+
     private void getRepoInfo(final boolean isShowLoading) {
         getRepoInfo(isShowLoading, true);
     }
@@ -222,15 +228,22 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
                             mView.showRepoNotFound();
                             return;
                         }
-                        mView.showErrorToast(getErrorTip(error));
+                        if (repository == null) mView.showLoadFailed(getErrorTip(error));
+                        else mView.showErrorToast(getErrorTip(error));
                     }
 
                     @Override
                     public void onSuccess(HttpResponse<Repository> response) {
                         if (isShowLoading) mView.hideLoading();
+                        String oldDefault = repository == null ? null : repository.getDefaultBranch();
                         repository = response.body();
-                        initCurBranch();
+                        String branch = repository.getDefaultBranch();
+                        // the default branch became another one while it was on the screen
+                        boolean moved = curBranch != null && curBranch.getName().equals(oldDefault)
+                                && !branch.equals(oldDefault);
+                        if (curBranch == null || moved) useBranch(branch);
                         mView.showRepo(repository);
+                        if (moved) mView.showBranch(curBranch);
                         checkStatus();
                         saveTrace();
                     }
@@ -277,10 +290,6 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
         );
     }
 
-    private void initCurBranch(){
-        useBranch(repository.getDefaultBranch());
-    }
-
     /** The branch shown (and downloaded as source) from now on. */
     public Branch useBranch(@NonNull String name){
         curBranch = new Branch(name);
@@ -307,6 +316,11 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
 
     public boolean isWatched() {
         return watched;
+    }
+
+    @NonNull
+    public String getCurBranchName() {
+        return curBranch.getName();
     }
 
     public String getZipSourceUrl(){

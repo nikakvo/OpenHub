@@ -12,7 +12,6 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import androidx.core.app.ActivityOptionsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.core.util.Pair;
-import androidx.appcompat.app.AlertDialog;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -20,6 +19,8 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import com.thirtydegreesray.openhub.ui.widget.LoadFailed;
+import com.thirtydegreesray.openhub.ui.widget.HeaderBelowToolbar;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
@@ -129,6 +130,7 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
         if (subIssuesBox == null) subIssuesBox = new SubIssuesBox(this, this);
         setToolbarBackEnable();
         setToolbarTitle(getString(R.string.issue));
+        HeaderBelowToolbar.keep(toolbarLayout, toolbar, findViewById(R.id.issue_header_info));
         commentBn.setVisibility(View.GONE);
     }
 
@@ -178,6 +180,11 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
     public void openAsDiscussion(@NonNull String owner, @NonNull String repo, int number) {
         startActivity(DiscussionActivity.createIntent(this, owner, repo, number));
         finish();
+    }
+
+    @Override
+    public void showLoadFailed(@NonNull String reason) {
+        LoadFailed.show(this, reason, () -> mPresenter.retry());
     }
 
     @Override

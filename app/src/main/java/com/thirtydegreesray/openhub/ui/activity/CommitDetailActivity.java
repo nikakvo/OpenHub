@@ -15,6 +15,8 @@ import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import com.thirtydegreesray.openhub.ui.widget.LoadFailed;
+import com.thirtydegreesray.openhub.ui.widget.HeaderBelowToolbar;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.common.GlideApp;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
@@ -106,6 +108,7 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
         super.initView(savedInstanceState);
         setToolbarBackEnable();
         setToolbarTitle(getString(R.string.commit));
+        HeaderBelowToolbar.keep(toolbarLayout, toolbar, findViewById(R.id.commit_header_info));
         commentBn.setVisibility(View.GONE);
     }
 
@@ -159,6 +162,11 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
         if (fragment instanceof CommitFilesFragment) {
             commitFilesFragment = (CommitFilesFragment) fragment;
         }
+    }
+
+    @Override
+    public void showLoadFailed(@NonNull String reason) {
+        LoadFailed.show(this, reason, () -> mPresenter.loadCommitInfo());
     }
 
     @Override
