@@ -86,6 +86,13 @@
     <string name="new_pull_same_branch">Choose two different branches</string>
     <string name="new_pull_comparing">Comparing…</string>
     <string name="new_pull_nothing">%2$s has no commits that are not in %1$s: nothing to compare</string>
+    <string name="new_pull_nothing_fork">%2$s has no commits that are not in %1$s. Choose the branch with your changes under Compare, or change files in your fork first.</string>
+    <string name="new_pull_which_fork">Your changes are in</string>
+    <string name="new_pull_need_fork">You need a fork</string>
+    <string name="new_pull_need_fork_text">You cannot change %1$s itself. Make your own copy of it (a fork), change the files there, then come back here and tap + again.</string>
+    <string name="new_pull_archived">%1$s is archived: it takes no new pull requests</string>
+    <string name="new_pull_off">Pull requests are turned off in %1$s</string>
+    <string name="new_pull_collaborators">Only collaborators can open pull requests in %1$s</string>
     <plurals name="new_pull_compare">
         <item quantity="one">%1$d commit, %2$s. Able to create the pull request.</item>
         <item quantity="other">%1$d commits, %2$s. Able to create the pull request.</item>

@@ -21,22 +21,31 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.PullService;
+import com.thirtydegreesray.openhub.http.RepoService;
+import com.thirtydegreesray.openhub.http.RepoSettingsService;
+import com.thirtydegreesray.openhub.mvp.model.User;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
+import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
+import com.thirtydegreesray.openhub.util.AccountChanges;
 import com.thirtydegreesray.openhub.util.ArchivedPulls;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.Json;
+import com.thirtydegreesray.openhub.util.MyForks;
 import com.thirtydegreesray.openhub.util.PullChanges;
 import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -51,22 +60,20 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 public class PullRequestsActivity extends BaseActivity {
 
     @NonNull
-    public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo,
-                                      boolean canCreate) {
-        return createIntent(context, owner, repo, canCreate, false);
+    public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo) {
+        return createIntent(context, owner, repo, false);
     }
 
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo,
-                                      boolean canCreate, boolean canTriage) {
+                                      boolean canTriage) {
         return new Intent(context, PullRequestsActivity.class).putExtras(BundleHelper.builder()
-                .put("owner", owner).put("repo", repo).put("canCreate", canCreate)
+                .put("owner", owner).put("repo", repo)
                 .put("canTriage", canTriage).build());
     }
 
     @AutoAccess String owner;
     @AutoAccess String repo;
-    @AutoAccess boolean canCreate;
     @AutoAccess boolean showClosed;
     @AutoAccess boolean canTriage;
     @AutoAccess boolean showArchived;
@@ -81,6 +88,8 @@ public class PullRequestsActivity extends BaseActivity {
     private FloatingActionButton newPullBn;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
+    /** Runs on while the list is loaded again. */
+    private final CompositeDisposable actions = new CompositeDisposable();
     private ColorStateList tabNormalColor;
     private int page;
     private long loadedStamp;
@@ -98,7 +107,7 @@ public class PullRequestsActivity extends BaseActivity {
         setToolbarBackEnable();
         setToolbarTitle(getString(R.string.pulls_title), owner + "/" + repo);
         tabNormalColor = tabOpen.getTextColors();
-        if (canCreate) newPullBn.show();
+        newPullBn.show();
         tabArchived.setVisibility(canTriage ? View.VISIBLE : View.GONE);
         updateTabs();
         PullRefresh.wrap(findViewById(R.id.pulls_scroll), this::reload).follow(loader);
@@ -114,6 +123,7 @@ public class PullRequestsActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         disposables.clear();
+        actions.clear();
         super.onDestroy();
     }
 
@@ -198,6 +208,88 @@ public class PullRequestsActivity extends BaseActivity {
                 }));
     }
 
+    // ---- new pull request
+
+    /**
+     * Who can push starts from a branch of this repository, everybody else from his fork of it,
+     * like on github.com. GitHub is asked at the tap, so the answer is the one of now.
+     */
+    private void newPull() {
+        User me = AppData.INSTANCE.getLoggedUser();
+        if (me == null) return;
+        newPullBn.setEnabled(false);
+        loader.setVisibility(View.VISIBLE);
+        actions.add(Single.fromCallable(() -> {
+                    JsonObject here = GitHubApi.call(GitHubApi.service(RepoSettingsService.class).getRepo(owner, repo));
+                    boolean push = Json.bool(here, "permissions.push") || Json.bool(here, "permissions.admin");
+                    int no = Json.bool(here, "archived") ? R.string.new_pull_archived
+                            : here.has("has_pull_requests") && !Json.bool(here, "has_pull_requests")
+                            ? R.string.new_pull_off
+                            : !push && "collaborators_only".equals(Json.str(here, "pull_request_creation_policy"))
+                            ? R.string.new_pull_collaborators : 0;
+                    return new Object[]{no, push || no != 0 ? Collections.singletonList(owner + "/" + repo)
+                            : MyForks.of(owner, repo, me.getLogin())};
+                })
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(result -> {
+                    newPullDone();
+                    //noinspection unchecked
+                    List<String> from = (List<String>) result[1];
+                    if ((int) result[0] != 0) showInfoToast(getString((int) result[0], owner + "/" + repo));
+                    else if (from.isEmpty()) offerFork();
+                    else if (from.size() == 1) openNewPull(from.get(0));
+                    else chooseFork(from);
+                }, error -> {
+                    newPullDone();
+                    showErrorToast(ErrorTexts.of(error));
+                }));
+    }
+
+    private void newPullDone() {
+        newPullBn.setEnabled(true);
+        loader.setVisibility(View.GONE);
+    }
+
+    private void openNewPull(@NonNull String fullName) {
+        String[] from = fullName.split("/", 2);
+        startActivity(NewPullRequestActivity.createIntent(this, from[0], from[1]));
+    }
+
+    private void chooseFork(@NonNull List<String> forks) {
+        new ScreenDialog.Builder(this)
+                .setTitle(R.string.new_pull_which_fork)
+                .setItems(forks.toArray(new String[0]), (dialog, which) -> openNewPull(forks.get(which)))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void offerFork() {
+        new ScreenDialog.Builder(this)
+                .setTitle(R.string.new_pull_need_fork)
+                .setMessage(getString(R.string.new_pull_need_fork_text, owner + "/" + repo))
+                .setPositiveButton(R.string.fork, (dialog, which) -> fork())
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void fork() {
+        showProgressDialog(getString(R.string.please_wait));
+        actions.add(Single.fromCallable(() -> GitHubApi.call(GitHubApi.service(RepoService.class)
+                        .createFork(owner, repo)))
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(fork -> {
+                    dismissProgressDialog();
+                    AccountChanges.markRepos();
+                    showSuccessToast(getString(R.string.forked));
+                    RepositoryActivity.show(this, fork);
+                }, error -> {
+                    dismissProgressDialog();
+                    showErrorToast(ErrorTexts.of(error));
+                }));
+    }
+
     @NonNull
     private View row(@NonNull JsonObject pull) {
         View row = LayoutInflater.from(this).inflate(R.layout.layout_item_pull, list, false);
@@ -263,6 +355,6 @@ public class PullRequestsActivity extends BaseActivity {
         tabClosed.setOnClickListener(v -> selectTab(true, false));
         tabArchived.setOnClickListener(v -> selectTab(false, true));
         loadMoreBn.setOnClickListener(v -> loadNext());
-        newPullBn.setOnClickListener(v -> startActivity(NewPullRequestActivity.createIntent(this, owner, repo)));
+        newPullBn.setOnClickListener(v -> newPull());
     }
 }

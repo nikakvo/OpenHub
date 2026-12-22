@@ -282,7 +282,7 @@ public class AppOpener {
         GitHubLinks.Tree blame = GitHubLinks.blame(url);
         Intent listIntent = pulls != null
                 ? com.thirtydegreesray.openhub.ui.activity.PullRequestsActivity.createIntent(context,
-                        pulls[0], pulls[1], true)
+                        pulls[0], pulls[1])
                 : compare != null ? CommitsListActivity.createIntentForCompare(context,
                         compare[0], compare[1], compare[2], compare[3])
                 : commits != null ? CommitsListActivity.createLinkIntent(context, commits)

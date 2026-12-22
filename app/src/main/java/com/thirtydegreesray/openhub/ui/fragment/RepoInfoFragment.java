@@ -447,10 +447,8 @@ public class RepoInfoFragment extends BaseFragment
     }
 
     private void openPulls() {
-        boolean canCreate = repository.isHasPullRequests() && repository.getPermissions() != null
-                && (repository.getPermissions().isPush() || repository.getPermissions().isAdmin());
         startActivity(PullRequestsActivity.createIntent(requireContext(), repository.getOwner().getLogin(),
-                repository.getName(), canCreate, repository.getPermissions() != null
+                repository.getName(), repository.getPermissions() != null
                         && repository.getPermissions().canTriage()));
     }
 

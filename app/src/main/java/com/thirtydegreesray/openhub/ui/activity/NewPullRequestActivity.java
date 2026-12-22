@@ -271,7 +271,9 @@ public class NewPullRequestActivity extends BaseActivity {
                     int files = result.has("files") && result.get("files").isJsonArray()
                             ? result.getAsJsonArray("files").size() : 0;
                     if (ahead == 0) {
-                        compareText.setText(getString(R.string.new_pull_nothing, base, head));
+                        compareText.setText(isCrossRepository()
+                                ? getString(R.string.new_pull_nothing_fork, targetFullName + ":" + base, self() + ":" + head)
+                                : getString(R.string.new_pull_nothing, base, head));
                         branchesBn.setVisibility(isCrossRepository() ? View.GONE : View.VISIBLE);
                         return;
                     }

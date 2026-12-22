@@ -196,7 +196,8 @@ app goes to them; see [Credits](#credits).
 
 ### Pull requests
 * List, conversation with reviews and checks, commits and files
-* Open pull requests (also from forks), edit, close and reopen, draft and ready
+* Open pull requests, also in the repositories of others from your fork of them (**+** in the
+  list finds the fork or makes one); edit, close and reopen, draft and ready
 * Merge, squash or rebase with GitHub's asynchronous merge (also into a merge queue,
   with bypass of the rules when you may); delete and restore the branch
 * Archive and unarchive pull requests (triage access or higher), with an Archived tab

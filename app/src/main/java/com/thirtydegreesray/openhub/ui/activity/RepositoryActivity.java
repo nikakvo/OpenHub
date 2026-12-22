@@ -555,10 +555,8 @@ public class RepositoryActivity extends PagerActivity {
                             && repository.getPermissions().isAdmin()));
             return true;
         } else if (itemId == R.id.action_pulls) {
-            boolean canCreate = repository.isHasPullRequests() && repository.getPermissions() != null
-                    && (repository.getPermissions().isPush() || repository.getPermissions().isAdmin());
             startActivity(PullRequestsActivity.createIntent(this, repository.getOwner().getLogin(),
-                    repository.getName(), canCreate, repository.getPermissions() != null
+                    repository.getName(), repository.getPermissions() != null
                             && repository.getPermissions().canTriage()));
             return true;
         } else if (itemId == R.id.action_search_code) {
