@@ -43,6 +43,7 @@
             android:textColor="?android:textColorSecondary"
             android:textSize="13sp"
             android:layout_marginStart="@dimen/spacing_small"
-            android:maxLines="1"/>
+            android:maxLines="1"
+            android:ellipsize="end"/>
     </LinearLayout>
 </LinearLayout>

@@ -64,6 +64,7 @@
                 android:text="OpenHub description"
                 android:textSize="@dimen/text_small"
                 android:maxLines="4"
+                android:ellipsize="end"
                 android:paddingTop="@dimen/spacing_mini"
                 android:paddingBottom="@dimen/spacing_mini"
                 android:textColor="?android:textColorPrimary"/>
@@ -76,7 +77,9 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:layout_weight="2"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="@dimen/spacing_small">
                     <androidx.appcompat.widget.AppCompatImageView
                         android:layout_width="14dp"
                         android:layout_height="14dp"
@@ -96,7 +99,9 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:layout_weight="2"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="@dimen/spacing_small">
                     <androidx.appcompat.widget.AppCompatImageView
                         android:layout_width="14dp"
                         android:layout_height="14dp"
@@ -117,7 +122,9 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:layout_weight="4"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="@dimen/spacing_mini">
                     <androidx.appcompat.widget.AppCompatImageView
                         android:layout_width="14dp"
                         android:layout_height="14dp"
@@ -162,6 +169,8 @@
                     android:orientation="horizontal"
                     android:layout_weight="4"
                     android:gravity="center_vertical"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="@dimen/spacing_mini"
                     android:visibility="gone">
                     <androidx.appcompat.widget.AppCompatImageView
                         android:layout_width="14dp"

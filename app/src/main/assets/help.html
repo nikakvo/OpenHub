@@ -38,9 +38,9 @@
   .toc { margin: 12px 14px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
   .toc-title, .sec-title { font-family: var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--dim); }
   .toc-title { font-size: 10px; margin-bottom: 6px; }
-  .toc a { display: block; font-family: var(--mono); font-size: 13px; padding: 4px 0; border-bottom: 1px dashed var(--border); }
+  .toc a { display: flex; font-family: var(--mono); font-size: 13px; padding: 4px 0; border-bottom: 1px dashed var(--border); }
   .toc a:last-child { border-bottom: none; }
-  .toc a span { color: var(--dim); display: inline-block; min-width: 26px; }
+  .toc a span { color: var(--dim); flex: none; min-width: 1.9em; padding-right: .7em; }
 
   .sec-title { font-size: 11px; padding: 26px 16px 8px; }
   .sec-title::before { content: '// '; color: var(--acc); }

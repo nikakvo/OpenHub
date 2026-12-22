@@ -465,6 +465,7 @@ public class ShareUploadActivity extends BaseActivity {
             subtitle.setText(sub);
             subtitle.setVisibility(sub.isEmpty() ? View.GONE : View.VISIBLE);
             subtitle.setMaxLines(1);
+            subtitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
             return view;
         }
     }

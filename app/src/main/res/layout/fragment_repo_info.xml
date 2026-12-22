@@ -333,7 +333,8 @@
                     android:maxWidth="180dp"
                     android:layout_marginStart="@dimen/spacing_small"
                     android:gravity="end"
-                    android:maxLines="2"/>
+                    android:maxLines="2"
+                    android:ellipsize="end"/>
             </LinearLayout>
         </LinearLayout>
 

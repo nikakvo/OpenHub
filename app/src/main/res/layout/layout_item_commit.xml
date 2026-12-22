@@ -55,6 +55,7 @@
                 android:text="OpenHub description"
                 android:textSize="@dimen/text_small"
                 android:maxLines="4"
+                android:ellipsize="end"
                 android:paddingTop="@dimen/spacing_mini"
                 android:paddingBottom="@dimen/spacing_mini"
                 android:textColor="?android:textColorPrimary"
