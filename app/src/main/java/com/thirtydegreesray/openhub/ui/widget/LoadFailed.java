@@ -8,8 +8,12 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.util.NetHelper;
 
-/** Why a screen is empty, with a button to try again, below the header of the screen. */
+/**
+ * Why a screen is empty, with a button to try again, below the header of the screen. It tries
+ * again by itself when the phone has a network again.
+ */
 public final class LoadFailed {
 
     private LoadFailed() {
@@ -23,6 +27,21 @@ public final class LoadFailed {
         view.findViewById(R.id.load_failed_retry).setOnClickListener(v -> {
             hide(activity);
             retry.run();
+        });
+        Runnable whenOnline = () -> {
+            hide(activity);
+            retry.run();
+        };
+        view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(@NonNull View v) {
+                NetHelper.INSTANCE.addOnline(whenOnline);
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(@NonNull View v) {
+                NetHelper.INSTANCE.removeOnline(whenOnline);
+            }
         });
         screen.addView(view);
     }

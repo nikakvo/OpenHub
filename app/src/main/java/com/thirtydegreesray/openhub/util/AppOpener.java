@@ -274,6 +274,21 @@ public class AppOpener {
             context.startActivity(treeIntent);
             return;
         }
+        // the lists of pull requests and commits, and the blame of a file
+        String[] pulls = GitHubLinks.pulls(url);
+        GitHubLinks.Tree commits = GitHubLinks.commits(url);
+        GitHubLinks.Tree blame = GitHubLinks.blame(url);
+        Intent listIntent = pulls != null
+                ? com.thirtydegreesray.openhub.ui.activity.PullRequestsActivity.createIntent(context,
+                        pulls[0], pulls[1], true)
+                : commits != null ? CommitsListActivity.createLinkIntent(context, commits)
+                : blame != null ? com.thirtydegreesray.openhub.ui.activity.BlameActivity.createLinkIntent(context, blame)
+                : null;
+        if (listIntent != null) {
+            if (!(context instanceof android.app.Activity)) listIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(listIntent);
+            return;
+        }
         // pull requests open in the app (github.com/o/r/pull/12 and API addresses)
         Intent pullIntent = com.thirtydegreesray.openhub.ui.activity.PullRequestActivity.createIntent(context, url);
         if (pullIntent != null) {

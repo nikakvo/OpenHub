@@ -1,5 +1,7 @@
 package com.thirtydegreesray.openhub.mvp.model;
 
+import androidx.annotation.Nullable;
+
 /**
  * Created by ThirtyDegreesRay on 2017/9/16 15:55:57
  */
@@ -13,6 +15,8 @@ public class DownloadSource {
     private int downloadCount = -1;
     /** GitHub's checksum ("sha256:..."), null when unknown */
     private String digest;
+    /** Name of the saved file when it is not made from {@link #name}. */
+    @Nullable private String fileName;
 
     public DownloadSource(String url, boolean isSourceCode, String name) {
         this.url = url;
@@ -30,6 +34,16 @@ public class DownloadSource {
     public DownloadSource(String url, String name, long size, int downloadCount) {
         this(url, false, name, size);
         this.downloadCount = downloadCount;
+    }
+
+    @Nullable
+    public String getFileName() {
+        return fileName;
+    }
+
+    public DownloadSource setFileName(@Nullable String fileName) {
+        this.fileName = fileName;
+        return this;
     }
 
     public String getDigest() {

@@ -112,9 +112,27 @@ public enum NetHelper {
 
 	private volatile long mLastRegisterTry;
 
+	private final java.util.Set<Runnable> mOnline = new java.util.concurrent.CopyOnWriteArraySet<>();
+
+	/** Runs on the main thread each time the phone gets a network after it had none. */
+	public void addOnline(@NonNull Runnable listener) {
+		mOnline.add(listener);
+	}
+
+	public void removeOnline(@NonNull Runnable listener) {
+		mOnline.remove(listener);
+	}
+
+	private void tellOnline() {
+		new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+			for (Runnable listener : mOnline) listener.run();
+		});
+	}
+
 	private void setStatus(int status) {
 		int previous = mCurNetStatus;
 		mCurNetStatus = status;
+		if (previous == TYPE_DISCONNECT && status != TYPE_DISCONNECT) tellOnline();
 		if (previous != status) {
 			AppEventBus.INSTANCE.getEventBus().post(new Event.NetChangedEvent(previous, status));
 		}

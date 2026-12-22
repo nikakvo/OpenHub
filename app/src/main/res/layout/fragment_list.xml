@@ -7,6 +7,20 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/refresh_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <com.thirtydegreesray.openhub.ui.widget.ContextMenuRecyclerView
+            android:id="@+id/recycler_view"
+            android:clipToPadding="false"
+            android:paddingTop="?look_list_gap"
+            android:paddingBottom="?look_list_gap"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"/>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <!-- over the empty list, so that it can still be pulled down -->
     <LinearLayout
         android:id="@+id/lay_tip"
         android:layout_width="match_parent"
@@ -44,19 +58,6 @@
             android:layout_marginTop="@dimen/spacing_small"/>
 
     </LinearLayout>
-
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/refresh_layout"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-        <com.thirtydegreesray.openhub.ui.widget.ContextMenuRecyclerView
-            android:id="@+id/recycler_view"
-            android:clipToPadding="false"
-            android:paddingTop="?look_list_gap"
-            android:paddingBottom="?look_list_gap"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"/>
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/scroll_top_bn"

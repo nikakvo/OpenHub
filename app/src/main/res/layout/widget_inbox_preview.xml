@@ -2,6 +2,7 @@
 <!-- The widget in Android's widget list (Android 12 and newer), with example texts. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -38,6 +39,7 @@
                 android:importantForAccessibility="no"
                 android:src="@drawable/widget_type_background"
                 android:tint="#3FB950"
+                tools:ignore="UseAppTint"
                 android:alpha="0.18"/>
 
             <ImageView
@@ -46,7 +48,8 @@
                 android:layout_gravity="center"
                 android:src="@drawable/widget_type_issue"
                 android:importantForAccessibility="no"
-                android:tint="#3FB950"/>
+                android:tint="#3FB950"
+                tools:ignore="UseAppTint"/>
         </FrameLayout>
 
         <LinearLayout

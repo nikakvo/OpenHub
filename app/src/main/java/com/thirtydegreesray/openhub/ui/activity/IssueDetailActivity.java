@@ -45,6 +45,7 @@ import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.CommentDrafts;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.Look;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
@@ -329,6 +330,7 @@ public class IssueDetailActivity extends BaseActivity
         boolean editAble = loggedUser.equals(issue.getUser().getLogin()) ||
                 loggedUser.equals(issue.getRepoAuthorName());
         editBn.setVisibility(editAble ? View.VISIBLE : View.GONE);
+        makeRoom(editAble);
         commentBn.setVisibility(canComment() ? View.VISIBLE : View.GONE);
         subIssuesBox().load(issue);
         issueFieldsBox().load(issue);
@@ -464,6 +466,15 @@ public class IssueDetailActivity extends BaseActivity
     }
 
     /** Whether a new comment can be written here: on a locked issue only by the repository's owner. */
+    /** The edit button hangs over the start of the list: the first post begins below it. */
+    private void makeRoom(boolean button) {
+        View list = findViewById(R.id.recycler_view);
+        if (list == null) return;
+        int top = button ? Math.round(32 * getResources().getDisplayMetrics().density)
+                : Math.round(Look.dimension(this, R.attr.look_list_gap));
+        list.setPadding(list.getPaddingLeft(), top, list.getPaddingRight(), list.getPaddingBottom());
+    }
+
     public boolean canComment() {
         return issue != null && (!issue.isLocked()
                 || AppData.INSTANCE.getLoggedUser().getLogin().equals(issue.getRepoAuthorName()));
@@ -504,6 +515,7 @@ public class IssueDetailActivity extends BaseActivity
     public void finishAfterTransition() {
         // hide the FAB before the shared element transition back, on Back and on Up
         editBn.setVisibility(View.GONE);
+        makeRoom(false);
         super.finishAfterTransition();
     }
 

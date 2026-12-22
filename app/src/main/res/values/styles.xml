@@ -13,6 +13,7 @@
     <style name="SplashTheme" parent="BaseSplashTheme"/>
 
     <style name="BaseSplashTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="look_button">?colorAccent</item>
         <!-- Keep the classic layout on Android 15+ until the UI handles insets itself. -->
         <item name="android:statusBarColor">@color/transparent</item>
         <!--<item name="android:windowLightStatusBar" tools:targetApi="m">true</item>-->

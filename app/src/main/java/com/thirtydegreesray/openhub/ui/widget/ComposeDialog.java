@@ -35,6 +35,8 @@ public final class ComposeDialog {
         private CharSequence dialogTitle;
         @Nullable private String repoFullName;
         @Nullable private CharSequence[] choices;
+        @Nullable private String[] choiceTitles;
+        @Nullable private String[] choiceBodies;
         private int choice;
         @Nullable private CharSequence titleHint;
         @Nullable private String titleText;
@@ -66,6 +68,15 @@ public final class ComposeDialog {
         public Builder choices(@NonNull CharSequence[] choices, int selected) {
             this.choices = choices;
             this.choice = selected;
+            return this;
+        }
+        /**
+         * Title and text for each choice; choosing another one brings them in as long as the
+         * user has not written something else.
+         */
+        public Builder choiceTexts(@NonNull String[] titles, @NonNull String[] bodies) {
+            this.choiceTitles = titles;
+            this.choiceBodies = bodies;
             return this;
         }
         public Builder titleField(@NonNull CharSequence hint, @Nullable String text) {
@@ -128,6 +139,10 @@ public final class ComposeDialog {
             return this;
         }
 
+        private static void replace(@NonNull android.widget.EditText edit, @NonNull String old, @NonNull String text) {
+            if (edit.getText().toString().equals(old)) edit.setText(text);
+        }
+
         public void show() {
             View view = LayoutInflater.from(new ScreenDialog.Builder(context).getContext()).inflate(R.layout.dialog_pr_compose, null);
             RadioGroup group = view.findViewById(R.id.choice_group);
@@ -187,6 +202,18 @@ public final class ComposeDialog {
                 titleLayout.setVisibility(View.VISIBLE);
                 titleLayout.setHint(titleHint);
                 if (titleText != null) titleEdit.setText(titleText);
+            }
+
+            if (choices != null && choiceTitles != null && choiceBodies != null) {
+                int[] before = {choice};
+                group.setOnCheckedChangeListener((g, id) -> {
+                    View checked = g.findViewById(id);
+                    if (checked == null) return;
+                    int now = (int) checked.getTag();
+                    replace(titleEdit, choiceTitles[before[0]], choiceTitles[now]);
+                    replace(editor.getEditText(), choiceBodies[before[0]], choiceBodies[now]);
+                    before[0] = now;
+                });
             }
 
             AlertDialog.Builder builder = new ScreenDialog.Builder(context)

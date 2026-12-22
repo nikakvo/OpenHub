@@ -1,10 +1,11 @@
 package com.thirtydegreesray.openhub.ui.adapter;
 
 import android.content.Context;
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.AppCompatImageView;
 import android.view.View;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatImageView;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.model.DownloadSource;
@@ -74,8 +75,8 @@ public class DownloadSourcesAdapter extends BaseAdapter<DownloadSourcesAdapter.V
 
         public void onDownloadClick(){
             DownloadSource source = data.get(getBindingAdapterPosition());
-            String fileName = repoName.concat("-").concat(tagName)
-                    .concat("-").concat(source.getName());
+            String fileName = source.getFileName() != null ? source.getFileName()
+                    : repoName.concat("-").concat(tagName).concat("-").concat(source.getName());
             AppOpener.startDownload(context, source.getUrl(), fileName, source.getDigest());
         }
 
@@ -88,7 +89,8 @@ public class DownloadSourcesAdapter extends BaseAdapter<DownloadSourcesAdapter.V
             size = root.findViewById(R.id.size);
             ViewUtils.setOnClick(root, R.id.download_bn, v -> onDownloadClick());
             ViewUtils.setOnClick(root, R.id.row, v -> onDownloadClick());
-            name.setOnLongClickListener(v -> {
+            // on the row: a listener on the name alone would take its taps
+            root.findViewById(R.id.row).setOnLongClickListener(v -> {
                 onNameLongClick();
                 return true;
             });

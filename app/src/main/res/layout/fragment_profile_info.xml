@@ -116,10 +116,11 @@
                     android:maxLines="1"
                     android:text="@string/view"/>
 
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:text="@string/members"
                     android:textColor="?android:textColorSecondary"
                     android:textSize="@dimen/text_mini"/>
@@ -140,10 +141,11 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"/>
 
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:text="@string/repositories"
                     android:textColor="?android:textColorSecondary"
                     android:textSize="@dimen/text_mini"/>
@@ -164,10 +166,11 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"/>
 
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:text="@string/followers"
                     android:textColor="?android:textColorSecondary"
                     android:textSize="@dimen/text_mini"/>
@@ -188,10 +191,11 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"/>
 
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:text="@string/following"
                     android:textColor="?android:textColorSecondary"
                     android:textSize="@dimen/text_mini"/>
@@ -212,10 +216,11 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"/>
 
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:text="@string/gists"
                     android:textColor="?android:textColorSecondary"
                     android:textSize="@dimen/text_mini"/>

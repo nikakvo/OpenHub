@@ -21,6 +21,7 @@ import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.InboxStore;
 import com.thirtydegreesray.openhub.util.InboxSurfaces;
 import com.thirtydegreesray.openhub.util.NotificationLinks;
+import com.thirtydegreesray.openhub.util.Toasts;
 
 import java.time.Instant;
 
@@ -87,8 +88,21 @@ public class InboxWidget extends AppWidgetProvider {
             InboxSurfaces.refresh(context);
             return;
         }
+        if (ACTION_PINNED.equals(intent.getAction())) {
+            Toasts.success(context.getApplicationContext(), context.getString(R.string.inbox_widget_added)).show();
+            return;
+        }
         super.onReceive(context, intent);
     }
+
+    /** Sent by the launcher after "Home screen widget" in the settings: some add it without a question. */
+    @NonNull
+    public static PendingIntent pinnedIntent(@NonNull Context context) {
+        return PendingIntent.getBroadcast(context, 1, new Intent(context, InboxWidget.class).setAction(ACTION_PINNED),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static final String ACTION_PINNED = "com.thirtydegreesray.openhub.action.WIDGET_PINNED";
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {

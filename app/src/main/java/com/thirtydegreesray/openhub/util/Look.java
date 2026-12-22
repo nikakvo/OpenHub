@@ -116,6 +116,11 @@ public final class Look {
         view.setBackgroundResource(value.resourceId);
     }
 
+    /** The phone's font size is so big that texts side by side do not fit any more. */
+    public static boolean hasBigText(@NonNull Context context) {
+        return context.getResources().getConfiguration().fontScale > 1.3f;
+    }
+
     public static float dimension(@NonNull Context context, @AttrRes int attr) {
         TypedValue value = new TypedValue();
         return context.getTheme().resolveAttribute(attr, value, true)

@@ -1,6 +1,7 @@
 package com.thirtydegreesray.openhub.ui.adapter;
 
 import android.content.Context;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -109,8 +110,22 @@ public class ReleasesAdapter extends BaseAdapter<ReleasesAdapter.ViewHolder, Rel
             View row = inflater.inflate(R.layout.layout_item_release_file, holder.files, false);
             ((TextView) row.findViewById(R.id.file_name)).setText(file.getName());
             ((TextView) row.findViewById(R.id.file_meta)).setText(ReleaseFiles.meta(context, release, file));
+            if (Look.hasBigText(context)) stack(row);
             row.setOnClickListener(v -> ReleaseFiles.download(context, release, file));
             holder.files.addView(row);
+        }
+    }
+
+    /** Name and numbers do not fit side by side: one below the other. */
+    private static void stack(@NonNull View row) {
+        LinearLayout texts = row.findViewById(R.id.file_texts);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setGravity(Gravity.START);
+        for (int i = 0; i < texts.getChildCount(); i++) {
+            LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) texts.getChildAt(i).getLayoutParams();
+            params.width = LinearLayout.LayoutParams.MATCH_PARENT;
+            params.weight = 0;
+            params.setMarginStart(0);
         }
     }
 

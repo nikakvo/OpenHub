@@ -1,14 +1,8 @@
 package com.thirtydegreesray.openhub.ui.widget;
 
-import androidx.core.content.ContextCompat;
 import android.app.Activity;
 import android.content.DialogInterface;
 import android.graphics.Color;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
-import androidx.appcompat.app.AlertDialog;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
@@ -17,6 +11,13 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
+
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.model.Label;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -117,7 +118,7 @@ public class EditLabelDialog implements DialogInterface.OnDismissListener,
                 colorView.setBackgroundColor(colorsResId[i]);
                 colorView.setTag(rgbColor);
             } else {
-                colorView.setBackgroundColor(ViewUtils.getAccentColor(activity));
+                colorView.setBackgroundColor(ViewUtils.getColorAttr(activity, R.attr.look_button));
                 colorView.setTag("");
                 colorView.setText(R.string.more);
             }

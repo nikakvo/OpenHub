@@ -118,9 +118,12 @@ public class RepositoriesAdapter extends BaseAdapter<RepositoriesAdapter.ViewHol
 
         if(StringUtils.isBlank(repository.getLanguage())){
             holder.tvLanguage.setText("");
-            holder.languageColor.setVisibility(View.INVISIBLE);
+            // the classic row keeps the place
+            holder.languageColor.setVisibility(holder.tvSide == null ? View.INVISIBLE : View.GONE);
+            holder.tvLanguage.setVisibility(holder.tvSide == null ? View.VISIBLE : View.GONE);
         } else {
             holder.languageColor.setVisibility(View.VISIBLE);
+            holder.tvLanguage.setVisibility(View.VISIBLE);
             holder.tvLanguage.setText(repository.getLanguage());
             int languageColor = LanguageColorsHelper.INSTANCE.getColor(context, repository.getLanguage());
             holder.languageColor.setImageTintList(ColorStateList.valueOf(languageColor));
@@ -173,14 +176,15 @@ public class RepositoriesAdapter extends BaseAdapter<RepositoriesAdapter.ViewHol
         int text;
         switch (repository.getSince()) {
             case Daily:
-                text = R.string.star_num_today;
+                text = R.plurals.star_num_today;
                 break;
             case Weekly:
-                text = R.string.star_num_this_week;
+                text = R.plurals.star_num_this_week;
                 break;
             default:
-                text = R.string.star_num_this_month;
+                text = R.plurals.star_num_this_month;
         }
-        return String.format(getString(text), repository.getSinceStargazersCount());
+        int stars = repository.getSinceStargazersCount();
+        return context.getResources().getQuantityString(text, stars, stars);
     }
 }

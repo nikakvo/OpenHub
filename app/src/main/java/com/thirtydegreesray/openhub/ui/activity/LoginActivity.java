@@ -277,6 +277,8 @@ public class LoginActivity extends BaseActivity {
     @Override
     protected void bindViews(View root) {
         super.bindViews(root);
+        // the logo ends where the rounded corners of the card are
+        root.findViewById(R.id.login_card).setClipToOutline(true);
         loginBn = root.findViewById(R.id.login_bn);
         tokenLoginBn = root.findViewById(R.id.token_login_bn);
         ViewUtils.setOnClick(root, R.id.login_bn, v -> onOauthLoginClick());

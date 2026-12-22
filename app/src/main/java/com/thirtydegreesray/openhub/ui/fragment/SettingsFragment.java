@@ -299,7 +299,8 @@ public class SettingsFragment extends PreferenceFragmentCompat
         if (context == null) return;
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         boolean asked = manager != null && manager.isRequestPinAppWidgetSupported()
-                && manager.requestPinAppWidget(new ComponentName(context, InboxWidget.class), null, null);
+                && manager.requestPinAppWidget(new ComponentName(context, InboxWidget.class), null,
+                InboxWidget.pinnedIntent(context));
         if (!asked) showHowTo(R.string.inbox_widget_name, R.string.inbox_widget_how);
     }
 

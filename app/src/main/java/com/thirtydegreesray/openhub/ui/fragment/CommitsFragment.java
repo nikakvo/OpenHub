@@ -6,8 +6,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.http.BlobLookup;
 import com.thirtydegreesray.openhub.http.CommitService;
 import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
 import com.thirtydegreesray.openhub.mvp.model.Branch;
 import com.thirtydegreesray.openhub.mvp.model.CommitsComparison;
 import com.thirtydegreesray.openhub.mvp.model.RepoCommit;
@@ -22,7 +24,9 @@ import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
 
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 import retrofit2.Response;
 
 /** Commits of a branch, the history of one file, or the commits between two points. */
@@ -37,6 +41,8 @@ public class CommitsFragment extends PagedListFragment<RepoCommit, CommitAdapter
     @AutoAccess String path;
     @AutoAccess String before;
     @AutoAccess String head;
+    /** From a github.com link whose branch may have a "/" in its name: asked once. */
+    @AutoAccess boolean linked;
 
     public static CommitsFragment createForRepo(@NonNull String user, @NonNull String repo,
                                                 @Nullable String branch) {
@@ -74,10 +80,38 @@ public class CommitsFragment extends PagedListFragment<RepoCommit, CommitAdapter
     @NonNull
     @Override
     protected Observable<Response<ArrayList<RepoCommit>>> request(boolean forceNetwork, int page) {
+        if (linked) {
+            return Observable.fromCallable(() -> BlobLookup.split(user, repo, branch, path))
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .doOnNext(this::linkRead)
+                    .observeOn(Schedulers.io())
+                    .flatMap(read -> request(forceNetwork, page));
+        }
         CommitService service = GitHubApi.service(CommitService.class);
         return paged() ? service.getRepoCommits(forceNetwork, user, repo, branch, path, page)
                 : listIn(service.compareTwoCommits(forceNetwork, user, repo, before, head),
                 CommitsComparison::getCommits);
+    }
+
+    private void linkRead(@NonNull String[] read) {
+        linked = false;
+        branch = read[0];
+        path = read[1].isEmpty() ? null : read[1];
+        if (getActivity() instanceof CommitsListActivity) {
+            ((CommitsListActivity) getActivity()).linkRead(branch, path);
+        }
+    }
+
+    /** A branch, tag or commit that does not exist is not "no commits". */
+    @Override
+    protected void showFailure(@NonNull Throwable error) {
+        if (error instanceof HttpPageNoFoundError && (!paged() || branch != null)) {
+            showLoadError(paged() ? getString(R.string.commits_no_ref, branch, user + "/" + repo)
+                    : getString(R.string.compare_no_refs, before, head, user + "/" + repo));
+            return;
+        }
+        super.showFailure(error);
     }
 
     @Override

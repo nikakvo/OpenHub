@@ -21,14 +21,14 @@ import com.thirtydegreesray.openhub.util.Attachments;
 import com.thirtydegreesray.openhub.util.GitHubHelper;
 import com.thirtydegreesray.openhub.util.QuoteStyle;
 
-import org.jsoup.nodes.Element;
-import org.jsoup.nodes.Node;
-import org.jsoup.nodes.TextNode;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Node;
+import org.jsoup.nodes.TextNode;
 
 /**
  * Turns GitHub's rendered HTML (body_html, bodyHTML, POST /markdown) into Android text:
@@ -757,6 +757,10 @@ final class HtmlSpanner {
     // ---- tables
 
     private void table(@NonNull Element table) {
+        if (table.selectFirst("td.blob-code-deletion, td.blob-code-addition") != null) {
+            suggestion(table);
+            return;
+        }
         List<Element> rows = table.select("> thead > tr, > tbody > tr, > tfoot > tr, > tr");
         if (rows.isEmpty()) return;
         int columns = 0;
@@ -799,6 +803,26 @@ final class HtmlSpanner {
         if (style.clickable && out.length() > tableStart) {
             out.setSpan(new Spans.Link(table.outerHtml(), Spans.Link.TABLE), tableStart, out.length(),
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        close(gap());
+    }
+
+    /** A suggested change: its lines like in a diff, red and green, instead of a table. */
+    private void suggestion(@NonNull Element table) {
+        int start = open(gap());
+        List<int[]> marks = new ArrayList<>();
+        for (Element line : table.select("td.blob-code-deletion, td.blob-code-addition")) {
+            boolean added = line.hasClass("blob-code-addition");
+            if (out.length() > start) out.append('\n');
+            int from = out.length();
+            out.append(added ? "+ " : "- ").append(line.wholeText().replace("\r", "").replace("\n", ""));
+            marks.add(new int[]{from, out.length(), added ? 1 : 0});
+        }
+        span(new TypefaceSpan("monospace"), start);
+        span(new RelativeSizeSpan(0.85f), start);
+        marginSpan(new Spans.CodeBlock(style.codeBackground, style.px(8), style.secondaryColor, 0, 0), start);
+        for (int[] mark : marks) {
+            out.setSpan(new Spans.DiffLine(mark[2] == 1), mark[0], mark[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         close(gap());
     }

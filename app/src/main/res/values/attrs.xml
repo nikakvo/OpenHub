@@ -20,6 +20,8 @@
     <attr name="look_gap" format="dimension"/>
     <attr name="look_list_gap" format="dimension"/>
     <attr name="look_elevation" format="dimension"/>
+    <!-- Fill of main buttons and floating buttons, white on it must be readable. -->
+    <attr name="look_button" format="color|reference"/>
     <attr name="look_stroke" format="color|reference"/>
     <attr name="look_chip" format="color|reference"/>
     <attr name="look_chip_corner" format="dimension"/>

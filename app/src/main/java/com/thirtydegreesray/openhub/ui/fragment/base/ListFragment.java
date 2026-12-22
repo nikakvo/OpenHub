@@ -87,12 +87,10 @@ public abstract class ListFragment<A extends BaseAdapter>
                 super.onChanged();
                 int itemCount = adapter.getItemCount();
                 if (itemCount == 0) {
-                    refreshLayout.setVisibility(View.GONE);
                     layTip.setVisibility(View.VISIBLE);
                     tvTip.setText(getEmptyTip());
                     errorImage.setVisibility(View.GONE);
                 } else {
-                    refreshLayout.setVisibility(View.VISIBLE);
                     layTip.setVisibility(View.GONE);
                     itemCount -= getHeaderSize();
                     if(loadMoreEnable && autoJudgeCanLoadMoreEnable){
@@ -115,12 +113,10 @@ public abstract class ListFragment<A extends BaseAdapter>
 
             private void updateEmptyTip() {
                 if (adapter.getItemCount() == 0) {
-                    refreshLayout.setVisibility(View.GONE);
                     layTip.setVisibility(View.VISIBLE);
                     tvTip.setText(getEmptyTip());
                     errorImage.setVisibility(View.GONE);
                 } else {
-                    refreshLayout.setVisibility(View.VISIBLE);
                     layTip.setVisibility(View.GONE);
                 }
             }
@@ -230,7 +226,6 @@ public abstract class ListFragment<A extends BaseAdapter>
     }
 
     public void onRetryClick(@NonNull View view) {
-        refreshLayout.setVisibility(View.VISIBLE);
         layTip.setVisibility(View.GONE);
         refreshLayout.setRefreshing(true);
         curPage = 1;
@@ -238,7 +233,6 @@ public abstract class ListFragment<A extends BaseAdapter>
     }
 
     protected void setErrorTip(String errorTip){
-        refreshLayout.setVisibility(View.GONE);
         errorImage.setVisibility(View.VISIBLE);
         layTip.setVisibility(View.VISIBLE);
         tvTip.setText(errorTip);
@@ -320,6 +314,26 @@ public abstract class ListFragment<A extends BaseAdapter>
     /** Reload when the list is older than this when shown again; 0 = never. */
     protected long autoRefreshAfterMs() {
         return 0;
+    }
+
+    /** Set while an error is shown instead of the rows: they load when the network is back. */
+    private final Runnable whenOnline = () -> {
+        if (layTip != null && layTip.getVisibility() == View.VISIBLE
+                && errorImage.getVisibility() == View.VISIBLE && !isLoading) {
+            onRetryClick(layTip);
+        }
+    };
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (usesNetwork()) NetHelper.INSTANCE.addOnline(whenOnline);
+    }
+
+    @Override
+    public void onStop() {
+        NetHelper.INSTANCE.removeOnline(whenOnline);
+        super.onStop();
     }
 
     @Override

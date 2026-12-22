@@ -1138,11 +1138,17 @@ public class PullRequestActivity extends BaseActivity {
                     .noBody();
         } else {
             if (auto) dialog.header(getString(R.string.pull_auto_merge_header));
+            String[] titles = new String[methods.size()];
+            String[] bodies = new String[methods.size()];
+            for (int i = 0; i < titles.length; i++) {
+                boolean merge = methods.get(i).equals("merge");
+                titles[i] = merge ? mergeTitle : squashTitle;
+                bodies[i] = merge ? title : Json.str(pull, "body");
+            }
             dialog.title(getString(auto ? R.string.pull_auto_merge_enable : R.string.pull_merge))
-                    .titleField(getString(R.string.pull_merge_commit_title),
-                            methods.get(0).equals("squash") ? squashTitle : mergeTitle)
-                    .body(getString(R.string.pull_merge_commit_message),
-                            methods.get(0).equals("merge") ? title : Json.str(pull, "body"));
+                    .titleField(getString(R.string.pull_merge_commit_title), titles[0])
+                    .body(getString(R.string.pull_merge_commit_message), bodies[0])
+                    .choiceTexts(titles, bodies);
         }
         if (blockedNow && !auto) dialog.checkbox(getString(R.string.pull_merge_bypass), false, bypass);
         dialog.callback((choice, commitTitle, message) -> {

@@ -41,7 +41,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="@dimen/spacing_small"
                 android:gravity="end"
-                android:maxLines="1"/>
+                android:maxLines="2"/>
         </LinearLayout>
         <TextView
             android:id="@+id/release_title"

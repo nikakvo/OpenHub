@@ -275,6 +275,8 @@ public class ViewerFragment extends BaseFragment
         getActivity().finish();
     }
 
+    private boolean missing;
+
     private void showWaiting() {
         hideFileProblem();
         loader.setVisibility(View.VISIBLE);
@@ -318,6 +320,7 @@ public class ViewerFragment extends BaseFragment
                         : service.getFileAsStream(force, url)), keptFirst)
                 .distinctUntilChanged((kept, now) -> Objects.equals(kept.body(), now.body()))
                 .subscribe(answer -> {
+                    missing = false;
                     fileText = answer.body();
                     if (markdown) loadMdText(fileText, fileModel.getHtmlUrl());
                     else loadCode(fileText, GitHubHelper.getExtension(url));
@@ -386,6 +389,8 @@ public class ViewerFragment extends BaseFragment
 
     /** A file that could not be loaded: the reason in the page, and what can be done. */
     private void explain(@NonNull Throwable error) {
+        missing = error instanceof HttpPageNoFoundError;
+        requireActivity().invalidateOptionsMenu();
         String htmlUrl = fileModel.getHtmlUrl();
         GitHubLinks.Blob blob = GitHubLinks.blob(htmlUrl);
         if (isOffline(error)) {
@@ -415,6 +420,11 @@ public class ViewerFragment extends BaseFragment
                         }
                     });
         }
+    }
+
+    /** GitHub has no such file: there is nothing to edit. */
+    public boolean isMissing() {
+        return missing;
     }
 
     private void explain(@NonNull GitHubLinks.Blob blob, @NonNull BlobLookup.Answer answer) {

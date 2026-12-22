@@ -54,6 +54,7 @@
     </style>
 
     <style name="DialogThemeAmoledDark" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="look_button">?colorAccent</item>
         <item name="buttonBarButtonStyle">@style/OpenHubButton.Text</item>
         <item name="android:buttonBarButtonStyle">@style/OpenHubButton.Text</item>
         <item name="windowActionBar">false</item>

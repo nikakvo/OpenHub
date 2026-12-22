@@ -63,6 +63,21 @@ public final class BlobLookup {
         return answer;
     }
 
+    /**
+     * Branch and path of a link whose parts may both have a "/" in them: {ref, path}. As they
+     * are when no branch or tag fits (a commit id, or nothing GitHub knows).
+     */
+    @NonNull
+    public static String[] split(@NonNull String owner, @NonNull String repo, @NonNull String ref,
+                                 @NonNull String path) throws IOException {
+        if (path.isEmpty() || BlobRefs.looksLikeSha(ref)) return new String[]{ref, path};
+        // the added part stands for a file: here the whole link may be the branch
+        Answer answer = resolve(new GitHubLinks.Blob(owner, repo, ref, path + "/*"));
+        if (answer.refLength == 0) return new String[]{ref, path};
+        return new String[]{BlobRefs.join(answer.segments, 0, answer.refLength),
+                BlobRefs.join(answer.segments, answer.refLength, answer.segments.size() - 1)};
+    }
+
     @NonNull
     public static FileModel fileAt(@NonNull GitHubLinks.Blob blob, @NonNull String ref, @NonNull String path) {
         String url = "https://github.com/" + blob.owner + "/" + blob.repo + "/blob/"

@@ -138,6 +138,8 @@
 
                     <com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView
                         android:id="@+id/pr_body"
+                        android:layout_marginStart="1dp"
+                        android:layout_marginEnd="1dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_small"
@@ -187,6 +189,7 @@
                         style="@style/OpenHubButton.Tonal"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
                         android:text="@string/pull_auto_merge_enable"
                         android:visibility="gone"/>
                     <Button
@@ -194,18 +197,21 @@
                         style="@style/OpenHubButton.Tonal"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
                         android:text="@string/pull_ready"/>
                     <Button
                         android:id="@+id/delete_branch_bn"
                         style="@style/OpenHubButton.Tonal"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
                         android:text="@string/pull_delete_branch"/>
                     <Button
                         android:id="@+id/close_bn"
                         style="@style/OpenHubButton.Tonal"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
                         android:text="@string/pull_close"/>
                 </LinearLayout>
 
@@ -227,6 +233,7 @@
                         style="@style/OpenHubButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_small"
                         android:text="@string/pull_comment"/>
                 </LinearLayout>
             </LinearLayout>

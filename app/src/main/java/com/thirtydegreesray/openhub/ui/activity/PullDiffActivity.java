@@ -196,57 +196,93 @@ public class PullDiffActivity extends BaseActivity {
     // ---------------------------------------------------------------------------------
 
     private void load() {
+        load(null, java.util.Collections.emptySet());
+    }
+
+    /**
+     * GitHub needs some seconds until a new commit is in the pull request's diff.
+     *
+     * @param expected  the commit that must be in the answer, null = whatever there is
+     * @param committed suggestions that commit applied: they are outdated then
+     */
+    private void load(@Nullable String expected, @NonNull java.util.Set<Long> committed) {
         loader.setVisibility(View.VISIBLE);
-        background(() -> {
-            JsonObject found = null;
-            for (int page = 1; page <= 30 && found == null; page++) {
-                JsonArray array = GitHubApi.call(pulls().getFiles(owner, repo, number, page));
-                if (array == null || array.size() == 0) break;
-                for (JsonElement e : array) {
-                    if (path.equals(Json.str(e.getAsJsonObject(), "filename"))) {
-                        found = e.getAsJsonObject();
-                        break;
-                    }
-                }
-                if (array.size() < 100) break;
+        this.<Object[]>background(() -> {
+            Object[] answer = fetch();
+            for (int again = 0; again < 6 && expected != null && !shows(answer, expected, committed); again++) {
+                Thread.sleep(1500);
+                answer = fetch();
             }
-            List<JsonObject> comments = new ArrayList<>();
-            for (int page = 1; page <= 30; page++) {
-                JsonArray array = GitHubApi.call(pulls().getReviewComments(owner, repo, number, page));
-                if (array == null || array.size() == 0) break;
-                for (JsonElement e : array) {
-                    JsonObject c = e.getAsJsonObject();
-                    if (path.equals(Json.str(c, "path"))) comments.add(c);
+            return answer;
+        }, this::showDiff, error -> loader.setVisibility(View.GONE));
+    }
+
+    private static boolean shows(@NonNull Object[] answer, @NonNull String commit,
+                                 @NonNull java.util.Set<Long> committed) {
+        JsonObject found = (JsonObject) answer[0];
+        // without a file the commit took back the last change of it
+        if (found.size() > 0 && !Json.str(found, "contents_url").contains(commit)) return false;
+        //noinspection unchecked
+        for (JsonObject comment : (List<JsonObject>) answer[1]) {
+            if (committed.contains(longOf(comment, "id")) && !Json.str(comment, "line").isEmpty()) return false;
+        }
+        return true;
+    }
+
+    /** The file, its comments, their threads, the pull request, whether its branch may be pushed to. */
+    @NonNull
+    @androidx.annotation.WorkerThread
+    private Object[] fetch() throws Exception {
+        JsonObject found = null;
+        for (int page = 1; page <= 30 && found == null; page++) {
+            JsonArray array = GitHubApi.call(pulls().getFiles(owner, repo, number, page));
+            if (array == null || array.size() == 0) break;
+            for (JsonElement e : array) {
+                if (path.equals(Json.str(e.getAsJsonObject(), "filename"))) {
+                    found = e.getAsJsonObject();
+                    break;
                 }
-                if (array.size() < 100) break;
             }
-            Map<Long, ReviewThreads.Thread> found2 = comments.isEmpty()
-                    ? new HashMap<>() : ReviewThreads.fetch(owner, repo, number);
-            // for suggested changes: the branch of the pull request and whether the user may push to it
-            JsonObject pr = null;
-            boolean push = false;
-            if (hasSuggestion(comments)) {
-                try {
-                    pr = GitHubApi.call(pulls().getPull(owner, repo, number));
-                    push = mayPushHead(pr);
-                } catch (Exception ignored) {
-                }
+            if (array.size() < 100) break;
+        }
+        List<JsonObject> comments = new ArrayList<>();
+        for (int page = 1; page <= 30; page++) {
+            JsonArray array = GitHubApi.call(pulls().getReviewComments(owner, repo, number, page));
+            if (array == null || array.size() == 0) break;
+            for (JsonElement e : array) {
+                JsonObject c = e.getAsJsonObject();
+                if (path.equals(Json.str(c, "path"))) comments.add(c);
             }
-            return new Object[]{found == null ? new JsonObject() : found, comments, found2, pr, push};
-        }, (Object[] result) -> {
-            loader.setVisibility(View.GONE);
-            JsonObject found = (JsonObject) result[0];
-            file = found.size() == 0 ? null : found;
-            //noinspection unchecked
-            threads = (Map<Long, ReviewThreads.Thread>) result[2];
-            //noinspection unchecked
-            lastComments = (List<JsonObject>) result[1];
-            pull = (JsonObject) result[3];
-            canPushHead = (Boolean) result[4];
-            if (pull != null && !Json.str(pull, "head.sha").isEmpty()) headSha = Json.str(pull, "head.sha");
-            build(lastComments);
-            invalidateOptionsMenu();
-        }, error -> loader.setVisibility(View.GONE));
+            if (array.size() < 100) break;
+        }
+        Map<Long, ReviewThreads.Thread> found2 = comments.isEmpty()
+                ? new HashMap<>() : ReviewThreads.fetch(owner, repo, number);
+        // for suggested changes: the branch of the pull request and whether the user may push to it
+        JsonObject pr = null;
+        boolean push = false;
+        if (hasSuggestion(comments)) {
+            try {
+                pr = GitHubApi.call(pulls().getPull(owner, repo, number));
+                push = mayPushHead(pr);
+            } catch (Exception ignored) {
+            }
+        }
+        return new Object[]{found == null ? new JsonObject() : found, comments, found2, pr, push};
+    }
+
+    private void showDiff(@NonNull Object[] result) {
+        loader.setVisibility(View.GONE);
+        JsonObject found = (JsonObject) result[0];
+        file = found.size() == 0 ? null : found;
+        //noinspection unchecked
+        threads = (Map<Long, ReviewThreads.Thread>) result[2];
+        //noinspection unchecked
+        lastComments = (List<JsonObject>) result[1];
+        pull = (JsonObject) result[3];
+        canPushHead = (Boolean) result[4];
+        if (pull != null && !Json.str(pull, "head.sha").isEmpty()) headSha = Json.str(pull, "head.sha");
+        build(lastComments);
+        invalidateOptionsMenu();
     }
 
     private void build(@NonNull List<JsonObject> comments) {
@@ -860,11 +896,8 @@ public class PullDiffActivity extends BaseActivity {
                 .positive(getString(R.string.suggestion_commit_button))
                 .callback((choice, message, description) -> {
                     showProgressDialog(getString(R.string.please_wait));
-                    background(() -> {
-                        SuggestionBatch.commit(getApplicationContext(), owner, repo, number, edits,
-                                message, description, me);
-                        return Boolean.TRUE;
-                    }, done -> {
+                    background(() -> SuggestionBatch.commit(getApplicationContext(), owner, repo, number, edits,
+                            message, description, me), (String commit) -> {
                         dismissProgressDialog();
                         if (fromBatch) {
                             SuggestionBatch.clear(owner, repo, number);
@@ -875,7 +908,9 @@ public class PullDiffActivity extends BaseActivity {
                         showSuccessToast(getResources().getQuantityString(R.plurals.suggestion_committed,
                                 edits.size(), edits.size()));
                         PullRefresh.freshFromNow();
-                        load();
+                        java.util.Set<Long> committed = new java.util.HashSet<>();
+                        for (Suggestions.Edit edit : edits) committed.add(edit.commentId);
+                        load(commit, committed);
                     }, error -> dismissProgressDialog());
                 })
                 .show();

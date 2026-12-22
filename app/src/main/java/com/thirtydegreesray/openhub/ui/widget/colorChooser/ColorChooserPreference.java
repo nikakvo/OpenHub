@@ -2,15 +2,16 @@
 
 package com.thirtydegreesray.openhub.ui.widget.colorChooser;
 
-import androidx.core.graphics.BlendModeCompat;
-import androidx.core.graphics.BlendModeColorFilterCompat;
 import android.content.Context;
-import androidx.annotation.ColorInt;
-import androidx.annotation.NonNull;
-import androidx.preference.Preference;
-import androidx.preference.PreferenceViewHolder;
 import android.util.AttributeSet;
 import android.view.View;
+
+import androidx.annotation.ColorInt;
+import androidx.annotation.NonNull;
+import androidx.core.graphics.BlendModeColorFilterCompat;
+import androidx.core.graphics.BlendModeCompat;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceViewHolder;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
@@ -66,6 +67,8 @@ public class ColorChooserPreference extends Preference {
         colorView.setBackgroundResource(R.drawable.shape_circle);
         colorView.getBackground().setColorFilter(BlendModeColorFilterCompat
                 .createBlendModeColorFilterCompat(getSelectedColor(), BlendModeCompat.SRC_IN));
+        // the colors of the texts have no paler one for a row that is off
+        holder.itemView.setAlpha(isEnabled() ? 1f : 0.45f);
     }
 
     @Override

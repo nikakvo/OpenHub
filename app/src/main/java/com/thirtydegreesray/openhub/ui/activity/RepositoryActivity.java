@@ -56,6 +56,7 @@ import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.GitHubLinks;
 import com.thirtydegreesray.openhub.util.LocalChanges;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.ReleaseWatcher;
 import com.thirtydegreesray.openhub.util.RepoChanges;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -334,10 +335,19 @@ public class RepositoryActivity extends PagerActivity {
             AccountChanges.markStars(); // the Starred list reloads when it is shown again
             starWatchChanged();
             showSuccessToast(getString(star ? R.string.starred : R.string.unstarred));
+            countStars();
         }, error -> {
             showErrorToast(ErrorTexts.of(error));
             checkStarAndWatch();
         }));
+    }
+
+    /** The new number of stars, as GitHub counts it. */
+    private void countStars() {
+        if (repository == null) return;
+        PullRefresh.freshFromNow();
+        actions.add(inBackground(() -> GitHubApi.call(service().getRepoInfo(true, owner, name)))
+                .subscribe(this::repositoryLoaded, error -> { })); // the old number stays until a reload
     }
 
     private void watch(boolean watch) {

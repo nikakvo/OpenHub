@@ -6,6 +6,7 @@
     <string name="gist_edit_file">Edit file</string>
     <string name="gist_edit_description">Edit description</string>
     <string name="gist_description">Description (optional)</string>
+    <string name="gist_content">Content</string>
     <string name="gist_filename">File name, e.g. setup.sh</string>
     <string name="gist_public">Public (anyone can find it); off: secret (only people with the link)</string>
     <string name="gist_save">Save</string>

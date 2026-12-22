@@ -304,6 +304,8 @@
     <string name="edit_issue_success">Edit issue success</string>
     <string name="create_issue_success">Create issue success</string>
 
+    <string name="commits_no_ref">There is no branch, tag or commit %1$s in %2$s, or this account cannot see it.</string>
+    <string name="compare_no_refs">GitHub cannot compare %1$s and %2$s in %3$s: one of them does not exist, or this account cannot see it.</string>
     <string name="no_commits">No commits</string>
     <string name="committed">Committed</string>
     <string name="view_file">View file</string>
@@ -435,9 +437,18 @@
     <string name="topics_tip">Browse the top used topics on GitHub.</string>
     <string name="no_topics">No topics</string>
 
-    <string name="star_num_today">%s star today</string>
-    <string name="star_num_this_week">%s star this week</string>
-    <string name="star_num_this_month">%s star this month</string>
+    <plurals name="star_num_today">
+        <item quantity="one">%d star today</item>
+        <item quantity="other">%d stars today</item>
+    </plurals>
+    <plurals name="star_num_this_week">
+        <item quantity="one">%d star this week</item>
+        <item quantity="other">%d stars this week</item>
+    </plurals>
+    <plurals name="star_num_this_month">
+        <item quantity="one">%d star this month</item>
+        <item quantity="other">%d stars this month</item>
+    </plurals>
     <string name="no_trending_repos">It looks like we don’t have any trending repositories for %s.</string>
 
     <string name="all_languages">All languages</string>
@@ -458,16 +469,16 @@
     <string name="choose_labels">Choose labels</string>
     <string name="manage_labels">Manage labels</string>
 
-    <string name="issue_add_label">add the label %s</string>
-    <string name="issue_remove_label">remove the label %s</string>
-    <string name="issue_close">close this</string>
+    <string name="issue_add_label">added the label %s</string>
+    <string name="issue_remove_label">removed the label %s</string>
+    <string name="issue_close">closed this</string>
     <string name="issue_reopened">reopened this</string>
     <string name="issue_modified">modified this issue</string>
     <string name="issue_added_to_milestone">added this to the %s milestone</string>
     <string name="issue_removed_from_milestone">removed this from the %s milestone</string>
     <string name="issue_locked_conversation">locked and limited conversation to collaborators</string>
     <string name="issue_unlocked_conversation">unlocked this conversation</string>
-    <string name="issue_delete_comment">delete a comment</string>
+    <string name="issue_delete_comment">deleted a comment</string>
     <string name="issue_referenced">referenced this issue in %s</string>
     <string name="issue_assigned">assigned this to %s</string>
     <string name="issue_unassigned">removed their assignment</string>

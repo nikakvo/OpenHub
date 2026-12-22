@@ -74,6 +74,7 @@ public class NewPullRequestActivity extends BaseActivity {
     private TextView compareText;
     private TextInputLayout titleLayout;
     private TextInputEditText titleEdit;
+    @Nullable private String suggestedTitle;
     private MarkdownWritePreview description;
     private CheckBox draftCheck;
     private Button createBn;
@@ -277,8 +278,11 @@ public class NewPullRequestActivity extends BaseActivity {
                     compareText.setText(getResources().getQuantityString(R.plurals.new_pull_compare,
                             ahead, ahead, getResources().getQuantityString(R.plurals.new_pull_files,
                                     files, files)));
-                    if (titleEdit.getText() == null || titleEdit.getText().length() == 0) {
-                        titleEdit.setText(suggestTitle(result, ahead));
+                    String title = titleEdit.getText() == null ? "" : titleEdit.getText().toString();
+                    // a title the user wrote stays; the one for another branch does not
+                    if (title.isEmpty() || title.equals(suggestedTitle)) {
+                        suggestedTitle = suggestTitle(result, ahead);
+                        titleEdit.setText(suggestedTitle);
                     }
                     canCreate = true;
                     createBn.setEnabled(true);

@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.http.BlobLookup;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.ScreenPopupMenu;
 import com.thirtydegreesray.openhub.util.AppOpener;
@@ -60,6 +61,11 @@ public class BlameActivity extends BaseActivity {
                 .put("owner", owner).put("repo", repo).put("ref", ref).put("path", path).build());
     }
 
+    /** A github.com link: which part of it is the branch is asked first ({@code linked}). */
+    public static Intent createLinkIntent(@NonNull Context context, @NonNull GitHubLinks.Tree link) {
+        return createIntent(context, link.owner, link.repo, link.ref, link.path).putExtra("linked", true);
+    }
+
     private static final String BLAME_QUERY = "query($owner:String!,$name:String!,$ref:String!,$path:String!){"
             + "repository(owner:$owner,name:$name){object(expression:$ref){... on Commit{oid "
             + "blame(path:$path){ranges{startingLine endingLine age commit{oid abbreviatedOid "
@@ -76,6 +82,7 @@ public class BlameActivity extends BaseActivity {
     @AutoAccess String owner;
     @AutoAccess String repo;
     @AutoAccess String ref;
+    @AutoAccess boolean linked;
     @AutoAccess String path;
 
     private RecyclerView listView;
@@ -97,14 +104,18 @@ public class BlameActivity extends BaseActivity {
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
         setToolbarBackEnable();
-        String name = path.substring(path.lastIndexOf('/') + 1);
-        String repoName = owner + "/" + repo;
-        setToolbarTitle(getString(R.string.blame_title, name),
-                StringUtils.isBlank(ref) ? repoName : repoName + " · " + ref);
+        showTitle();
         listView.setLayoutManager(new LinearLayoutManager(this));
         listView.setAdapter(adapter);
         PullRefresh.wrap(listView, this::load).follow(loader);
         load();
+    }
+
+    private void showTitle() {
+        String name = path.substring(path.lastIndexOf('/') + 1);
+        String repoName = owner + "/" + repo;
+        setToolbarTitle(getString(R.string.blame_title, name),
+                StringUtils.isBlank(ref) ? repoName : repoName + " · " + ref);
     }
 
     @Override
@@ -117,8 +128,14 @@ public class BlameActivity extends BaseActivity {
         disposables.clear();
         loader.setVisibility(View.VISIBLE);
         emptyText.setVisibility(View.GONE);
-        final String expression = StringUtils.isBlank(ref) ? "HEAD" : ref;
         disposables.add(Single.fromCallable(() -> {
+            if (linked) {
+                String[] read = BlobLookup.split(owner, repo, ref, path);
+                ref = read[0];
+                path = read[1];
+                linked = false;
+            }
+            String expression = StringUtils.isBlank(ref) ? "HEAD" : ref;
             JsonObject data = GraphQl.run(BLAME_QUERY, GraphQl.vars("owner", owner, "name", repo,
                     "ref", expression, "path", path));
             JsonObject commit = Json.obj(data, "repository.object");
@@ -140,6 +157,7 @@ public class BlameActivity extends BaseActivity {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(result -> {
                     loader.setVisibility(View.GONE);
+                    showTitle();
                     @SuppressWarnings("unchecked")
                     List<BlameLines.Row> newRows = (List<BlameLines.Row>) result[0];
                     boolean truncated = (Boolean) result[1];

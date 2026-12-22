@@ -7,9 +7,10 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 
+import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.Look;
 
-/** A tiny picture of a list style, in the colors of the dark theme (Settings - List style). */
+/** A tiny picture of a list style, in the colors of the dark or light theme (Settings - List style). */
 public final class LookPreview extends View {
 
     private static final float[] NAMES = {0.42f, 0.62f, 0.34f};
@@ -17,6 +18,7 @@ public final class LookPreview extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     @NonNull private final String look;
     private final float dp;
+    private final boolean night = AppUtils.isNightMode();
 
     public LookPreview(@NonNull Context context, @NonNull String look) {
         super(context);
@@ -56,7 +58,8 @@ public final class LookPreview extends View {
         boolean compact = Look.COMPACT.equals(style);
         boolean matrix = Look.MATRIX.equals(style);
         boolean classic = Look.CLASSIC.equals(style);
-        fill(canvas, matrix ? 0xFF070B08 : compact ? 0xFF17191D : 0xFF22252A, 0, 0, getWidth(), getHeight(), 0);
+        fill(canvas, matrix ? 0xFF070B08 : compact ? (night ? 0xFF17191D : 0xFFFFFFFF)
+                : night ? 0xFF22252A : 0xFFE3E8ED, 0, 0, getWidth(), getHeight(), 0);
         float side = compact ? 0 : classic ? 3 * dp : 5 * dp;
         float gap = compact ? 0 : classic ? 2 * dp : 3 * dp;
         float corner = compact ? 0 : classic ? dp : matrix ? 2 * dp : 5 * dp;
@@ -68,20 +71,21 @@ public final class LookPreview extends View {
                 fill(canvas, 0xFF1F3A29, side, top, right, top + height, corner);
                 fill(canvas, 0xFF111713, side + dp, top + dp, right - dp, top + height - dp, corner);
             } else if (compact) {
-                fill(canvas, 0xFF3B4047, 0, top + height - dp, getWidth(), top + height, 0);
+                fill(canvas, night ? 0xFF3B4047 : 0xFFC9D0D7, 0, top + height - dp, getWidth(), top + height, 0);
             } else {
-                fill(canvas, 0xFF2D3035, side, top, right, top + height, corner);
+                fill(canvas, night ? 0xFF2D3035 : 0xFFFFFFFF, side, top, right, top + height, corner);
             }
             float left = side + 5 * dp;
             if (classic) {
-                paint.setColor(0xFF46505C);
+                paint.setColor(night ? 0xFF46505C : 0xFFB4BDC6);
                 canvas.drawCircle(left + 3 * dp, top + height / 2, 3.5f * dp, paint);
                 left += 10 * dp;
             }
-            int name = matrix ? 0xFF7CF5A0 : compact ? 0xFFF2F4F6 : 0xFF40C4FF;
+            int name = matrix ? 0xFF7CF5A0 : compact ? (night ? 0xFFF2F4F6 : 0xFF1F2328)
+                    : night ? 0xFF40C4FF : 0xFF0068B5;
             float middle = top + height / 2;
             fill(canvas, name, left, middle - 4 * dp, left + NAMES[i] * getWidth(), middle - dp, dp);
-            fill(canvas, matrix ? 0xFF3F6E50 : 0xFF6B737C, left, middle + dp,
+            fill(canvas, matrix ? 0xFF3F6E50 : night ? 0xFF6B737C : 0xFFA3ABB3, left, middle + dp,
                     left + 0.5f * getWidth(), middle + 3 * dp, dp);
         }
     }

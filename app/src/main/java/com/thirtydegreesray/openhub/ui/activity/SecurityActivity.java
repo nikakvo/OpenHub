@@ -209,9 +209,11 @@ public class SecurityActivity extends BaseActivity {
             TabLayout.Tab selected = row.getTabAt(position);
             if (selected != null && row.getSelectedTabPosition() != position) selected.select();
             row.setSelectedTabIndicatorColor(ViewUtils.getAccentColor(this));
+            row.setSelectedTabIndicatorHeight(Math.round(2 * getResources().getDisplayMetrics().density));
             if (tabTextColors != null) row.setTabTextColors(tabTextColors);
         } else {
-            row.setSelectedTabIndicatorColor(Color.TRANSPARENT);
+            // Material keeps the color of the line when it is transparent: no line instead
+            row.setSelectedTabIndicatorHeight(0);
             if (tabTextColors != null) row.setTabTextColors(tabTextColors.getDefaultColor(),
                     tabTextColors.getDefaultColor());
         }

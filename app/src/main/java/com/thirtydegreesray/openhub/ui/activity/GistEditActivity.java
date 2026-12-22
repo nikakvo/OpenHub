@@ -108,6 +108,7 @@ public class GistEditActivity extends BaseActivity {
         saveBn.setText(isNew ? R.string.gist_create : R.string.gist_save);
         saveBn.setOnClickListener(v -> save());
         editor.setPreviewAvailable(false);
+        editor.setHint(getString(R.string.gist_content));
 
         TextWatcher watcher = new TextWatcher() {
             @Override

@@ -1,5 +1,6 @@
 package com.thirtydegreesray.openhub.util;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -133,5 +134,30 @@ public class GitHubLinksTest {
         assertFalse(GitHubLinks.isInvitation("https://github.com/nikakvo/test"));
         assertFalse(GitHubLinks.isInvitation("https://github.com/orgs/x/invitations"));
         assertFalse(GitHubLinks.isInvitation("https://example.com/a/b/invitations"));
+    }
+
+    @Test
+    public void listsOfARepository() {
+        assertArrayEquals(new String[]{"o", "r"}, GitHubLinks.pulls("https://github.com/o/r/pulls?q=is%3Aopen"));
+        assertNull(GitHubLinks.pulls("https://github.com/o/r/pull/12"));
+        assertNull(GitHubLinks.pulls("https://github.com/o/r/pulls/someone"));
+
+        GitHubLinks.Tree commits = GitHubLinks.commits("https://github.com/o/r/commits/main");
+        assertEquals("main", commits.ref);
+        assertEquals("", commits.path);
+        assertEquals("", GitHubLinks.commits("https://github.com/o/r/commits").ref);
+        commits = GitHubLinks.commits("https://github.com/o/r/commits/main/docs/a.md");
+        assertEquals("main", commits.ref);
+        assertEquals("docs/a.md", commits.path);
+        commits = GitHubLinks.commits("https://github.com/o/r/commits/refs/heads/dev");
+        assertEquals("dev", commits.ref);
+        assertNull(GitHubLinks.commits("https://github.com/o/r/commit/abc1234"));
+        assertNull(GitHubLinks.commits("https://github.com/o/r/pull/12/commits/abc1234"));
+        assertNull(GitHubLinks.commits("https://api.github.com/repos/o/r/commits/abc1234"));
+
+        GitHubLinks.Tree blame = GitHubLinks.blame("https://github.com/o/r/blame/main/src/A.java#L3");
+        assertEquals("main", blame.ref);
+        assertEquals("src/A.java", blame.path);
+        assertNull(GitHubLinks.blame("https://github.com/o/r/blame/main"));
     }
 }

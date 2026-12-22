@@ -7,10 +7,15 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.http.GitHubApi;
+import com.thirtydegreesray.openhub.http.Loads;
+import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.ui.activity.base.SingleFragmentActivity;
@@ -19,6 +24,7 @@ import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.GitHubLinks;
+import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.RepoAccess;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
@@ -165,6 +171,31 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
         return new String[]{parts.get(1), parts.get(2), path, ref};
     }
 
+    @Nullable private io.reactivex.rxjava3.disposables.Disposable shaLookup;
+
+    /** The file is another one after the commit: shown again, with the id a rename needs. */
+    private final ActivityResultLauncher<Intent> editor = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != RESULT_OK || getFragment() == null) return;
+                fileModel.setSha(null);
+                invalidateOptionsMenu();
+                PullRefresh.freshFromNow();
+                getFragment().refresh();
+                String url = fileModel.getUrl();
+                if (shaLookup != null) shaLookup.dispose();
+                shaLookup = Loads.of(force -> GitHubApi.service(RepoService.class).getFileInfo(true, url), false)
+                        .subscribe(answer -> {
+                            fileModel.setSha(answer.body().getSha());
+                            invalidateOptionsMenu();
+                        }, error -> { }); // without it only Rename is not offered
+            });
+
+    /** The file is gone. Opened from a link there is no screen below: the repository instead. */
+    private void leave() {
+        if (isTaskRoot() && fileRef != null) RepositoryActivity.show(this, fileRef[0], fileRef[1]);
+        finish();
+    }
+
     private void checkCanEdit() {
         if (!ViewerType.RepoFile.equals(viewerType) || fileModel == null) return;
         fileRef = parseFileRef(fileModel.getUrl());
@@ -188,7 +219,8 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
         // a file of a commit is history: only a branch can be changed
-        boolean edit = canEdit && fileRef != null && fileRef[3] != null && !fileRef[3].matches("[0-9a-f]{40}");
+        boolean missing = getFragment() != null && getFragment().isMissing();
+        boolean edit = canEdit && !missing && fileRef != null && fileRef[3] != null && !fileRef[3].matches("[0-9a-f]{40}");
         MenuItem item = menu.findItem(R.id.action_edit_file);
         if (item != null) item.setVisible(edit);
         item = menu.findItem(R.id.action_rename_file);
@@ -207,6 +239,7 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
     @Override
     protected void onDestroy() {
         if (permissionCheck != null) permissionCheck.dispose();
+        if (shaLookup != null) shaLookup.dispose();
         super.onDestroy();
     }
 
@@ -253,12 +286,11 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
             return true;
         }
         if (fileRef != null && item.getItemId() == R.id.action_edit_file) {
-            startActivity(EditFileActivity.editIntent(this, fileRef[0], fileRef[1], fileRef[3], fileRef[2]));
-            finish();
+            editor.launch(EditFileActivity.editIntent(this, fileRef[0], fileRef[1], fileRef[3], fileRef[2]));
             return true;
         } else if (fileRef != null && item.getItemId() == R.id.action_rename_file) {
             com.thirtydegreesray.openhub.ui.widget.RepoFileActions.rename(this, fileRef[0], fileRef[1],
-                    fileRef[3], fileRef[2], fileModel.getSha(), this::finish);
+                    fileRef[3], fileRef[2], fileModel.getSha(), this::leave);
             return true;
         } else if (fileRef != null && item.getItemId() == R.id.action_file_history) {
             startActivity(CommitsListActivity.createIntentForFile(this, fileRef[0], fileRef[1], fileRef[3], fileRef[2]));
@@ -268,7 +300,7 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
             return true;
         } else if (fileRef != null && item.getItemId() == R.id.action_delete_file) {
             com.thirtydegreesray.openhub.ui.widget.RepoFileActions.delete(this, fileRef[0], fileRef[1],
-                    fileRef[3], fileRef[2], this::finish);
+                    fileRef[3], fileRef[2], this::leave);
             return true;
         }
         String htmlUrl = null;

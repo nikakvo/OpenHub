@@ -320,9 +320,9 @@ public class MilestonesActivity extends BaseActivity {
             body.addProperty("title", title);
             body.addProperty("description", descriptionEdit.getText() == null ? ""
                     : descriptionEdit.getText().toString().trim());
-            if (due[0] == null) body.add("due_on", JsonNull.INSTANCE);
-            else body.addProperty("due_on", MilestoneDates.dueOn(due[0][0], due[0][1], due[0][2]));
-            dialog.dismiss();
+            // null removes the date of a milestone; GitHub refuses it for a new one
+            if (due[0] == null && existing != null) body.add("due_on", JsonNull.INSTANCE);
+            if (due[0] != null) body.addProperty("due_on", MilestoneDates.dueOn(due[0][0], due[0][1], due[0][2]));
             int number = existing == null ? 0 : Json.integer(existing, "number");
             run(() -> {
                 if (number == 0) {
@@ -331,7 +331,7 @@ public class MilestonesActivity extends BaseActivity {
                     GitHubApi.call(service().updateMilestone(owner, repo, number, GistActivity.json(body)));
                 }
                 return true;
-            }, getString(R.string.milestone_saved, title));
+            }, getString(R.string.milestone_saved, title), dialog::dismiss); // after an error the text stays
         }));
         dialog.show();
     }
@@ -367,9 +367,15 @@ public class MilestonesActivity extends BaseActivity {
 
     /** Runs a change, then reloads the list. */
     private void run(@NonNull Callable<Boolean> work, @NonNull String successMessage) {
+        run(work, successMessage, () -> { });
+    }
+
+    /** @param succeeded after GitHub accepted the change */
+    private void run(@NonNull Callable<Boolean> work, @NonNull String successMessage, @NonNull Runnable succeeded) {
         showProgressDialog(getString(R.string.please_wait));
         background(work, done -> {
             dismissProgressDialog();
+            succeeded.run();
             showSuccessToast(successMessage);
             reload();
         }, true);

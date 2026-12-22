@@ -102,6 +102,7 @@ public class PopupStylesTest {
         for (Map.Entry<String, Style> e : all.entrySet()) {
             Style s = e.getValue();
             if (!s.hasParentAttr || !s.parent.startsWith("Theme.")) continue;
+            if (e.getKey().equals("Theme.OpenHub")) continue; // only the shared parent of the four
             themes++;
             for (String attr : THEME_ITEMS) {
                 String style = styleRef(s.items.get(attr));
@@ -164,6 +165,18 @@ public class PopupStylesTest {
         for (File f : list) {
             if (f.isDirectory()) collect(f, out);
             else if (f.getName().endsWith(".java")) out.add(f);
+        }
+    }
+
+    /** NavigationView and others look for the resource of a theme color and crash on a plain #color. */
+    @Test
+    public void listStylesSetColorsAsResources() throws Exception {
+        for (Map.Entry<String, Style> e : styles().entrySet()) {
+            if (!e.getKey().startsWith("Look.")) continue;
+            for (Map.Entry<String, String> item : e.getValue().items.entrySet()) {
+                if (item.getKey().startsWith("look_")) continue; // read as a color, by the app only
+                assertTrue(e.getKey() + " " + item.getKey(), !item.getValue().startsWith("#"));
+            }
         }
     }
 }

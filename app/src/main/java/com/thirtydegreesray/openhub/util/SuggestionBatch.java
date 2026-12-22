@@ -78,7 +78,8 @@ public final class SuggestionBatch {
      * commit; nothing is written when a commented line changed or the branch moves meanwhile.
      */
     @WorkerThread
-    public static void commit(@NonNull Context context, @NonNull String owner, @NonNull String repo,
+    @NonNull
+    public static String commit(@NonNull Context context, @NonNull String owner, @NonNull String repo,
                               int number, @NonNull List<Suggestions.Edit> edits, @NonNull String message,
                               @Nullable String description, @Nullable String self) throws IOException {
         JsonObject pull = GitHubApi.call(GitHubApi.service(PullService.class).getPull(owner, repo, number));
@@ -132,8 +133,9 @@ public final class SuggestionBatch {
         String fullDescription = Suggestions.description(description, Suggestions.coAuthors(edits, self));
         RepoCommitter.Options options = new RepoCommitter.Options(message, fullDescription, null, false);
         options.expectedHead = headSha;
-        RepoCommitter.commit(context, headOwner, headName, headRef, changes, options, null);
+        String sha = RepoCommitter.commit(context, headOwner, headName, headRef, changes, options, null).sha;
         PullChanges.markChanged();
+        return sha;
     }
 
     private static String readText(String owner, String repo, String path, String ref) throws IOException {

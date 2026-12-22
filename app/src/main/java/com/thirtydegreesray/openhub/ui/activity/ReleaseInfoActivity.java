@@ -520,10 +520,23 @@ public class ReleaseInfoActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (release != null && ReleaseChanges.changedSince(loadedStamp)) {
-            load(false);
-            loadLatestId();
-        }
+        ReleaseChanges.listen(onChanged);
+        followChanges();
+    }
+
+    @Override
+    protected void onPause() {
+        ReleaseChanges.unlisten(onChanged);
+        super.onPause();
+    }
+
+    /** An upload ended (and published the release) while the page is open. */
+    private final Runnable onChanged = () -> runOnUiThread(this::followChanges);
+
+    private void followChanges() {
+        if (isDestroyed() || release == null || !ReleaseChanges.changedSince(loadedStamp)) return;
+        load(false);
+        loadLatestId();
     }
 
     @Override

@@ -18,6 +18,7 @@ import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.ui.adapter.base.FragmentViewPagerAdapter;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.util.AppLog;
+import com.thirtydegreesray.openhub.util.Look;
 
 import java.util.ArrayList;
 
@@ -138,6 +139,8 @@ public abstract class PagerActivity extends BaseDrawerActivity
     protected void setupPager() {
         viewPager.setOffscreenPageLimit(Math.max(1, pagerAdapter.getItemCount() - 1));
         viewPager.setAdapter(pagerAdapter);
+        // names that do not fit side by side: the tabs scroll instead of breaking them
+        if (Look.hasBigText(this)) tabLayout.setTabMode(TabLayout.MODE_SCROLLABLE);
         new TabLayoutMediator(tabLayout, viewPager,
                 (tab, position) -> tab.setText(pagerAdapter.getPageTitle(position))).attach();
     }

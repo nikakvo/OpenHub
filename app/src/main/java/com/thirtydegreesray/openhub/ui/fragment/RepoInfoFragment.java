@@ -1,5 +1,6 @@
 package com.thirtydegreesray.openhub.ui.fragment;
 
+import android.annotation.SuppressLint;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Spannable;
@@ -123,6 +124,9 @@ public class RepoInfoFragment extends BaseFragment
     CodeWebView webView;
 
     private boolean isReadmeSetted = false;
+    /** Where the page was when Android closed the app in the background. */
+    @AutoAccess int scrollY;
+    private boolean scrollBack;
 
     /** Star and Watch, and the newest release: not in the classic page. */
     @Nullable private View repoActions;
@@ -153,6 +157,34 @@ public class RepoInfoFragment extends BaseFragment
     @Override
     protected void initFragment(Bundle savedInstanceState) {
         webView.setContentChangedListener(this);
+        scrollBack = savedInstanceState != null && scrollY > 0;
+        if (scrollBack) scrollBackWhenLoaded();
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        if (nestedScrollView != null && !scrollBack) scrollY = nestedScrollView.getScrollY();
+        super.onSaveInstanceState(outState);
+    }
+
+    /** The page grows while the README loads: back to its place once it is long enough. */
+    @SuppressLint("ClickableViewAccessibility")
+    private void scrollBackWhenLoaded() {
+        View content = nestedScrollView.getChildAt(0);
+        nestedScrollView.setOnTouchListener((v, event) -> {
+            scrollBack = false; // the user scrolls himself
+            return false;
+        });
+        content.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                if (scrollBack && b - t < scrollY + nestedScrollView.getHeight()) return;
+                v.removeOnLayoutChangeListener(this);
+                if (!scrollBack) return;
+                scrollBack = false;
+                nestedScrollView.post(() -> nestedScrollView.scrollTo(0, scrollY));
+            }
+        });
     }
 
     @Override

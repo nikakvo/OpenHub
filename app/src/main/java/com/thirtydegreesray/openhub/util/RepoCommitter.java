@@ -132,9 +132,12 @@ public final class RepoCommitter {
     public static final class Result {
         public final String branch;
         @Nullable public final String pullRequestUrl;
+        /** The new commit; "" for the first files of an empty repository. */
+        public final String sha;
 
-        Result(String branch, @Nullable String pullRequestUrl) {
+        Result(String branch, @Nullable String pullRequestUrl, String sha) {
             this.branch = branch;
+            this.sha = sha;
             this.pullRequestUrl = pullRequestUrl;
         }
     }
@@ -262,7 +265,7 @@ public final class RepoCommitter {
             }
             PullChanges.markChanged();
         }
-        return new Result(target, pullUrl);
+        return new Result(target, pullUrl, newCommit);
     }
 
     /**
@@ -316,7 +319,7 @@ public final class RepoCommitter {
             done++;
             if (progress != null) progress.onFile(done, changes.size());
         }
-        return new Result(branch, null);
+        return new Result(branch, null, "");
     }
 
     /** Mode of an existing path at the head commit, "100644" for a new file. */

@@ -10,6 +10,9 @@
         <item name="android:buttonStyle">@style/OpenHubButton</item>
         <item name="borderlessButtonStyle">@style/OpenHubButton.Text</item>
         <item name="android:borderlessButtonStyle">@style/OpenHubButton.Text</item>
+        <item name="look_button">?colorAccent</item>
+        <item name="floatingActionButtonStyle">@style/LookFab</item>
+        <item name="switchStyle">@style/LookSwitch</item>
         <item name="look_corner">2dp</item>
         <item name="look_side">8dp</item>
         <item name="look_gap">4dp</item>
@@ -39,6 +42,16 @@
     <!-- ==== parts of the Classic look, and of all looks where the attributes differ ==== -->
 
     <style name="LookPlain"/>
+
+    <!-- The track of a switch that is off was black, also on black. -->
+    <style name="LookSwitch" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="trackTint">@color/look_switch_track</item>
+        <item name="trackTintMode">src_in</item>
+    </style>
+
+    <style name="LookFab" parent="Widget.Design.FloatingActionButton">
+        <item name="backgroundTint">?look_button</item>
+    </style>
 
     <!-- A card, tappable or not. -->
     <style name="LookCard">
@@ -237,6 +250,7 @@
     <!-- ==== Matrix: green on black, dark themes only ==== -->
     <style name="Look.Matrix" parent="Look.Cards">
         <item name="look_corner">10dp</item>
+        <item name="look_button">@color/look_matrix_button</item>
         <item name="look_stroke">#1F3A29</item>
         <item name="look_chip">#18301F</item>
         <item name="look_chip_corner">4dp</item>
@@ -252,10 +266,27 @@
         <item name="colorPrimaryDark">@android:color/black</item>
         <item name="android:windowBackground">@color/look_matrix_window</item>
         <item name="android:textColorSecondary">@color/look_matrix_secondary</item>
+        <item name="colorBackgroundFloating">@color/look_matrix_card</item>
+        <item name="popup_menu_theme">@style/PopupMenuMatrix</item>
+        <item name="popup_theme">@style/PopupThemeMatrix</item>
+        <item name="android:contextPopupMenuStyle">@style/ContextPopupThemeMatrix</item>
         <item name="alertDialogTheme">@style/DialogThemeMatrix</item>
         <item name="android:alertDialogTheme">@style/DialogThemeMatrix</item>
     </style>
+    <style name="PopupMenuMatrix" parent="PopupMenuDark">
+        <item name="android:popupBackground">@color/look_matrix_card</item>
+    </style>
+    <style name="PopupThemeMatrix" parent="PopupThemeDark">
+        <item name="android:colorBackground">@color/look_matrix_card</item>
+        <item name="colorBackgroundFloating">@color/look_matrix_card</item>
+        <item name="colorAccent">@color/look_matrix_accent</item>
+    </style>
+    <style name="ContextPopupThemeMatrix" parent="ContextPopupThemeDark">
+        <item name="android:colorBackground">@color/look_matrix_card</item>
+        <item name="android:popupBackground">@color/look_matrix_card</item>
+    </style>
     <style name="DialogThemeMatrix" parent="DialogThemeDark">
+        <item name="look_button">@color/look_matrix_button</item>
         <item name="colorAccent">@color/look_matrix_accent</item>
         <item name="android:windowBackground">@color/look_matrix_card</item>
     </style>
@@ -270,5 +301,6 @@
     <color name="look_compact_window">#17191D</color>
     <color name="look_matrix_window">#070B08</color>
     <color name="look_matrix_card">#111713</color>
+    <color name="look_matrix_button">#14803A</color>
     <color name="look_matrix_accent">#7CF5A0</color>
 </resources>

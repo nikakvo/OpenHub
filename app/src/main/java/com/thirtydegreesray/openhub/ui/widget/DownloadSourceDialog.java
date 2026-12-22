@@ -12,6 +12,7 @@ import com.thirtydegreesray.openhub.mvp.model.Release;
 import com.thirtydegreesray.openhub.mvp.model.ReleaseAsset;
 import com.thirtydegreesray.openhub.ui.adapter.DownloadSourcesAdapter;
 import com.thirtydegreesray.openhub.util.GitHubLinks;
+import com.thirtydegreesray.openhub.util.TagRows;
 
 import java.util.ArrayList;
 
@@ -74,9 +75,12 @@ public class DownloadSourceDialog {
 
     private static void addSourceCode(Context context, ArrayList<DownloadSource> sources, String fullName,
                                       String tagName) {
+        String repo = fullName.substring(fullName.indexOf('/') + 1);
         String base = "https://github.com/" + fullName + "/archive/refs/tags/" + GitHubLinks.encodePath(tagName);
-        sources.add(new DownloadSource(base + ".zip", true, context.getString(R.string.source_code_zip)));
-        sources.add(new DownloadSource(base + ".tar.gz", true, context.getString(R.string.source_code_tar)));
+        sources.add(new DownloadSource(base + ".zip", true, context.getString(R.string.source_code_zip))
+                .setFileName(TagRows.archiveName(repo, tagName, true)));
+        sources.add(new DownloadSource(base + ".tar.gz", true, context.getString(R.string.source_code_tar))
+                .setFileName(TagRows.archiveName(repo, tagName, false)));
     }
 
 }

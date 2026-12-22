@@ -3,6 +3,7 @@
 package com.thirtydegreesray.openhub.ui.activity;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -13,6 +14,7 @@ import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.ui.activity.base.SingleFragmentActivity;
 import com.thirtydegreesray.openhub.ui.fragment.CommitsFragment;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.GitHubLinks;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 /**
@@ -55,6 +57,22 @@ public class CommitsListActivity extends SingleFragmentActivity<CommitsFragment>
                         .build());
     }
 
+    /** A github.com link: which part of it is the branch is asked first ({@code linked}). */
+    public static Intent createLinkIntent(@NonNull Context context, @NonNull GitHubLinks.Tree link) {
+        return new Intent(context, CommitsListActivity.class).putExtras(BundleHelper.builder()
+                .put("type", CommitsListType.Repo).put("user", link.owner).put("repo", link.repo)
+                .put("branch", link.ref.isEmpty() ? null : link.ref)
+                .put("path", link.path.isEmpty() ? null : link.path)
+                .put("linked", !link.path.isEmpty()).build());
+    }
+
+    /** The page has found out branch and path of the link. */
+    public void linkRead(@NonNull String branch, @Nullable String path) {
+        this.branch = branch;
+        this.path = path;
+        showTitle();
+    }
+
     /** History of one file (commits that changed it), newest first. */
     public static Intent createIntentForFile(@NonNull Activity activity, @NonNull String user,
                                              @NonNull String repo, @Nullable String branch,
@@ -72,6 +90,7 @@ public class CommitsListActivity extends SingleFragmentActivity<CommitsFragment>
 
     @AutoAccess String branch;
     @AutoAccess String path;
+    @AutoAccess boolean linked;
 
     @AutoAccess String before;
     @AutoAccess String head;
@@ -79,6 +98,10 @@ public class CommitsListActivity extends SingleFragmentActivity<CommitsFragment>
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
+        showTitle();
+    }
+
+    private void showTitle() {
         String repoFullName = user.concat("/").concat(repo);
         if (path != null) {
             // file history: "History of build.sh", "owner/repo · main"
@@ -96,7 +119,8 @@ public class CommitsListActivity extends SingleFragmentActivity<CommitsFragment>
         if (CommitsListType.Compare.equals(type)) {
             return getString(R.string.compare);
         } else if (CommitsListType.Repo.equals(type)) {
-            return getString(R.string.commits).concat(" ").concat(branch);
+            return branch == null ? getString(R.string.commits)
+                    : getString(R.string.commits).concat(" ").concat(branch);
         } else {
             return getString(R.string.commits);
         }
@@ -107,7 +131,9 @@ public class CommitsListActivity extends SingleFragmentActivity<CommitsFragment>
         if (CommitsListType.Compare.equals(type)) {
             return CommitsFragment.createForCompare(user, repo, before, head);
         } else if (CommitsListType.Repo.equals(type)) {
-            return CommitsFragment.createForRepo(user, repo, branch, path);
+            CommitsFragment fragment = CommitsFragment.createForRepo(user, repo, branch, path);
+            fragment.requireArguments().putBoolean("linked", linked);
+            return fragment;
         } else {
             return null;
         }

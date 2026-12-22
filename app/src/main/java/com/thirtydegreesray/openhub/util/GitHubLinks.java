@@ -113,7 +113,7 @@ public final class GitHubLinks {
         public final String ref;
         public final String path;
 
-        Blob(String owner, String repo, String ref, String path) {
+        public Blob(String owner, String repo, String ref, String path) {
             this.owner = owner;
             this.repo = repo;
             this.ref = ref;
@@ -176,6 +176,45 @@ public final class GitHubLinks {
                 && ("heads".equals(parts.get(3)) || "tags".equals(parts.get(3))) ? 4 : 2;
         return new Blob(parts.get(0), stripGit(parts.get(1)), parts.get(ref),
                 String.join("/", parts.subList(ref + 1, parts.size())));
+    }
+
+    /** The pull requests of a repository: {owner, repo}, or null. */
+    public static String[] pulls(String url) {
+        List<String> parts = parts(url, "pulls");
+        return parts == null || parts.size() != 3 ? null
+                : new String[]{parts.get(0), stripGit(parts.get(1))};
+    }
+
+    /**
+     * Commits of a branch or of one file: github.com/owner/repo/commits[/ref[/path]], or null.
+     * {@code ref} is "" for the default branch; the first part is taken as the branch.
+     */
+    public static Tree commits(String url) {
+        return refAndPath(parts(url, "commits"));
+    }
+
+    /** github.com/owner/repo/blame/ref/path, or null. */
+    public static Tree blame(String url) {
+        Tree blame = refAndPath(parts(url, "blame"));
+        return blame == null || blame.path.isEmpty() ? null : blame;
+    }
+
+    /** The parts of a repository's address whose third part is {@code kind}, or null. */
+    private static List<String> parts(String url, String kind) {
+        URI uri = parse(url == null ? null : url.trim());
+        if (uri == null || !isGitHub(uri)) return null;
+        List<String> parts = segments(uri.getPath());
+        if (parts.size() < 3 || !kind.equals(parts.get(2))) return null;
+        return RESERVED.contains(parts.get(0).toLowerCase(Locale.ROOT)) ? null : parts;
+    }
+
+    private static Tree refAndPath(List<String> parts) {
+        if (parts == null) return null;
+        // .../refs/heads/main/path
+        int ref = parts.size() > 5 && "refs".equals(parts.get(3))
+                && ("heads".equals(parts.get(4)) || "tags".equals(parts.get(4))) ? 5 : 3;
+        return new Tree(parts.get(0), stripGit(parts.get(1)), parts.size() > ref ? parts.get(ref) : "",
+                parts.size() > ref + 1 ? String.join("/", parts.subList(ref + 1, parts.size())) : "");
     }
 
     /** github.com/owner/repo/tree/branch[/folder/inside] */

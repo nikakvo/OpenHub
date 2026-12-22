@@ -17,23 +17,32 @@
         app:srcCompat="@drawable/ic_download"
         app:tint="?colorAccent"/>
 
-    <TextView
-        android:id="@+id/file_name"
+    <!-- one below the other with a big font size (ReleasesAdapter) -->
+    <LinearLayout
+        android:id="@+id/file_texts"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:textColor="?android:textColorPrimary"
-        android:textSize="13sp"
-        android:layout_weight="1"
         android:layout_marginStart="10dp"
-        android:fontFamily="?look_mono"
-        android:maxLines="1"
-        android:ellipsize="middle"/>
-    <TextView
-        android:id="@+id/file_meta"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textColor="?android:textColorSecondary"
-        android:textSize="13sp"
-        android:layout_marginStart="@dimen/spacing_small"
-        android:maxLines="1"/>
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/file_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textColor="?android:textColorPrimary"
+            android:textSize="13sp"
+            android:layout_weight="1"
+            android:fontFamily="?look_mono"
+            android:maxLines="1"
+            android:ellipsize="middle"/>
+        <TextView
+            android:id="@+id/file_meta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="13sp"
+            android:layout_marginStart="@dimen/spacing_small"
+            android:maxLines="1"/>
+    </LinearLayout>
 </LinearLayout>

@@ -3,6 +3,7 @@
 <resources>
     <string name="inbox_widget_name">Home screen widget</string>
     <string name="inbox_widget_summary">Your unread GitHub notifications on the home screen</string>
+    <string name="inbox_widget_added">The widget is on the home screen</string>
     <string name="inbox_widget_how">Your home screen app cannot add it from here. Touch and hold an empty place on the home screen, open Widgets and drag the one of OpenHub.</string>
     <string name="inbox_tile_name">Quick Settings tile</string>
     <string name="inbox_tile_summary">The number of unread notifications in the panel you pull down from the top</string>

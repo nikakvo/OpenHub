@@ -375,7 +375,7 @@ public class CollaboratorsActivity extends BaseActivity {
     private void showInvite() {
         AlertDialog.Builder builder = new ScreenDialog.Builder(this);
         Context ctx = builder.getContext();
-        int pad = getResources().getDimensionPixelSize(R.dimen.spacing_large);
+        int pad = Math.round(24 * getResources().getDisplayMetrics().density); // where the title starts
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(pad, pad / 2, pad, 0);
@@ -384,7 +384,12 @@ public class CollaboratorsActivity extends BaseActivity {
         loginEdit.setHint(R.string.collaborators_login_hint);
         loginEdit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         loginEdit.setSingleLine(true);
-        box.addView(loginEdit);
+        // the line of the field is drawn a little inside of it
+        LinearLayout.LayoutParams wide = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        wide.leftMargin = -loginEdit.getPaddingLeft();
+        wide.rightMargin = -loginEdit.getPaddingRight();
+        box.addView(loginEdit, wide);
 
         // Write, like GitHub gives a collaborator of a personal repository
         final int[] role = {Collaborators.index("write")};

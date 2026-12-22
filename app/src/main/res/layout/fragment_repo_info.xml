@@ -166,10 +166,11 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"/>
 
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:text="@string/look_stars"
                     android:textColor="?android:textColorSecondary"
                     android:textSize="@dimen/text_mini"/>
@@ -190,10 +191,11 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"/>
 
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:text="@string/forks"
                     android:textColor="?android:textColorSecondary"
                     android:textSize="@dimen/text_mini"/>
@@ -214,10 +216,11 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"/>
 
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:text="@string/issues"
                     android:textColor="?android:textColorSecondary"
                     android:textSize="@dimen/text_mini"/>
@@ -238,10 +241,11 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"/>
 
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:text="@string/pulls_tile"
                     android:textColor="?android:textColorSecondary"
                     android:textSize="@dimen/text_mini"/>
@@ -262,10 +266,11 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"/>
 
-                <TextView
+                <com.thirtydegreesray.openhub.ui.widget.FitTextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:text="@string/watchers"
                     android:textColor="?android:textColorSecondary"
                     android:textSize="@dimen/text_mini"/>
@@ -362,6 +367,8 @@
                     app:srcCompat="@drawable/ic_edit"/>
                 <com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView
                     android:id="@+id/web_view"
+                    android:layout_marginStart="1dp"
+                    android:layout_marginEnd="1dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:webview_background="?card_background"

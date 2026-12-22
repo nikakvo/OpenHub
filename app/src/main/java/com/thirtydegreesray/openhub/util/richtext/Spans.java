@@ -252,6 +252,26 @@ final class Spans {
         }
     }
 
+    /** A line of a suggested change, over the background of its code block. */
+    static final class DiffLine implements LineBackgroundSpan {
+
+        private final int color;
+
+        DiffLine(boolean added) {
+            color = added ? 0x403FB950 : 0x40F85149;
+        }
+
+        @Override
+        public void drawBackground(@NonNull Canvas canvas, @NonNull Paint paint, int left, int right,
+                                   int top, int baseline, int bottom, @NonNull CharSequence text,
+                                   int start, int end, int lineNumber) {
+            int old = paint.getColor();
+            paint.setColor(color);
+            canvas.drawRect(left, top, right, bottom, paint);
+            paint.setColor(old);
+        }
+    }
+
     /**
      * The thin line under a big heading (h1, h2), like github.com: the last line of the
      * heading gets some space below it and the line is drawn at its bottom.

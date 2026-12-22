@@ -15,7 +15,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        <com.thirtydegreesray.openhub.ui.widget.FitTextView
             android:id="@+id/contributions_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
