@@ -9,6 +9,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatTextView;
 
+import com.thirtydegreesray.openhub.util.TextFit;
+
 /**
  * One line that gets smaller instead of being cut when its place is too narrow (names below the
  * numbers of a page with a big font size).
@@ -31,11 +33,12 @@ public final class FitTextView extends AppCompatTextView {
         if (MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED) {
             int width = MeasureSpec.getSize(widthSpec) - getCompoundPaddingLeft() - getCompoundPaddingRight();
             TextPaint paint = new TextPaint(getPaint());
-            paint.setTextSize(fullSize);
-            float needed = paint.measureText(getText().toString());
-            float scale = needed <= width || needed == 0 ? 1 : Math.max(SMALLEST, width / needed * 0.98f);
-            float size = fullSize * scale;
-            if (Math.abs(size - getTextSize()) > 0.5f) setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
+            String text = getText().toString();
+            float size = TextFit.size(fullSize, fullSize * SMALLEST, width, at -> {
+                paint.setTextSize((float) at);
+                return paint.measureText(text);
+            });
+            if (size != getTextSize()) setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
         }
         super.onMeasure(widthSpec, heightSpec);
     }

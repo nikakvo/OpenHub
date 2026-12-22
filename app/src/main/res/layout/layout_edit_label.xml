@@ -17,7 +17,7 @@
         android:padding="@dimen/spacing_normal"
         android:textSize="@dimen/text_large"
         android:maxLines="1"
-                    android:ellipsize="end"
+        android:ellipsize="end"
         android:textStyle="bold"/>
 
     <com.google.android.material.textfield.TextInputLayout

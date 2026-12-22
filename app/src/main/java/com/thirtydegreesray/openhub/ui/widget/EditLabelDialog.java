@@ -98,16 +98,19 @@ public class EditLabelDialog implements DialogInterface.OnDismissListener,
         int[] colorsResId = activity.getResources().getIntArray(R.array.simple_labels_color_array);
         LinearLayout rowLay = null;
         int colorViewHeight = WindowUtil.dipToPx(activity, 36);
+        int colorViewPadding = WindowUtil.dipToPx(activity, 3);
 
         for (int i = 0; i < colorsResId.length; i++) {
             if (rowLay == null || i % 4 == 0) {
                 rowLay = new LinearLayout(activity);
                 rowLay.setOrientation(LinearLayout.HORIZONTAL);
+                rowLay.setBaselineAligned(false); // a smaller text keeps its tile in the row
                 ViewGroup.LayoutParams layoutParams = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 rowLay.setLayoutParams(layoutParams);
                 colorsLay.addView(rowLay);
             }
-            TextView colorView = new TextView(activity);
+            TextView colorView = new FitTextView(activity, null);
+            colorView.setPadding(colorViewPadding, 0, colorViewPadding, 0);
             LinearLayout.LayoutParams colorLayoutParams = new LinearLayout.LayoutParams(0, colorViewHeight);
             colorLayoutParams.weight = 1;
             colorView.setLayoutParams(colorLayoutParams);

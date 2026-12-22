@@ -75,7 +75,7 @@ public final class AccountToggle {
                     m.topMargin = 0;
                     m.bottomMargin = 0;
                     m.setMarginStart(Math.round(8 * density));
-                    m.setMarginEnd(Math.round(2 * density));
+                    m.setMarginEnd(Math.round(4 * density)); // room for the pulse
                 }
                 toggle.setLayoutParams(lp);
             }
