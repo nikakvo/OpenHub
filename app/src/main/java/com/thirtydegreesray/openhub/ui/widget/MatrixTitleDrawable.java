@@ -114,7 +114,7 @@ public final class MatrixTitleDrawable extends android.graphics.drawable.Drawabl
         drawable.barText = barText;
         toolbar.setTag(R.id.matrix_title_tag, drawable);
         toolbar.setTitleTextColor(Color.TRANSPARENT);
-        toolbar.setSubtitleTextColor(MatrixColor.get(toolbar.getContext(), R.attr.mx_secondary));
+        toolbar.setSubtitleTextColor(MatrixColor.get(toolbar.getContext(), R.attr.mx_rain_text));
         toolbar.getOverlay().add(drawable);
         toolbar.getViewTreeObserver().addOnPreDrawListener(drawable);
         toolbar.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {

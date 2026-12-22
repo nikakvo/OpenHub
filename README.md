@@ -100,8 +100,8 @@ app goes to them; see [Credits](#credits).
   its feature tiles jump to the matching section
 * **List styles**: soft cards, compact lines, Matrix (one color on black) or the classic look;
   Automatic picks one that fits the side menu and the theme, and everything can be mixed
-* **Matrix color**: the rain and the Matrix list style in green, blue, purple, red, orange,
-  white and more
+* **Matrix color** and **Rain color**, chosen apart: green, blue, purple, red, orange, white
+  and more
 * Light, dark and AMOLED dark themes, many accent colors, colored or plain side menu icons
 * Comments look like on github.com (GitHub's own rendering): pictures, tables, task lists,
   alerts with GitHub's icons, quotes, nested lists, footnotes, keys, bold `@mentions` and

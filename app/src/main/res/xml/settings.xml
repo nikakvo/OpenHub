@@ -24,6 +24,12 @@
             android:summary="@string/matrix_color_summary"
             android:key="matrixColor"/>
 
+        <com.thirtydegreesray.openhub.ui.widget.colorChooser.ColorChooserPreference
+            android:icon="@drawable/ic_pref_accent"
+            android:title="@string/rain_color_title"
+            android:summary="@string/rain_color_summary"
+            android:key="rainColor"/>
+
         <Preference
             android:icon="@drawable/ic_pref_list"
             android:title="@string/list_style_title"

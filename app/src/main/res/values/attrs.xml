@@ -57,7 +57,10 @@
     <attr name="mx_primary" format="color|reference"/>
     <attr name="mx_window" format="color|reference"/>
     <attr name="mx_card" format="color|reference"/>
-    <attr name="mx_line" format="color|reference"/>
+    <attr name="mx_rain_text" format="color|reference"/>
+    <attr name="mx_rain_pale" format="color|reference"/>
+    <attr name="mx_rain_bright" format="color|reference"/>
+    <attr name="mx_rain_line" format="color|reference"/>
     <attr name="mx_dialog_theme" format="reference"/>
     <attr name="mx_popup_theme" format="reference"/>
     <attr name="mx_context_popup_theme" format="reference"/>

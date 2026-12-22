@@ -74,7 +74,7 @@ public final class Look {
 
     /** Lays the look over the theme of a screen; again when the theme was set again. */
     public static void apply(@NonNull Context context) {
-        context.getTheme().applyStyle(MatrixColor.style(context), true);
+        MatrixColor.apply(context);
         int style = overlay(current(context), PrefUtils.getTheme());
         if (style != 0) context.getTheme().applyStyle(style, true);
     }

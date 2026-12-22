@@ -26,7 +26,10 @@
         <item name="mx_primary">@color/mx_green_primary</item>
         <item name="mx_window">@color/mx_green_window</item>
         <item name="mx_card">@color/mx_green_card</item>
-        <item name="mx_line">@color/mx_green_line</item>
+        <item name="mx_rain_text">@color/mx_green_secondary</item>
+        <item name="mx_rain_pale">@color/mx_green_text</item>
+        <item name="mx_rain_bright">@color/mx_green_bright</item>
+        <item name="mx_rain_line">@color/mx_green_line</item>
         <item name="mx_dialog_theme">@style/DialogThemeMatrix.Green</item>
         <item name="mx_popup_theme">@style/PopupThemeMatrix.Green</item>
         <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Green</item>

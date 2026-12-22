@@ -51,20 +51,27 @@ public class MatrixColorTest {
     }
 
     @Test
-    public void theArrayFollowsTheOrderOfTheSetting() throws Exception {
-        NodeList items = ((Element) read("array").item(0)).getElementsByTagName("item");
-        assertEquals(MatrixColor.COLORS.length, items.getLength());
-        for (int i = 0; i < items.getLength(); i++) {
-            assertEquals("@color/mx_" + MatrixColor.COLORS[i] + "_accent", items.item(i).getTextContent());
+    public void theArraysFollowTheOrderOfTheSetting() throws Exception {
+        NodeList arrays = read("array");
+        String[] parts = {"_accent", "_bright"};
+        assertEquals(parts.length, arrays.getLength());
+        for (int k = 0; k < parts.length; k++) {
+            NodeList items = ((Element) arrays.item(k)).getElementsByTagName("item");
+            assertEquals(MatrixColor.COLORS.length, items.getLength());
+            for (int i = 0; i < items.getLength(); i++) {
+                assertEquals("@color/mx_" + MatrixColor.COLORS[i] + parts[k], items.item(i).getTextContent());
+            }
         }
     }
 
-    /** The setting finds a color by its value, so no two may be the same. */
+    /** The setting finds a color by its value, so no two in a row may be the same. */
     @Test
-    public void allAccentsDiffer() throws Exception {
+    public void theColorsOfARowDiffer() throws Exception {
         Map<String, String> colors = colors();
-        Set<String> seen = new HashSet<>();
-        for (String name : MatrixColor.COLORS) assertTrue(name, seen.add(colors.get("mx_" + name + "_accent")));
+        for (String part : new String[]{"_accent", "_bright"}) {
+            Set<String> seen = new HashSet<>();
+            for (String name : MatrixColor.COLORS) assertTrue(name + part, seen.add(colors.get("mx_" + name + part)));
+        }
     }
 
     @Test
@@ -82,22 +89,27 @@ public class MatrixColorTest {
 
     @Test
     public void everyStyleHasEveryPart() throws Exception {
+        everyStyleHas("MatrixColor.", 13);
+        everyStyleHas("RainColor.", 7);
+    }
+
+    private static void everyStyleHas(String group, int parts) throws Exception {
         NodeList styles = read("style");
         int found = 0;
         for (int i = 0; i < styles.getLength(); i++) {
             Element style = (Element) styles.item(i);
-            if (!style.getAttribute("name").startsWith("MatrixColor.")) continue;
+            if (!style.getAttribute("name").startsWith(group)) continue;
             String name = MatrixColor.COLORS[found++];
-            assertEquals("MatrixColor." + name.replace("_", ""), "MatrixColor."
-                    + style.getAttribute("name").substring(12).toLowerCase(java.util.Locale.ROOT));
+            assertEquals(name.replace("_", ""), style.getAttribute("name").substring(group.length())
+                    .toLowerCase(java.util.Locale.ROOT));
             NodeList items = style.getElementsByTagName("item");
-            assertEquals(name, 17, items.getLength());
+            assertEquals(group + name, parts, items.getLength());
             for (int j = 0; j < items.getLength(); j++) {
                 String value = items.item(j).getTextContent();
                 if (value.startsWith("@color/")) assertTrue(value, value.startsWith("@color/mx_" + name + "_"));
             }
         }
-        assertEquals(MatrixColor.COLORS.length, found);
+        assertEquals(group, MatrixColor.COLORS.length, found);
     }
 
     @Test

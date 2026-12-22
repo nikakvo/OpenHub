@@ -13,7 +13,9 @@
     <string name="list_style_classic_desc">The look OpenHub always had</string>
     <string name="list_style_now">Automatic: %1$s</string>
     <string name="matrix_color_title">Matrix color</string>
-    <string name="matrix_color_summary">The rain and the Matrix list style</string>
+    <string name="matrix_color_summary">Frames, buttons and texts</string>
+    <string name="rain_color_title">Rain color</string>
+    <string name="rain_color_summary">The Matrix rain and the titles on it</string>
     <string name="profile_header_title">Profile header</string>
     <string name="profile_header_picture">Profile picture</string>
     <string name="look_stars">Stars</string>

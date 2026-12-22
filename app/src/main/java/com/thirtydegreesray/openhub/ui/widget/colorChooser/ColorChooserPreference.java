@@ -8,6 +8,7 @@ import android.view.View;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import androidx.core.graphics.BlendModeColorFilterCompat;
 import androidx.core.graphics.BlendModeCompat;
 import androidx.preference.Preference;
@@ -74,28 +75,37 @@ public class ColorChooserPreference extends Preference {
     protected void onClick() {
         super.onClick();
         oriColor = getSelectedColor();
-        ColorGridDialog.show(BaseActivity.getCurActivity(), isMatrix() ? R.string.matrix_color_title : R.string.theme_accent_color,
+        ColorGridDialog.show(BaseActivity.getCurActivity(), title(),
                 getColors(), oriColor, this::onColorSelection);
     }
 
     private void onColorSelection(@ColorInt int selectedColor) {
-        if (isMatrix()) MatrixColor.save(getContext(), getColorIndex(selectedColor));
+        if (isMatrix()) MatrixColor.save(getContext(), getKey(), getColorIndex(selectedColor));
         else PrefUtils.set(PrefUtils.ACCENT_COLOR, getColorIndex(selectedColor));
         if (colorChooserCallback != null && oriColor != selectedColor) {
             colorChooserCallback.onColorChanged(oriColor, selectedColor);
         }
     }
 
-
-    /** The same row for the Matrix color as for the accent color of the theme. */
+    /** The same row for the colors of the Matrix as for the accent color of the theme. */
     private boolean isMatrix() {
-        return MatrixColor.PREF.equals(getKey());
+        return MatrixColor.PREF.equals(getKey()) || isRain();
+    }
+
+    private boolean isRain() {
+        return MatrixColor.RAIN.equals(getKey());
+    }
+
+    @StringRes
+    private int title() {
+        return isRain() ? R.string.rain_color_title
+                : isMatrix() ? R.string.matrix_color_title : R.string.theme_accent_color;
     }
 
     @NonNull
     private int[] getColors() {
-        return getContext().getResources().getIntArray(
-                isMatrix() ? R.array.matrix_color_array : R.array.accent_color_array);
+        return getContext().getResources().getIntArray(isRain() ? R.array.rain_color_array
+                : isMatrix() ? R.array.matrix_color_array : R.array.accent_color_array);
     }
 
     private int getColorByIndex(int index) {
@@ -107,7 +117,7 @@ public class ColorChooserPreference extends Preference {
     }
 
     private int getSelectedColor() {
-        return getColorByIndex(isMatrix() ? MatrixColor.index(getContext()) : PrefUtils.getAccentColor());
+        return getColorByIndex(isMatrix() ? MatrixColor.index(getContext(), getKey()) : PrefUtils.getAccentColor());
     }
 
     private List<Integer> getColorList() {

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The colors of the Matrix look and rain (Settings - Matrix color). Each has the parts of the
+<!-- The colors of the Matrix look and rain (Settings - Matrix color, Rain color). Each has the parts of the
      green original in its own hue, as light as they need to be to read well on black. util/MatrixColor
      lays one of the styles over the theme; layouts and code name only ?mx_... -->
 <resources>
@@ -187,9 +187,6 @@
     <color name="mx_white_line">#47CBCBCB</color>
 
     <style name="MatrixColor.Green" parent="">
-        <item name="mx_rain">@color/mx_green_rain</item>
-        <item name="mx_head">@color/mx_green_head</item>
-        <item name="mx_title">@color/mx_green_title</item>
         <item name="mx_bright">@color/mx_green_bright</item>
         <item name="mx_text">@color/mx_green_text</item>
         <item name="mx_secondary">@color/mx_green_secondary</item>
@@ -200,15 +197,11 @@
         <item name="mx_primary">@color/mx_green_primary</item>
         <item name="mx_window">@color/mx_green_window</item>
         <item name="mx_card">@color/mx_green_card</item>
-        <item name="mx_line">@color/mx_green_line</item>
         <item name="mx_dialog_theme">@style/DialogThemeMatrix.Green</item>
         <item name="mx_popup_theme">@style/PopupThemeMatrix.Green</item>
         <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Green</item>
     </style>
     <style name="MatrixColor.Teal" parent="">
-        <item name="mx_rain">@color/mx_teal_rain</item>
-        <item name="mx_head">@color/mx_teal_head</item>
-        <item name="mx_title">@color/mx_teal_title</item>
         <item name="mx_bright">@color/mx_teal_bright</item>
         <item name="mx_text">@color/mx_teal_text</item>
         <item name="mx_secondary">@color/mx_teal_secondary</item>
@@ -219,15 +212,11 @@
         <item name="mx_primary">@color/mx_teal_primary</item>
         <item name="mx_window">@color/mx_teal_window</item>
         <item name="mx_card">@color/mx_teal_card</item>
-        <item name="mx_line">@color/mx_teal_line</item>
         <item name="mx_dialog_theme">@style/DialogThemeMatrix.Teal</item>
         <item name="mx_popup_theme">@style/PopupThemeMatrix.Teal</item>
         <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Teal</item>
     </style>
     <style name="MatrixColor.Cyan" parent="">
-        <item name="mx_rain">@color/mx_cyan_rain</item>
-        <item name="mx_head">@color/mx_cyan_head</item>
-        <item name="mx_title">@color/mx_cyan_title</item>
         <item name="mx_bright">@color/mx_cyan_bright</item>
         <item name="mx_text">@color/mx_cyan_text</item>
         <item name="mx_secondary">@color/mx_cyan_secondary</item>
@@ -238,15 +227,11 @@
         <item name="mx_primary">@color/mx_cyan_primary</item>
         <item name="mx_window">@color/mx_cyan_window</item>
         <item name="mx_card">@color/mx_cyan_card</item>
-        <item name="mx_line">@color/mx_cyan_line</item>
         <item name="mx_dialog_theme">@style/DialogThemeMatrix.Cyan</item>
         <item name="mx_popup_theme">@style/PopupThemeMatrix.Cyan</item>
         <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Cyan</item>
     </style>
     <style name="MatrixColor.LightBlue" parent="">
-        <item name="mx_rain">@color/mx_light_blue_rain</item>
-        <item name="mx_head">@color/mx_light_blue_head</item>
-        <item name="mx_title">@color/mx_light_blue_title</item>
         <item name="mx_bright">@color/mx_light_blue_bright</item>
         <item name="mx_text">@color/mx_light_blue_text</item>
         <item name="mx_secondary">@color/mx_light_blue_secondary</item>
@@ -257,15 +242,11 @@
         <item name="mx_primary">@color/mx_light_blue_primary</item>
         <item name="mx_window">@color/mx_light_blue_window</item>
         <item name="mx_card">@color/mx_light_blue_card</item>
-        <item name="mx_line">@color/mx_light_blue_line</item>
         <item name="mx_dialog_theme">@style/DialogThemeMatrix.LightBlue</item>
         <item name="mx_popup_theme">@style/PopupThemeMatrix.LightBlue</item>
         <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.LightBlue</item>
     </style>
     <style name="MatrixColor.Blue" parent="">
-        <item name="mx_rain">@color/mx_blue_rain</item>
-        <item name="mx_head">@color/mx_blue_head</item>
-        <item name="mx_title">@color/mx_blue_title</item>
         <item name="mx_bright">@color/mx_blue_bright</item>
         <item name="mx_text">@color/mx_blue_text</item>
         <item name="mx_secondary">@color/mx_blue_secondary</item>
@@ -276,15 +257,11 @@
         <item name="mx_primary">@color/mx_blue_primary</item>
         <item name="mx_window">@color/mx_blue_window</item>
         <item name="mx_card">@color/mx_blue_card</item>
-        <item name="mx_line">@color/mx_blue_line</item>
         <item name="mx_dialog_theme">@style/DialogThemeMatrix.Blue</item>
         <item name="mx_popup_theme">@style/PopupThemeMatrix.Blue</item>
         <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Blue</item>
     </style>
     <style name="MatrixColor.Indigo" parent="">
-        <item name="mx_rain">@color/mx_indigo_rain</item>
-        <item name="mx_head">@color/mx_indigo_head</item>
-        <item name="mx_title">@color/mx_indigo_title</item>
         <item name="mx_bright">@color/mx_indigo_bright</item>
         <item name="mx_text">@color/mx_indigo_text</item>
         <item name="mx_secondary">@color/mx_indigo_secondary</item>
@@ -295,15 +272,11 @@
         <item name="mx_primary">@color/mx_indigo_primary</item>
         <item name="mx_window">@color/mx_indigo_window</item>
         <item name="mx_card">@color/mx_indigo_card</item>
-        <item name="mx_line">@color/mx_indigo_line</item>
         <item name="mx_dialog_theme">@style/DialogThemeMatrix.Indigo</item>
         <item name="mx_popup_theme">@style/PopupThemeMatrix.Indigo</item>
         <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Indigo</item>
     </style>
     <style name="MatrixColor.Purple" parent="">
-        <item name="mx_rain">@color/mx_purple_rain</item>
-        <item name="mx_head">@color/mx_purple_head</item>
-        <item name="mx_title">@color/mx_purple_title</item>
         <item name="mx_bright">@color/mx_purple_bright</item>
         <item name="mx_text">@color/mx_purple_text</item>
         <item name="mx_secondary">@color/mx_purple_secondary</item>
@@ -314,15 +287,11 @@
         <item name="mx_primary">@color/mx_purple_primary</item>
         <item name="mx_window">@color/mx_purple_window</item>
         <item name="mx_card">@color/mx_purple_card</item>
-        <item name="mx_line">@color/mx_purple_line</item>
         <item name="mx_dialog_theme">@style/DialogThemeMatrix.Purple</item>
         <item name="mx_popup_theme">@style/PopupThemeMatrix.Purple</item>
         <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Purple</item>
     </style>
     <style name="MatrixColor.Magenta" parent="">
-        <item name="mx_rain">@color/mx_magenta_rain</item>
-        <item name="mx_head">@color/mx_magenta_head</item>
-        <item name="mx_title">@color/mx_magenta_title</item>
         <item name="mx_bright">@color/mx_magenta_bright</item>
         <item name="mx_text">@color/mx_magenta_text</item>
         <item name="mx_secondary">@color/mx_magenta_secondary</item>
@@ -333,15 +302,11 @@
         <item name="mx_primary">@color/mx_magenta_primary</item>
         <item name="mx_window">@color/mx_magenta_window</item>
         <item name="mx_card">@color/mx_magenta_card</item>
-        <item name="mx_line">@color/mx_magenta_line</item>
         <item name="mx_dialog_theme">@style/DialogThemeMatrix.Magenta</item>
         <item name="mx_popup_theme">@style/PopupThemeMatrix.Magenta</item>
         <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Magenta</item>
     </style>
     <style name="MatrixColor.Pink" parent="">
-        <item name="mx_rain">@color/mx_pink_rain</item>
-        <item name="mx_head">@color/mx_pink_head</item>
-        <item name="mx_title">@color/mx_pink_title</item>
         <item name="mx_bright">@color/mx_pink_bright</item>
         <item name="mx_text">@color/mx_pink_text</item>
         <item name="mx_secondary">@color/mx_pink_secondary</item>
@@ -352,15 +317,11 @@
         <item name="mx_primary">@color/mx_pink_primary</item>
         <item name="mx_window">@color/mx_pink_window</item>
         <item name="mx_card">@color/mx_pink_card</item>
-        <item name="mx_line">@color/mx_pink_line</item>
         <item name="mx_dialog_theme">@style/DialogThemeMatrix.Pink</item>
         <item name="mx_popup_theme">@style/PopupThemeMatrix.Pink</item>
         <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Pink</item>
     </style>
     <style name="MatrixColor.Red" parent="">
-        <item name="mx_rain">@color/mx_red_rain</item>
-        <item name="mx_head">@color/mx_red_head</item>
-        <item name="mx_title">@color/mx_red_title</item>
         <item name="mx_bright">@color/mx_red_bright</item>
         <item name="mx_text">@color/mx_red_text</item>
         <item name="mx_secondary">@color/mx_red_secondary</item>
@@ -371,15 +332,11 @@
         <item name="mx_primary">@color/mx_red_primary</item>
         <item name="mx_window">@color/mx_red_window</item>
         <item name="mx_card">@color/mx_red_card</item>
-        <item name="mx_line">@color/mx_red_line</item>
         <item name="mx_dialog_theme">@style/DialogThemeMatrix.Red</item>
         <item name="mx_popup_theme">@style/PopupThemeMatrix.Red</item>
         <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Red</item>
     </style>
     <style name="MatrixColor.Orange" parent="">
-        <item name="mx_rain">@color/mx_orange_rain</item>
-        <item name="mx_head">@color/mx_orange_head</item>
-        <item name="mx_title">@color/mx_orange_title</item>
         <item name="mx_bright">@color/mx_orange_bright</item>
         <item name="mx_text">@color/mx_orange_text</item>
         <item name="mx_secondary">@color/mx_orange_secondary</item>
@@ -390,15 +347,11 @@
         <item name="mx_primary">@color/mx_orange_primary</item>
         <item name="mx_window">@color/mx_orange_window</item>
         <item name="mx_card">@color/mx_orange_card</item>
-        <item name="mx_line">@color/mx_orange_line</item>
         <item name="mx_dialog_theme">@style/DialogThemeMatrix.Orange</item>
         <item name="mx_popup_theme">@style/PopupThemeMatrix.Orange</item>
         <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Orange</item>
     </style>
     <style name="MatrixColor.Yellow" parent="">
-        <item name="mx_rain">@color/mx_yellow_rain</item>
-        <item name="mx_head">@color/mx_yellow_head</item>
-        <item name="mx_title">@color/mx_yellow_title</item>
         <item name="mx_bright">@color/mx_yellow_bright</item>
         <item name="mx_text">@color/mx_yellow_text</item>
         <item name="mx_secondary">@color/mx_yellow_secondary</item>
@@ -409,15 +362,11 @@
         <item name="mx_primary">@color/mx_yellow_primary</item>
         <item name="mx_window">@color/mx_yellow_window</item>
         <item name="mx_card">@color/mx_yellow_card</item>
-        <item name="mx_line">@color/mx_yellow_line</item>
         <item name="mx_dialog_theme">@style/DialogThemeMatrix.Yellow</item>
         <item name="mx_popup_theme">@style/PopupThemeMatrix.Yellow</item>
         <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.Yellow</item>
     </style>
     <style name="MatrixColor.White" parent="">
-        <item name="mx_rain">@color/mx_white_rain</item>
-        <item name="mx_head">@color/mx_white_head</item>
-        <item name="mx_title">@color/mx_white_title</item>
         <item name="mx_bright">@color/mx_white_bright</item>
         <item name="mx_text">@color/mx_white_text</item>
         <item name="mx_secondary">@color/mx_white_secondary</item>
@@ -428,10 +377,128 @@
         <item name="mx_primary">@color/mx_white_primary</item>
         <item name="mx_window">@color/mx_white_window</item>
         <item name="mx_card">@color/mx_white_card</item>
-        <item name="mx_line">@color/mx_white_line</item>
         <item name="mx_dialog_theme">@style/DialogThemeMatrix.White</item>
         <item name="mx_popup_theme">@style/PopupThemeMatrix.White</item>
         <item name="mx_context_popup_theme">@style/ContextPopupThemeMatrix.White</item>
+    </style>
+
+    <!-- The rain and what stands on it (titles, the top of About), chosen apart from the rest -->
+    <style name="RainColor.Green" parent="">
+        <item name="mx_rain">@color/mx_green_rain</item>
+        <item name="mx_head">@color/mx_green_head</item>
+        <item name="mx_title">@color/mx_green_title</item>
+        <item name="mx_rain_text">@color/mx_green_secondary</item>
+        <item name="mx_rain_pale">@color/mx_green_text</item>
+        <item name="mx_rain_bright">@color/mx_green_bright</item>
+        <item name="mx_rain_line">@color/mx_green_line</item>
+    </style>
+    <style name="RainColor.Teal" parent="">
+        <item name="mx_rain">@color/mx_teal_rain</item>
+        <item name="mx_head">@color/mx_teal_head</item>
+        <item name="mx_title">@color/mx_teal_title</item>
+        <item name="mx_rain_text">@color/mx_teal_secondary</item>
+        <item name="mx_rain_pale">@color/mx_teal_text</item>
+        <item name="mx_rain_bright">@color/mx_teal_bright</item>
+        <item name="mx_rain_line">@color/mx_teal_line</item>
+    </style>
+    <style name="RainColor.Cyan" parent="">
+        <item name="mx_rain">@color/mx_cyan_rain</item>
+        <item name="mx_head">@color/mx_cyan_head</item>
+        <item name="mx_title">@color/mx_cyan_title</item>
+        <item name="mx_rain_text">@color/mx_cyan_secondary</item>
+        <item name="mx_rain_pale">@color/mx_cyan_text</item>
+        <item name="mx_rain_bright">@color/mx_cyan_bright</item>
+        <item name="mx_rain_line">@color/mx_cyan_line</item>
+    </style>
+    <style name="RainColor.LightBlue" parent="">
+        <item name="mx_rain">@color/mx_light_blue_rain</item>
+        <item name="mx_head">@color/mx_light_blue_head</item>
+        <item name="mx_title">@color/mx_light_blue_title</item>
+        <item name="mx_rain_text">@color/mx_light_blue_secondary</item>
+        <item name="mx_rain_pale">@color/mx_light_blue_text</item>
+        <item name="mx_rain_bright">@color/mx_light_blue_bright</item>
+        <item name="mx_rain_line">@color/mx_light_blue_line</item>
+    </style>
+    <style name="RainColor.Blue" parent="">
+        <item name="mx_rain">@color/mx_blue_rain</item>
+        <item name="mx_head">@color/mx_blue_head</item>
+        <item name="mx_title">@color/mx_blue_title</item>
+        <item name="mx_rain_text">@color/mx_blue_secondary</item>
+        <item name="mx_rain_pale">@color/mx_blue_text</item>
+        <item name="mx_rain_bright">@color/mx_blue_bright</item>
+        <item name="mx_rain_line">@color/mx_blue_line</item>
+    </style>
+    <style name="RainColor.Indigo" parent="">
+        <item name="mx_rain">@color/mx_indigo_rain</item>
+        <item name="mx_head">@color/mx_indigo_head</item>
+        <item name="mx_title">@color/mx_indigo_title</item>
+        <item name="mx_rain_text">@color/mx_indigo_secondary</item>
+        <item name="mx_rain_pale">@color/mx_indigo_text</item>
+        <item name="mx_rain_bright">@color/mx_indigo_bright</item>
+        <item name="mx_rain_line">@color/mx_indigo_line</item>
+    </style>
+    <style name="RainColor.Purple" parent="">
+        <item name="mx_rain">@color/mx_purple_rain</item>
+        <item name="mx_head">@color/mx_purple_head</item>
+        <item name="mx_title">@color/mx_purple_title</item>
+        <item name="mx_rain_text">@color/mx_purple_secondary</item>
+        <item name="mx_rain_pale">@color/mx_purple_text</item>
+        <item name="mx_rain_bright">@color/mx_purple_bright</item>
+        <item name="mx_rain_line">@color/mx_purple_line</item>
+    </style>
+    <style name="RainColor.Magenta" parent="">
+        <item name="mx_rain">@color/mx_magenta_rain</item>
+        <item name="mx_head">@color/mx_magenta_head</item>
+        <item name="mx_title">@color/mx_magenta_title</item>
+        <item name="mx_rain_text">@color/mx_magenta_secondary</item>
+        <item name="mx_rain_pale">@color/mx_magenta_text</item>
+        <item name="mx_rain_bright">@color/mx_magenta_bright</item>
+        <item name="mx_rain_line">@color/mx_magenta_line</item>
+    </style>
+    <style name="RainColor.Pink" parent="">
+        <item name="mx_rain">@color/mx_pink_rain</item>
+        <item name="mx_head">@color/mx_pink_head</item>
+        <item name="mx_title">@color/mx_pink_title</item>
+        <item name="mx_rain_text">@color/mx_pink_secondary</item>
+        <item name="mx_rain_pale">@color/mx_pink_text</item>
+        <item name="mx_rain_bright">@color/mx_pink_bright</item>
+        <item name="mx_rain_line">@color/mx_pink_line</item>
+    </style>
+    <style name="RainColor.Red" parent="">
+        <item name="mx_rain">@color/mx_red_rain</item>
+        <item name="mx_head">@color/mx_red_head</item>
+        <item name="mx_title">@color/mx_red_title</item>
+        <item name="mx_rain_text">@color/mx_red_secondary</item>
+        <item name="mx_rain_pale">@color/mx_red_text</item>
+        <item name="mx_rain_bright">@color/mx_red_bright</item>
+        <item name="mx_rain_line">@color/mx_red_line</item>
+    </style>
+    <style name="RainColor.Orange" parent="">
+        <item name="mx_rain">@color/mx_orange_rain</item>
+        <item name="mx_head">@color/mx_orange_head</item>
+        <item name="mx_title">@color/mx_orange_title</item>
+        <item name="mx_rain_text">@color/mx_orange_secondary</item>
+        <item name="mx_rain_pale">@color/mx_orange_text</item>
+        <item name="mx_rain_bright">@color/mx_orange_bright</item>
+        <item name="mx_rain_line">@color/mx_orange_line</item>
+    </style>
+    <style name="RainColor.Yellow" parent="">
+        <item name="mx_rain">@color/mx_yellow_rain</item>
+        <item name="mx_head">@color/mx_yellow_head</item>
+        <item name="mx_title">@color/mx_yellow_title</item>
+        <item name="mx_rain_text">@color/mx_yellow_secondary</item>
+        <item name="mx_rain_pale">@color/mx_yellow_text</item>
+        <item name="mx_rain_bright">@color/mx_yellow_bright</item>
+        <item name="mx_rain_line">@color/mx_yellow_line</item>
+    </style>
+    <style name="RainColor.White" parent="">
+        <item name="mx_rain">@color/mx_white_rain</item>
+        <item name="mx_head">@color/mx_white_head</item>
+        <item name="mx_title">@color/mx_white_title</item>
+        <item name="mx_rain_text">@color/mx_white_secondary</item>
+        <item name="mx_rain_pale">@color/mx_white_text</item>
+        <item name="mx_rain_bright">@color/mx_white_bright</item>
+        <item name="mx_rain_line">@color/mx_white_line</item>
     </style>
 
     <!-- Dialogs and popup menus have themes of their own: the colors by name, not as ?mx_... -->
@@ -633,5 +700,20 @@
         <item>@color/mx_orange_accent</item>
         <item>@color/mx_yellow_accent</item>
         <item>@color/mx_white_accent</item>
+    </array>
+    <array name="rain_color_array">
+        <item>@color/mx_green_bright</item>
+        <item>@color/mx_teal_bright</item>
+        <item>@color/mx_cyan_bright</item>
+        <item>@color/mx_light_blue_bright</item>
+        <item>@color/mx_blue_bright</item>
+        <item>@color/mx_indigo_bright</item>
+        <item>@color/mx_purple_bright</item>
+        <item>@color/mx_magenta_bright</item>
+        <item>@color/mx_pink_bright</item>
+        <item>@color/mx_red_bright</item>
+        <item>@color/mx_orange_bright</item>
+        <item>@color/mx_yellow_bright</item>
+        <item>@color/mx_white_bright</item>
     </array>
 </resources>

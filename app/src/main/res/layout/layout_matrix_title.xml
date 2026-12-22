@@ -29,7 +29,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
             android:textSize="13sp"
-            android:textColor="?mx_secondary"
+            android:textColor="?mx_rain_text"
             android:maxLines="1"
             android:ellipsize="end"/>
 
@@ -39,7 +39,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
             android:textSize="13sp"
-            android:textColor="?mx_bright"
+            android:textColor="?mx_rain_bright"
             android:text="_"
             android:importantForAccessibility="no"/>
     </LinearLayout>
@@ -47,5 +47,5 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="?mx_line"/>
+        android:background="?mx_rain_line"/>
 </LinearLayout>

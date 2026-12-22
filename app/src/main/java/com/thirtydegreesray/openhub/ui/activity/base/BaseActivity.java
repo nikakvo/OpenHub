@@ -114,7 +114,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     private String lookStamp() {
         return PrefUtils.getTheme() + "|" + PrefUtils.getAccentColor() + "|"
                 + com.thirtydegreesray.openhub.util.DrawerHeader.getStyle(this) + "|"
-                + Look.choice(this) + "|" + ProfileHeader.choice(this) + "|" + MatrixColor.choice(this);
+                + Look.choice(this) + "|" + ProfileHeader.choice(this) + "|" + MatrixColor.choices(this);
     }
 
     /** A rebuild that was asked for already counts as done for the look check in onResume. */

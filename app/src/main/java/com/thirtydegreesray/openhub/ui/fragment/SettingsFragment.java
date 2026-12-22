@@ -143,6 +143,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
         ((ColorChooserPreference) findPreference(PrefUtils.ACCENT_COLOR))
                 .setColorChooserCallback(this);
         ((ColorChooserPreference) findPreference(MatrixColor.PREF)).setColorChooserCallback(this);
+        ((ColorChooserPreference) findPreference(MatrixColor.RAIN)).setColorChooserCallback(this);
     }
 
     @Override
@@ -676,6 +677,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
         // only the colors that do something
         findPreference(PrefUtils.ACCENT_COLOR).setVisible(!Look.hasOwnAccent(context));
         findPreference(MatrixColor.PREF).setVisible(MatrixColor.isUsed(context));
+        findPreference(MatrixColor.RAIN).setVisible(MatrixColor.hasRain(context));
     }
 
     /** The list styles with a small picture of each. */
@@ -771,7 +773,8 @@ public class SettingsFragment extends PreferenceFragmentCompat
     static {
         icon(PrefUtils.THEME, 0xFFA371F7, 0xFF8250DF);
         icon(PrefUtils.ACCENT_COLOR, 0xFF58A6FF, 0xFF0969DA);
-        icon(MatrixColor.PREF, 0xFF3FB950, 0xFF1A7F37);
+        icon(MatrixColor.PREF, 0xFF56D4DD, 0xFF1B7C83);
+        icon(MatrixColor.RAIN, 0xFF3FB950, 0xFF1A7F37);
         icon(DrawerIcons.PREF, 0xFFE3B341, 0xFF9A6700);
         icon(DrawerHeader.PREF, 0xFF3FB950, 0xFF1A7F37);
         icon(Look.PREF, 0xFF56D4DD, 0xFF1B7C83);
