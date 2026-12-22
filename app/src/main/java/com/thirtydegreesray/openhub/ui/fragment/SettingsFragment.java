@@ -25,6 +25,10 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Icon;
 
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.util.InsightsHistory;
+import com.thirtydegreesray.openhub.dao.AuthUser;
+import com.thirtydegreesray.openhub.AppData;
+import androidx.annotation.Nullable;
 import com.thirtydegreesray.openhub.service.InboxTileService;
 import com.thirtydegreesray.openhub.service.InboxWidget;
 import com.thirtydegreesray.openhub.ui.widget.colorChooser.ColorChooserPreference;
@@ -114,6 +118,9 @@ public class SettingsFragment extends PreferenceFragmentCompat
         findPreference(RepoActivityNotifier.PREF_ENABLED).setOnPreferenceChangeListener(this);
         findPreference(RepoActivityNotifier.PREF_INTERVAL).setOnPreferenceClickListener(this);
         updateNotificationIntervals();
+        findPreference(InsightsHistory.PREF_KEEP).setOnPreferenceChangeListener(this);
+        findPreference(InsightsHistory.PREF_DAILY).setOnPreferenceChangeListener(this);
+        findPreference(InsightsHistory.PREF_DELETE).setOnPreferenceClickListener(this);
         findPreference(AppUpdater.PREF_CHECK_NOW).setSummary(
                 getString(R.string.update_check_now_summary, AppUpdater.currentVersion()));
         updateWatchedReleasesSummary();
@@ -139,6 +146,11 @@ public class SettingsFragment extends PreferenceFragmentCompat
                 androidx.core.app.ActivityCompat.requestPermissions(getActivity(),
                         new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 0);
             }
+        } else if (getContext() != null && (InsightsHistory.PREF_KEEP.equals(preference.getKey())
+                || InsightsHistory.PREF_DAILY.equals(preference.getKey()))) {
+            preference.getPreferenceManager().getSharedPreferences().edit()
+                    .putBoolean(preference.getKey(), Boolean.TRUE.equals(newValue)).apply();
+            InsightsHistory.schedule(getContext());
         }
         return true;
     }
@@ -233,6 +245,9 @@ public class SettingsFragment extends PreferenceFragmentCompat
             case CLEAR_CACHE:
                 confirmClearCache();
                 return true;
+            case InsightsHistory.PREF_DELETE:
+                confirmDeleteInsights();
+                return true;
         }
         return false;
     }
@@ -289,6 +304,52 @@ public class SettingsFragment extends PreferenceFragmentCompat
         if (getContext() == null) return;
         new ScreenDialog.Builder(getContext()).setTitle(title).setMessage(text)
                 .setPositiveButton(R.string.ok, null).show();
+    }
+
+    @Nullable
+    private static String accountLogin() {
+        AuthUser user = AppData.INSTANCE.getAuthUser();
+        return user == null ? null : user.getLoginId();
+    }
+
+    /** How many repositories have an Insights history; none, nothing to delete. */
+    private void updateInsightsSummary() {
+        Preference pref = findPreference(InsightsHistory.PREF_DELETE);
+        String login = accountLogin();
+        if (pref == null || getContext() == null) return;
+        pref.setEnabled(false);
+        if (login == null) return;
+        Context app = getContext().getApplicationContext();
+        new Thread(() -> {
+            int count = InsightsHistory.get(app).repositories(login).size();
+            if (getActivity() == null) return;
+            getActivity().runOnUiThread(() -> {
+                if (!isAdded()) return;
+                pref.setEnabled(count > 0);
+                pref.setSummary(count == 0 ? getString(R.string.insights_delete_none)
+                        : getResources().getQuantityString(R.plurals.insights_delete_count, count, count));
+            });
+        }, "insights-count").start();
+    }
+
+    private void confirmDeleteInsights() {
+        String login = accountLogin();
+        if (getContext() == null || login == null) return;
+        Context app = getContext().getApplicationContext();
+        new ScreenDialog.Builder(getContext())
+                .setTitle(R.string.insights_delete)
+                .setMessage(R.string.insights_delete_all_message)
+                .setPositiveButton(R.string.delete, (dialog, which) -> new Thread(() -> {
+                    InsightsHistory.get(app).delete(login);
+                    if (getActivity() == null) return;
+                    getActivity().runOnUiThread(() -> {
+                        if (!isAdded()) return;
+                        Toasts.success(app, getString(R.string.insights_deleted), Toast.LENGTH_SHORT).show();
+                        updateInsightsSummary();
+                    });
+                }, "insights-delete").start())
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private static final String CLEAR_CACHE = "clearCache";
@@ -381,6 +442,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
         super.onResume();
         updateOpenLinksSummary();
         updateCacheSummary();
+        updateInsightsSummary();
         updateSavedRepliesSummary();
     }
 
@@ -629,6 +691,9 @@ public class SettingsFragment extends PreferenceFragmentCompat
         icon("cacheFirstEnable", 0xFF56D4DD, 0xFF1B7C83);
         icon("disableLoadingImage", 0xFF56D4DD, 0xFF1B7C83);
         icon(CLEAR_CACHE, 0xFF56D4DD, 0xFF1B7C83);
+        icon(InsightsHistory.PREF_KEEP, 0xFF3FB950, 0xFF1A7F37);
+        icon(InsightsHistory.PREF_DAILY, 0xFF3FB950, 0xFF1A7F37);
+        icon(InsightsHistory.PREF_DELETE, 0xFF3FB950, 0xFF1A7F37);
         icon("checkUpdates", 0xFF58A6FF, 0xFF0969DA);
         icon(AppUpdater.PREF_CHECK_NOW, 0xFF58A6FF, 0xFF0969DA);
     }

@@ -258,6 +258,13 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
             ActionsActivity.show(getActivity(), repository.getOwner().getLogin(),
                     repository.getName(), repository.getDefaultBranch(), canRun);
             return true;
+        } else if (itemId == R.id.action_insights) {
+            Repository repository = mPresenter.getRepository();
+            boolean canPush = repository.getPermissions() != null
+                    && (repository.getPermissions().isPush() || repository.getPermissions().isAdmin());
+            startActivity(InsightsActivity.createIntent(this, repository.getOwner().getLogin(),
+                    repository.getName(), canPush));
+            return true;
         } else if (itemId == R.id.action_security) {
             Repository repository = mPresenter.getRepository();
             startActivity(SecurityActivity.createIntent(this, repository.getOwner().getLogin(),

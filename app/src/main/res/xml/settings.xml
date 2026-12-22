@@ -150,6 +150,32 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="group_insights"
+        android:title="@string/settings_group_insights">
+
+        <SwitchPreference
+            android:icon="@drawable/ic_insights"
+            android:title="@string/insights_keep"
+            android:summary="@string/insights_keep_summary"
+            android:key="insightsHistory"
+            android:defaultValue="true"/>
+
+        <SwitchPreference
+            android:icon="@drawable/ic_pref_schedule"
+            android:title="@string/insights_daily"
+            android:summary="@string/insights_daily_summary"
+            android:dependency="insightsHistory"
+            android:key="insightsDaily"
+            android:defaultValue="false"/>
+
+        <Preference
+            android:icon="@drawable/ic_delete"
+            android:title="@string/insights_delete"
+            android:key="insightsDelete"/>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="group_updates"
         android:title="@string/settings_group_updates">
 

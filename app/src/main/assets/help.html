@@ -344,6 +344,16 @@
     <tr><td>Commits</td><td>Require sign-off on commits made on the website.</td></tr>
     <tr><td>Releases</td><td>Release immutability: published releases and their files can no longer change (when GitHub offers it).</td></tr>
   </table></div>
+  <h3 id="insights">Insights</h3>
+  <p><strong>Insights</strong> in the repository menu shows how a repository is doing. Visitors, clones, where people come from and popular pages appear only for repositories you can push to: GitHub shows them to nobody else.</p>
+  <ul>
+    <li><span class="ui">14 days</span>, <span class="ui">3 months</span> and <span class="ui">Year</span> switch the charts of visitors and clones. Tap a bar for its numbers. The strong part of a bar is the number of different people. Weeks and months show only views and clones: somebody who came on three days would be counted three times.</li>
+    <li>GitHub keeps visitors and clones for <strong>14 days</strong>. OpenHub keeps them longer on this phone, from the first time you open Insights of a repository. A grey line at the bottom means no data for that time. Days are GitHub's (UTC).</li>
+    <li><strong>Settings → Check every day</strong> loads the new numbers in the background, so no day is missed when you do not open Insights for two weeks. It is off by default and shows no notifications.</li>
+    <li><span class="ui">Downloads</span> counts the files of the releases; tap a release for each file. Files that are no longer on GitHub stay in the list with the last count seen.</li>
+    <li><span class="ui">Commits</span> may say that GitHub is still counting: it counts only when somebody asks. The app asks again by itself.</li>
+    <li><span class="ui">Delete history</span> at the bottom deletes this repository's history from the phone; <strong>Settings → Delete the history</strong> deletes all of it. Logging out deletes the history of that account. It is not in backups, and <span class="ui">Clear cache</span> does not touch it.</li>
+  </ul>
   <h3 id="deploykeys">Deploy keys</h3>
   <p>A <strong>deploy key</strong> is an SSH key that gives one server, device or script access to this one repository, without your account: for example a build server, a backup job or Termux on another phone. <span class="ui">Deploy keys</span> in the repository settings (under Rulesets) lists them, like github.com.</p>
   <ul>
@@ -776,6 +786,9 @@
     <tr><td>Open GitHub links in OpenHub</td><td>Whether github.com links from other apps open here (<a href="#links">19</a>)</td></tr>
     <tr><td>Disable loading network image</td><td>No pictures and avatars on mobile data (an avatar not loaded yet shows a grey person instead). A picture you tap (<span class="ui">[picture]</span> in a comment, an image file) still opens and loads</td></tr>
     <tr><td>Clear cache</td><td>Shows how much the saved pages and images take and removes them after a confirmation; everything loads from the network again. Accounts, settings, bookmarks and history stay. The saved pages of READMEs and comments are also emptied by themselves at app start when they take more than 50 MB</td></tr>
+    <tr><td>Insights: Keep the history</td><td><span class="pill p-green">on</span> by default: visitors, clones and download counts of the repositories whose Insights you open stay on this phone (<a href="#insights">6</a>)</td></tr>
+    <tr><td>Insights: Check every day</td><td>Loads the new numbers once a day in the background. Off by default</td></tr>
+    <tr><td>Insights: Delete the history</td><td>Shows for how many repositories a history is kept and deletes all of it after a confirmation</td></tr>
     <tr><td>Check for updates</td><td><span class="pill p-green">on</span> by default: a new OpenHub version is announced at start</td></tr>
     <tr><td>Check for updates now</td><td>Check right away; shows the installed version</td></tr>
   </table></div>

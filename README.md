@@ -150,6 +150,9 @@ app goes to them; see [Credits](#credits).
   (for Dependabot also your version, CVSS 4.0 and 3.x scores, the EPSS exploit chance);
   dismiss, close and reopen them; admins turn Dependabot alerts and security updates,
   secret scanning, push protection and private vulnerability reporting on or off
+* **Insights**: visitors, clones, where people come from and popular pages (repositories you
+  can push to), downloads per release, commits and contributors. GitHub forgets visitors after
+  14 days; the phone keeps them, with an optional daily check
 * **Deploy keys**: add (paste the key or pick a .pub file; private keys are refused on the
   phone) and delete, with SHA256 fingerprints and when each key was last used
 * **Webhooks**: how the last delivery went, turn off and on, ping, delete; recent

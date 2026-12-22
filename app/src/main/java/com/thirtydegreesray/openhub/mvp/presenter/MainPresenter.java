@@ -74,7 +74,7 @@ public class MainPresenter extends BasePresenter<IMainContract.View>
         db.authUserDao().delete(AppData.INSTANCE.getAuthUser());
         // also by login name, so no row can stay behind whatever form its token has
         if (login != null) db.authUserDao().deleteByLogin(login);
-        SignOut.cleanUp(token);
+        SignOut.cleanUp(login, token);
         AppData.INSTANCE.setAuthUser(null);
         AppData.INSTANCE.setLoggedUser(null);
         mView.restartApp();

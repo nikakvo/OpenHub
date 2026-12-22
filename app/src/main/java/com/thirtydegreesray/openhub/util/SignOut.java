@@ -2,6 +2,7 @@ package com.thirtydegreesray.openhub.util;
 
 import androidx.annotation.Nullable;
 
+import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.AppConfig;
 import com.thirtydegreesray.openhub.http.core.AppRetrofit;
 
@@ -26,11 +27,15 @@ public final class SignOut {
     private SignOut() {
     }
 
-    /** @param token the token of the account that signs out (may be null) */
-    public static void cleanUp(@Nullable String token) {
+    /**
+     * @param login the account that signs out; its Insights history goes with it
+     * @param token its token (both may be null)
+     */
+    public static void cleanUp(@Nullable String login, @Nullable String token) {
         AppRetrofit.INSTANCE.clearClients();
         TokenRefresher.accountsChanged(null);
         new Thread(() -> {
+            if (login != null) InsightsHistory.get(AppApplication.get()).delete(login);
             AppRetrofit.INSTANCE.clearCache();
             revoke(token);
         }, "openhub-sign-out").start();

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Insights of a repository (InsightsActivity) and their history on the phone -->
+    <string name="insights">Insights</string>
+    <string name="insights_visitors">Visitors</string>
+    <string name="insights_clones">Clones</string>
+    <string name="insights_downloads">Downloads</string>
+    <string name="insights_referrers">Where people come from</string>
+    <string name="insights_pages">Popular pages</string>
+    <string name="insights_commits">Commits, last year</string>
+    <string name="insights_contributors">Contributors</string>
+
+    <string name="insights_period_days">14 days</string>
+    <string name="insights_period_months">3 months</string>
+    <string name="insights_period_year">Year</string>
+
+    <string name="insights_loading">Loading…</string>
+    <string name="insights_try_again">%1$s\nTap to try again.</string>
+    <string name="insights_views_sum">%1$s views, %2$s different people</string>
+    <string name="insights_clones_sum">%1$s clones, %2$s different people</string>
+    <string name="insights_views_average">%1$s views, %2$s a day on average</string>
+    <string name="insights_clones_average">%1$s clones, %2$s a day on average</string>
+    <string name="insights_tap">Tap a bar for its numbers.</string>
+    <string name="insights_tap_gaps">Tap a bar for its numbers. A grey line at the bottom means no data: GitHub was not asked in time.</string>
+    <string name="insights_bar_gap">%1$s: no data</string>
+    <string name="insights_bar">%1$s: %2$s</string>
+    <string name="insights_bar_uniques">%1$s: %2$s, different people: %3$s</string>
+    <string name="insights_bar_partly">%1$s: %2$s (data for %3$s days)</string>
+
+    <string name="insights_none_14">Nobody in the last 14 days.</string>
+    <string name="insights_count_uniques">%1$s (%2$s people)</string>
+    <string name="insights_repo_page">Repository page</string>
+    <string name="insights_computing">GitHub is still counting…</string>
+    <string name="insights_computing_later">GitHub is still counting. Tap to ask again.</string>
+    <string name="insights_no_commits">No commits in the last year.</string>
+    <string name="insights_no_contributors">GitHub lists no contributors.</string>
+    <plurals name="insights_commits_sum">
+        <item quantity="one">%1$s commit</item>
+        <item quantity="other">%1$s commits</item>
+    </plurals>
+    <plurals name="insights_downloads_sum">
+        <item quantity="one">%1$s download of the files in the releases</item>
+        <item quantity="other">%1$s downloads of the files in the releases</item>
+    </plurals>
+    <string name="insights_no_downloads">The releases have no files.</string>
+    <string name="insights_downloads_deleted">Files no longer on GitHub (last count seen)</string>
+    <string name="insights_show_all">Show all</string>
+
+    <string name="insights_history_since">History on this phone since %1$s. Days are GitHub\'s (UTC).</string>
+    <string name="insights_history_off">The history is turned off in Settings: GitHub itself keeps only 14 days.</string>
+    <string name="insights_delete_repo">Delete history</string>
+    <string name="insights_delete_repo_message">Delete the history of %1$s from this phone? Visitors and clones older than 14 days cannot be loaded again. The daily check forgets this repository until you open its Insights again.</string>
+    <string name="insights_deleted">History deleted</string>
+
+    <string name="settings_group_insights">Insights</string>
+    <string name="insights_keep">Keep the history</string>
+    <string name="insights_keep_summary">GitHub forgets visitors and clones after 14 days. The phone keeps them for the repositories whose Insights you open</string>
+    <string name="insights_daily">Check every day</string>
+    <string name="insights_daily_summary">Loads the new numbers in the background, so no day is missed</string>
+    <string name="insights_delete">Delete the history</string>
+    <string name="insights_delete_none">Nothing is kept</string>
+    <plurals name="insights_delete_count">
+        <item quantity="one">Kept for %1$d repository</item>
+        <item quantity="other">Kept for %1$d repositories</item>
+    </plurals>
+    <string name="insights_delete_all_message">Delete the Insights history of all repositories of this account from this phone? Visitors and clones older than 14 days cannot be loaded again.</string>
+</resources>
