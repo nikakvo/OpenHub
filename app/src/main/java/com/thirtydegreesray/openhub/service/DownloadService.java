@@ -521,8 +521,9 @@ public class DownloadService extends Service {
                         Formatter.formatFileSize(DownloadService.this, written));
                 if (verified) done = getString(R.string.download_verified) + ". " + done;
                 notifyFinished(this, true, done, target.openUri());
-                toast(getString(R.string.download_complete) + "\nDownload/" + displayName
-                        + (verified ? "\n" + getString(R.string.download_verified) : ""), true);
+                // Android shows two lines of a toast
+                toast(getString(verified ? R.string.download_saved_verified : R.string.download_complete)
+                        + "\nDownload/" + displayName, true);
             } catch (Exception e) {
                 if (target != null) target.discard();
                 if (cancelled) {

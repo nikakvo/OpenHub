@@ -7,6 +7,7 @@
     <string name="readme_edit">Edit README</string>
     <string name="download_checking">Checking SHA-256…</string>
     <string name="download_verified">SHA-256 verified</string>
+    <string name="download_saved_verified">Saved, SHA-256 verified</string>
     <string name="download_sha_mismatch">SHA-256 does not match GitHub\'s checksum: the file is damaged or was replaced, so it was deleted</string>
     <string name="copy_sha256">Copy SHA-256</string>
     <string name="share_files_add">Add to the repository files (%1$s)</string>
