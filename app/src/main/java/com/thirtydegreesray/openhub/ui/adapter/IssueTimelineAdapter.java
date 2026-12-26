@@ -23,6 +23,7 @@ import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.ui.widget.CircleBackgroundImageView;
 import com.thirtydegreesray.openhub.ui.widget.CircleImageView;
 import com.thirtydegreesray.openhub.ui.widget.IssueLabelSpan;
+import com.thirtydegreesray.openhub.util.Look;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
@@ -159,6 +160,10 @@ public class IssueTimelineAdapter extends BaseAdapter<BaseViewHolder, IssueEvent
             issueMeta = root.findViewById(R.id.issue_meta);
             subIssues = root.findViewById(R.id.issue_sub_issues);
             issueFields = root.findViewById(R.id.issue_fields);
+            if (Look.hasBigText(context)) {
+                // the round edit button hangs over the top right corner: a big date goes below it
+                ((LinearLayout.LayoutParams) time.getLayoutParams()).gravity = android.view.Gravity.BOTTOM;
+            }
         }
 
         /** "Assignees: a, b · Milestone: v1.0" */
