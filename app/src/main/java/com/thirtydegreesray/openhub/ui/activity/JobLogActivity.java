@@ -29,6 +29,7 @@ import com.thirtydegreesray.openhub.http.ActionsService;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.TextInputDialog;
+import com.thirtydegreesray.openhub.ui.widget.TouchLinearLayoutManager;
 import com.thirtydegreesray.openhub.util.ActionsLog;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.BundleHelper;
@@ -118,7 +119,7 @@ public class JobLogActivity extends BaseActivity {
                 owner + "/" + repo);
         primaryColor = resolveColor(android.R.attr.textColorPrimary);
         secondaryColor = resolveColor(android.R.attr.textColorSecondary);
-        layoutManager = new LinearLayoutManager(this);
+        layoutManager = new TouchLinearLayoutManager(this);
         list.setLayoutManager(layoutManager);
         list.setAdapter(adapter);
         PullRefresh.wrap(list, () -> {
