@@ -21,7 +21,7 @@ import okhttp3.Response;
 
 /**
  * What happens on the phone and at GitHub when an account signs out:
- * no HTTP client keeps its token, the cached GitHub pages (private ones too) are deleted,
+ * no HTTP client keeps its token, the cached GitHub pages and pictures (private ones too) are deleted,
  * and a token from the browser sign-in is revoked at GitHub, so it stops working
  * everywhere. A personal access token cannot be revoked by an app: the user deletes it
  * on github.com (Settings, Developer settings, Personal access tokens).
@@ -45,6 +45,8 @@ public final class SignOut {
     }
 
     /**
+     * Main thread only (the web views' cache).
+     *
      * @param login the account that signs out; its profile and Insights history go with it
      * @param token its token (both may be null)
      */
@@ -52,9 +54,10 @@ public final class SignOut {
         AppRetrofit.INSTANCE.clearClients();
         TokenRefresher.accountsChanged(null);
         KeptProfile.delete(AppApplication.get(), login);
+        PageCaches.clearInMemory(AppApplication.get());
         new Thread(() -> {
             if (login != null) InsightsHistory.get(AppApplication.get()).delete(login);
-            AppRetrofit.INSTANCE.clearCache();
+            PageCaches.clearFiles(AppApplication.get());
             revoke(token);
         }, "openhub-sign-out").start();
     }

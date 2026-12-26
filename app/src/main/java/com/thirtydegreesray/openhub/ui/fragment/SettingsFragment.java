@@ -434,14 +434,9 @@ public class SettingsFragment extends PreferenceFragmentCompat
         final Context context = getContext();
         if (context == null) return;
         final Context app = context.getApplicationContext();
-        com.bumptech.glide.Glide.get(app).clearMemory();
-        // the web views keep their own HTTP cache in cacheDir/WebView (shared by all of them)
-        com.thirtydegreesray.openhub.util.WebViewCache.clear(context);
+        com.thirtydegreesray.openhub.util.PageCaches.clearInMemory(context);
         new Thread(() -> {
-            com.thirtydegreesray.openhub.http.core.AppRetrofit.INSTANCE.clearCache();
-            com.bumptech.glide.Glide.get(app).clearDiskCache();
-            com.thirtydegreesray.openhub.util.ArtifactFiles.deleteTree(
-                    new java.io.File(app.getCacheDir(), "artifacts"));
+            com.thirtydegreesray.openhub.util.PageCaches.clearFiles(app);
             // the web views delete their files in the background: count after they are done
             waitUntilSettled(com.thirtydegreesray.openhub.util.WebViewCache.dir(app));
             if (getActivity() == null) return;
