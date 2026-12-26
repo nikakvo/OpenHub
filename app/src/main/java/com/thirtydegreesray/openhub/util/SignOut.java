@@ -45,12 +45,13 @@ public final class SignOut {
     }
 
     /**
-     * @param login the account that signs out; its Insights history goes with it
+     * @param login the account that signs out; its profile and Insights history go with it
      * @param token its token (both may be null)
      */
     public static void cleanUp(@Nullable String login, @Nullable String token) {
         AppRetrofit.INSTANCE.clearClients();
         TokenRefresher.accountsChanged(null);
+        KeptProfile.delete(AppApplication.get(), login);
         new Thread(() -> {
             if (login != null) InsightsHistory.get(AppApplication.get()).delete(login);
             AppRetrofit.INSTANCE.clearCache();

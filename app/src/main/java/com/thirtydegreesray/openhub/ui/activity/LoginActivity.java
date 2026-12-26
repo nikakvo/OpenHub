@@ -30,6 +30,7 @@ import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.KeptProfile;
 import com.thirtydegreesray.openhub.util.OAuthSession;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.Toasts;
@@ -224,6 +225,7 @@ public class LoginActivity extends BaseActivity {
             database.authUserDao().deleteByLogin(user.getLogin());
             database.authUserDao().insert(account);
         });
+        KeptProfile.save(AppApplication.get(), user.getLogin(), user);
         AppRetrofit.INSTANCE.clearClients();
         TokenRefresher.accountsChanged(account.getLoginId());
         AppData.INSTANCE.setAuthUser(account);

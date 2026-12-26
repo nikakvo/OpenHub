@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android 6-11 backups. Accounts (database with the encrypted GitHub tokens, which
      cannot be opened on another phone anyway), a running sign-in and the "sign in again"
-     marks of accounts are never backed up, nor is the inbox shown by the widget;
-     settings are. -->
+     marks of accounts are never backed up, nor are the inbox shown by the widget
+     and the profiles that open the app; settings are. -->
 <full-backup-content>
     <exclude domain="database" path="."/>
     <exclude domain="sharedpref" path="oauth_session.xml"/>
     <exclude domain="sharedpref" path="sign_in_state.xml"/>
     <exclude domain="sharedpref" path="inbox_snapshot.xml"/>
+    <exclude domain="sharedpref" path="kept_profiles.xml"/>
 </full-backup-content>

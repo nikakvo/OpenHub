@@ -99,6 +99,20 @@ public final class TokenRefresher {
         return result;
     }
 
+    /** The login of the saved account that has (or had, in this run) {@code token}, or null. */
+    @Nullable
+    public static String loginOf(@NonNull String token) {
+        Account account = account(current(token));
+        return account == null ? null : account.login;
+    }
+
+    /** True when the next request with {@code token} would refresh it first. */
+    public static boolean endsSoon(@NonNull String token) {
+        Account account = account(current(token));
+        return account != null && account.canRefresh
+                && TokenRefreshRules.refreshSoon(account.accessExpiresAt, System.currentTimeMillis());
+    }
+
     /**
      * The token to send now: the newest one, refreshed first when it ends within 5 minutes.
      * Never fails; on any problem the token comes back as it is.

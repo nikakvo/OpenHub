@@ -7,11 +7,13 @@
         <exclude domain="sharedpref" path="oauth_session.xml"/>
         <exclude domain="sharedpref" path="sign_in_state.xml"/>
         <exclude domain="sharedpref" path="inbox_snapshot.xml"/>
+        <exclude domain="sharedpref" path="kept_profiles.xml"/>
     </cloud-backup>
     <device-transfer>
         <exclude domain="database" path="."/>
         <exclude domain="sharedpref" path="oauth_session.xml"/>
         <exclude domain="sharedpref" path="sign_in_state.xml"/>
         <exclude domain="sharedpref" path="inbox_snapshot.xml"/>
+        <exclude domain="sharedpref" path="kept_profiles.xml"/>
     </device-transfer>
 </data-extraction-rules>

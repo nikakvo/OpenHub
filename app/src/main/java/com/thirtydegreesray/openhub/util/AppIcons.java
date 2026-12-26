@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 
@@ -102,6 +103,21 @@ public final class AppIcons {
                 break;
         }
         activity.getSplashScreen().setSplashScreenTheme(theme);
+    }
+
+    /** The picture of our own start screen: the chosen icon on its background. */
+    @DrawableRes
+    public static int startPicture(@NonNull Context context) {
+        switch (current(context)) {
+            case CLASSIC:
+                return R.drawable.start_classic;
+            case COSMIC:
+                return R.drawable.start_cosmic;
+            case OUTLINE:
+                return R.drawable.start_outline;
+            default:
+                return R.drawable.start_matrix;
+        }
     }
 
     /** The launcher icon the user chose, for the About screen. */

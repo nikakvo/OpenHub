@@ -9,6 +9,11 @@ public final class AccountRestore {
     private AccountRestore() {
     }
 
+    /** GitHub logins are the same in any case. No login at all is only the same as none. */
+    public static boolean sameLogin(String one, String other) {
+        return one == null ? other == null : one.equalsIgnoreCase(other);
+    }
+
     /**
      * True when the selected account can be used again: it exists, its token can be read,
      * GitHub has not refused it, and it is the login the screen was opened with.

@@ -23,4 +23,14 @@ public class AccountRestoreTest {
         assertFalse("another account selected", AccountRestore.usable("other", "gho_x", "nikakvo", false));
         assertFalse("no saved profile", AccountRestore.usable("nikakvo", "gho_x", null, false));
     }
+
+    /** A refreshed token is a new object of the same account: the start screen must see that. */
+    @Test
+    public void anAccountIsKnownByItsLogin() {
+        assertTrue(AccountRestore.sameLogin("octocat", "Octocat"));
+        assertTrue(AccountRestore.sameLogin(null, null));
+        assertFalse(AccountRestore.sameLogin("octocat", "hubot"));
+        assertFalse(AccountRestore.sameLogin("octocat", null));
+        assertFalse(AccountRestore.sameLogin(null, "octocat"));
+    }
 }

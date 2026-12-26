@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.ViewTreeObserver;
 
@@ -21,11 +23,14 @@ import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.Loads;
 import com.thirtydegreesray.openhub.http.UserService;
 import com.thirtydegreesray.openhub.http.error.UnauthorizedError;
+import com.thirtydegreesray.openhub.mvp.model.User;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.ui.widget.SignInPrompt;
+import com.thirtydegreesray.openhub.util.AccountRestore;
 import com.thirtydegreesray.openhub.util.AppIcons;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.KeptProfile;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.TokenCrypto;
 import com.thirtydegreesray.openhub.util.TokenRefresher;
@@ -48,6 +53,8 @@ public class SplashActivity extends BaseActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // seen before Android 12, and behind a dialog of this screen
+        getWindow().setBackgroundDrawableResource(AppIcons.startPicture(this));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             keepSystemSplash();
             AppIcons.showOnStartScreen(this);
@@ -105,23 +112,33 @@ public class SplashActivity extends BaseActivity {
     private boolean opened;
 
     /**
-     * The profile kept on the phone opens the app at once, GitHub's answer comes behind it. That
-     * may be after this screen is gone, so the request is not stopped with it.
+     * The profile kept on the phone opens the app at once, whatever the network does; GitHub's
+     * answer comes behind it. That may be after this screen is gone, so the request is not
+     * stopped with it.
      */
     private void loadProfile(@NonNull AuthUser account) {
         String token = account.getAccessToken();
-        Disposable ignored = Loads.of(force -> GitHubApi.service(UserService.class).getPersonInfo(force), true)
+        String login = account.getLoginId();
+        User kept = KeptProfile.load(this, login);
+        if (kept != null) {
+            AppData.INSTANCE.setLoggedUser(kept);
+            opened = true;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (!isFinishing() && !isDestroyed()) showMainPage();
+            });
+        }
+        Disposable ignored = Loads.of(force -> GitHubApi.service(UserService.class).getPersonInfo(force), kept == null)
                 .subscribe(answer -> {
-                    // another account may be in use by now
-                    if (AppData.INSTANCE.getAuthUser() != account) return;
+                    if (!isInUse(login) || answer.body() == null) return;
                     AppData.INSTANCE.setLoggedUser(answer.body());
+                    KeptProfile.save(AppApplication.get(), login, answer.body());
                     if (opened || isFinishing() || isDestroyed()) return;
                     opened = true;
                     showMainPage();
                 }, error -> {
                     // The check behind an opened app must not touch the account: a 401 is shown
                     // by SignInWatch on the screen in front, anything else is a failed refresh.
-                    if (opened || AppData.INSTANCE.getAuthUser() != account) return;
+                    if (opened || !isInUse(login)) return;
                     AppData.INSTANCE.setAuthUser(null);
                     if (isFinishing() || isDestroyed()) return;
                     if (error instanceof UnauthorizedError && TokenRefresher.needsSignIn(token)) {
@@ -132,6 +149,15 @@ public class SplashActivity extends BaseActivity {
                         showRetry(ErrorTexts.of(error)); // no network, GitHub down
                     }
                 });
+    }
+
+    /**
+     * Another account may be in use when an answer comes. Compared by login: a refresh of the
+     * token puts a new object with the same login there, and that is still the same account.
+     */
+    private static boolean isInUse(@Nullable String login) {
+        AuthUser now = AppData.INSTANCE.getAuthUser();
+        return now != null && AccountRestore.sameLogin(now.getLoginId(), login);
     }
 
     private void showMainPage() {

@@ -1,19 +1,22 @@
 package com.thirtydegreesray.openhub.http.core;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import android.util.Log;
 
 import com.thirtydegreesray.openhub.AppApplication;
 import com.thirtydegreesray.openhub.AppConfig;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.BuildConfig;
+import com.thirtydegreesray.openhub.mvp.model.User;
 import com.thirtydegreesray.openhub.util.FileUtil;
 import com.thirtydegreesray.openhub.util.NetHelper;
 import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.SignInWatch;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.TokenRefreshRules;
+import com.thirtydegreesray.openhub.util.TokenRefresher;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -39,6 +42,8 @@ public enum  AppRetrofit {
     INSTANCE;
 
     private final String TAG = "AppRetrofit";
+
+    private static final String LOGIN_PARAMETER = "uniqueLoginId";
 
     /**
      * One Retrofit per base URL, response type and account token. Each one owns its token:
@@ -161,12 +166,12 @@ public enum  AppRetrofit {
             String host = request.url().host();
 
             // the login name in the URL keeps the caches of several accounts apart
-            if (isGitHubHost(host) && AppData.INSTANCE.getLoggedUser() != null
+            String login = login();
+            if (isGitHubHost(host) && login != null
                     && tagsAccount(request.method(), request.header("Cache-Control"))
                     && !AppConfig.isCommonPageUrl(request.url().toString())) {
                 HttpUrl url = request.url().newBuilder()
-                        .addQueryParameter("uniqueLoginId",
-                                AppData.INSTANCE.getLoggedUser().getLogin())
+                        .addQueryParameter(LOGIN_PARAMETER, login)
                         .build();
                 request = request.newBuilder()
                         .url(url)
@@ -220,6 +225,15 @@ public enum  AppRetrofit {
             }
             return response;
         }
+
+        /** The account of this client's token; without one the account in use. */
+        @Nullable
+        private String login() {
+            String login = StringUtils.isBlank(token) ? null : TokenRefresher.loginOf(token);
+            if (login != null) return login;
+            User user = AppData.INSTANCE.getLoggedUser();
+            return user == null ? null : user.getLogin();
+        }
     }
 
     /**
@@ -230,11 +244,11 @@ public enum  AppRetrofit {
         public Response intercept(@NonNull Chain chain) throws IOException {
 
             Request request = chain.request();
-            Response originalResponse = chain.proceed(request);
+            Response originalResponse = keepForAccount(request, chain.proceed(request));
 
             // Never keep an error: a cached 404 ("not found yet") would hide a repository,
             // file or release that exists a moment later.
-            if (!originalResponse.isSuccessful()) {
+            if (!CacheRules.maybeKept(originalResponse.code())) {
                 return originalResponse.newBuilder()
                         .header("Cache-Control", "no-store")
                         .removeHeader("Pragma")
@@ -267,6 +281,20 @@ public enum  AppRetrofit {
                 return res;
             }
         }
+    }
+
+    /** Lets the answer be read again after the token of its account was refreshed. */
+    @NonNull
+    private static Response keepForAccount(@NonNull Request request, @NonNull Response response) {
+        String token = TokenRefreshRules.tokenOf(request.header("Authorization"));
+        if (token == null || !CacheRules.outlivesToken(request.url().queryParameter(LOGIN_PARAMETER),
+                TokenRefresher.loginOf(token))) {
+            return response;
+        }
+        String vary = CacheRules.varyWithoutToken(response.headers("Vary"));
+        Response.Builder builder = response.newBuilder().removeHeader("Vary");
+        if (vary != null) builder.header("Vary", vary);
+        return builder.build();
     }
 
     public static String getCacheString(){

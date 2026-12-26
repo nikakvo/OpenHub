@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The start screen's own picture with the app icon "Cosmic", like Android's start screen. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/icon_cosmic_background"/>
+    <item
+        android:width="240dp"
+        android:height="240dp"
+        android:drawable="@drawable/ic_logo_glyph_cosmic"
+        android:gravity="center"/>
+</layer-list>

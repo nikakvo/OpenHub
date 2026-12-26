@@ -8,6 +8,7 @@ import com.thirtydegreesray.openhub.util.TokenRefresher;
 
 import java.io.IOException;
 
+import okhttp3.CacheControl;
 import okhttp3.HttpUrl;
 import okhttp3.Interceptor;
 import okhttp3.Request;
@@ -19,6 +20,7 @@ import okhttp3.Response;
  * that talks to GitHub with a token (Retrofit and the workers' own clients), after the
  * interceptor that sets the Authorization header:
  * <ol>
+ *   <li>a page kept on the phone is given at once, without waiting for a refresh;</li>
  *   <li>an older token of an account is swapped for its newest one;</li>
  *   <li>a token that ends within 5 minutes is refreshed first;</li>
  *   <li>a 401 is refreshed once and the request is sent again with the new token (when its
@@ -48,6 +50,16 @@ public final class FreshTokenInterceptor implements Interceptor {
         if (!renewsTokenFor(request.url())) return chain.proceed(request);
         String token = TokenRefreshRules.tokenOf(request.header("Authorization"));
         if (token == null) return chain.proceed(request);
+
+        // a page kept on the phone needs no token: it does not wait for a refresh
+        if ("GET".equals(request.method()) && request.cacheControl().toString().isEmpty()
+                && TokenRefresher.endsSoon(token)) {
+            Response kept = chain.proceed(request.newBuilder()
+                    .cacheControl(new CacheControl.Builder().onlyIfCached().build())
+                    .build());
+            if (kept.code() != 504) return kept; // 504: nothing kept
+            kept.close();
+        }
 
         String fresh = TokenRefresher.freshToken(token);
         if (!fresh.equals(token)) request = withToken(request, fresh);
