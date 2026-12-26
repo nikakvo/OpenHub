@@ -57,6 +57,7 @@ import com.thirtydegreesray.openhub.util.GitHubLinks;
 import com.thirtydegreesray.openhub.util.LocalChanges;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.PullRefresh;
+import com.thirtydegreesray.openhub.util.NetHelper;
 import com.thirtydegreesray.openhub.util.ReleaseWatcher;
 import com.thirtydegreesray.openhub.util.RepoChanges;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -127,6 +128,13 @@ public class RepositoryActivity extends PagerActivity {
     /** Null until GitHub said it: then the menu does not offer them. */
     @Nullable private Boolean starred;
     @Nullable private Boolean watched;
+    /** GitHub was not reached when it was asked for them: asked again when the network is back. */
+    private boolean starUnknown;
+    private boolean watchUnknown;
+    private final Runnable whenOnline = () -> {
+        if (starUnknown) checkStar();
+        if (watchUnknown) checkWatch();
+    };
     private boolean bookmarked;
     @Nullable private Disposable loading;
     private final CompositeDisposable actions = new CompositeDisposable();
@@ -304,18 +312,37 @@ public class RepositoryActivity extends PagerActivity {
     }
 
     private void checkStarAndWatch() {
-        if (starred == null) {
-            actions.add(inBackground(() -> yes(service().checkRepoStarred(owner, name))).subscribe(answer -> {
-                starred = answer;
-                starWatchChanged();
-            }, error -> { }));
-        }
-        if (watched == null) {
-            actions.add(inBackground(() -> yes(service().checkRepoWatched(owner, name))).subscribe(answer -> {
-                watched = answer;
-                starWatchChanged();
-            }, error -> { }));
-        }
+        if (starred == null) checkStar();
+        if (watched == null) checkWatch();
+    }
+
+    private void checkStar() {
+        starUnknown = false;
+        actions.add(inBackground(() -> yes(service().checkRepoStarred(owner, name))).subscribe(answer -> {
+            starred = answer;
+            starWatchChanged();
+        }, error -> starUnknown = !(error instanceof GitHubApi.ApiException)));
+    }
+
+    private void checkWatch() {
+        watchUnknown = false;
+        actions.add(inBackground(() -> yes(service().checkRepoWatched(owner, name))).subscribe(answer -> {
+            watched = answer;
+            starWatchChanged();
+        }, error -> watchUnknown = !(error instanceof GitHubApi.ApiException)));
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        NetHelper.INSTANCE.addOnline(whenOnline);
+        whenOnline.run(); // the network may have come back while another screen was in front
+    }
+
+    @Override
+    protected void onStop() {
+        NetHelper.INSTANCE.removeOnline(whenOnline);
+        super.onStop();
     }
 
     @NonNull

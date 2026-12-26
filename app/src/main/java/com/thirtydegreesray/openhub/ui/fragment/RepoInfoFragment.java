@@ -57,6 +57,7 @@ import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.ForkSync;
 import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.Look;
+import com.thirtydegreesray.openhub.util.NetHelper;
 import com.thirtydegreesray.openhub.util.PullChanges;
 import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.ReleaseChanges;
@@ -110,6 +111,16 @@ public class RepoInfoFragment extends BaseFragment
     View issueLay;
     TextView pullsNumText;
     private Disposable pullsCount;
+    /** GitHub was not reached for these: asked again when the network is back. */
+    private boolean pullsUnknown;
+    private boolean readmeUnknown;
+    private boolean releaseUnknown;
+    private final Runnable whenOnline = () -> {
+        if (getView() == null) return;
+        if (pullsUnknown) countPulls(repository);
+        if (readmeUnknown) loadReadme(true);
+        if (releaseUnknown) loadLatestRelease(true);
+    };
     private long pullsStamp;
     TextView stargazersNumText;
     TextView forksNumText;
@@ -223,6 +234,7 @@ public class RepoInfoFragment extends BaseFragment
                 + Uri.encode(branch);
         String base = AppConfig.GITHUB_BASE_URL + repository.getFullName() + "/blob/" + branch + "/README.md";
         isReadmeSetted = false;
+        readmeUnknown = false;
         readmeStamp = RepoChanges.stamp();
         readmeTitle.setText(R.string.readme);
         readmeTitle.setOnClickListener(null);
@@ -247,6 +259,7 @@ public class RepoInfoFragment extends BaseFragment
                     if (error instanceof HttpPageNoFoundError) {
                         readmeTitle.setText(R.string.no_readme);
                     } else {
+                        readmeUnknown = !(error instanceof GitHubApi.ApiException);
                         readmeTitle.setText(getString(R.string.readme_failed, ErrorTexts.of(error)));
                         readmeTitle.setOnClickListener(v -> loadReadme(true));
                     }
@@ -273,11 +286,13 @@ public class RepoInfoFragment extends BaseFragment
         if (latestCard == null) return;
         if (latestLoad != null) latestLoad.dispose();
         releaseStamp = ReleaseChanges.stamp();
+        releaseUnknown = false;
         String owner = repository.getOwner().getLogin();
         String name = repository.getName();
         latestLoad = Loads.of(force -> GitHubApi.service(RepoService.class).getLatestRelease(force, owner, name),
                 keptFirst).subscribe(answer -> showLatestRelease(answer.body()), error -> {
                     if (error instanceof HttpPageNoFoundError) latestCard.setVisibility(View.GONE);
+                    else releaseUnknown = !(error instanceof GitHubApi.ApiException);
                 });
     }
 
@@ -393,6 +408,7 @@ public class RepoInfoFragment extends BaseFragment
     private void countPulls(@NonNull Repository repository) {
         if (pullsCount != null) pullsCount.dispose();
         pullsStamp = PullChanges.stamp();
+        pullsUnknown = false;
         String fullName = repository.getFullName();
         int openIssues = repository.getOpenIssuesCount();
         if (pullsNumText.getText().length() == 0) pullsNumText.setText("-");
@@ -407,11 +423,25 @@ public class RepoInfoFragment extends BaseFragment
                     pullsNumText.setText(String.valueOf(count));
                     issuesNumText.setText(String.valueOf(Math.max(0, openIssues - count)));
                 }, error -> {
+                    pullsUnknown = !(error instanceof GitHubApi.ApiException);
                     // no count (offline, search limit): the number GitHub gives
                     if (issuesNumText != null && "-".contentEquals(issuesNumText.getText())) {
                         issuesNumText.setText(String.valueOf(openIssues));
                     }
                 });
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        NetHelper.INSTANCE.addOnline(whenOnline);
+        whenOnline.run(); // the network may have come back while another screen was in front
+    }
+
+    @Override
+    public void onStop() {
+        NetHelper.INSTANCE.removeOnline(whenOnline);
+        super.onStop();
     }
 
     @Override

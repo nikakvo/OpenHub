@@ -60,6 +60,9 @@ public final class TokenRefresher {
     /** Login -> time of the last temporary failure. */
     private static final Map<String, Long> FAILED_AT = new ConcurrentHashMap<>();
 
+    /** Logins whose last failure was no answer at all (no network). */
+    private static final Set<String> UNREACHED = ConcurrentHashMap.newKeySet();
+
     /** An unknown token is looked up in the database again after this time. */
     private static final long UNKNOWN_TTL_MS = 60 * 1000L;
 
@@ -162,6 +165,14 @@ public final class TokenRefresher {
         return login != null && refused().contains(login);
     }
 
+    /** The phone has a network again: a refresh that did not reach GitHub is not put off any longer. */
+    static void networkIsBack() {
+        for (String login : UNREACHED) {
+            UNREACHED.remove(login);
+            FAILED_AT.remove(login);
+        }
+    }
+
     /** After a sign-in (login) or log out (null): forget what was read from the database. */
     public static void accountsChanged(@Nullable String login) {
         KNOWN.clear();
@@ -241,6 +252,9 @@ public final class TokenRefresher {
                     answer.token == null ? null : answer.token.getError());
             if (outcome == Outcome.TEMPORARY) {
                 FAILED_AT.put(login, nowMs);
+                // GitHub's own errors keep their pause, whatever the network does
+                if (answer.code == -1) UNREACHED.add(login);
+                else UNREACHED.remove(login);
                 log("refresh failed for now (" + answer.code + ")");
                 return null;
             }

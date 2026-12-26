@@ -127,6 +127,7 @@ public enum NetHelper {
 		@Override
 		public void run() {
 			if (mCurNetStatus == TYPE_DISCONNECT) return;
+			TokenRefresher.networkIsBack();
 			for (Runnable listener : mOnline) listener.run();
 			if (--mTellsLeft > 0) mMain.postDelayed(this, TELL_EVERY_MS);
 		}
