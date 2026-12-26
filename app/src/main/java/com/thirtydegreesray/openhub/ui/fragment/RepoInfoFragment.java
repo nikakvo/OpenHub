@@ -364,11 +364,11 @@ public class RepoInfoFragment extends BaseFragment
         repoTitleText.setText(spannable);
     }
 
-    /** The pencil next to README, for users who can push to the repository. */
+    /** The pencil next to README; who cannot push to the repository proposes the change. */
     private void updateReadmeEdit(boolean hasReadme) {
         if (readmeEdit == null) return;
-        boolean canPush = RepoAccess.canPush(repository);
-        readmeEdit.setVisibility(hasReadme && canPush ? View.VISIBLE : View.GONE);
+        boolean mayEdit = RepoAccess.canPush(repository) || RepoAccess.canPropose(repository);
+        readmeEdit.setVisibility(hasReadme && mayEdit ? View.VISIBLE : View.GONE);
     }
 
     /** Asks GitHub where the README is (README.md, docs/README, ...) and opens the editor. */
@@ -389,7 +389,9 @@ public class RepoInfoFragment extends BaseFragment
                     if (readmeEdit == null) return;
                     readmeEdit.setEnabled(true);
                     if (StringUtils.isBlank(path)) return;
-                    startActivity(EditFileActivity.editIntent(requireContext(), owner, name, branch, path));
+                    startActivity(RepoAccess.canPush(repository)
+                            ? EditFileActivity.editIntent(requireContext(), owner, name, branch, path)
+                            : EditFileActivity.proposeIntent(requireContext(), owner, name, branch, path));
                 }, error -> {
                     if (readmeEdit == null) return;
                     readmeEdit.setEnabled(true);

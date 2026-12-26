@@ -59,6 +59,14 @@ public class NewPullRequestActivity extends BaseActivity {
                 .putExtras(BundleHelper.builder().put("owner", owner).put("repo", repo).build());
     }
 
+    /** With both sides chosen: from {@code head} of this repository into {@code base} of {@code target}. */
+    @NonNull
+    public static Intent createIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo,
+                                      @NonNull String target, @NonNull String base, @NonNull String head) {
+        return createIntent(context, owner, repo).putExtra("targetFullName", target)
+                .putExtra("base", base).putExtra("head", head);
+    }
+
     /** the repository the screen was opened from (where the changes are) */
     @AutoAccess String owner;
     @AutoAccess String repo;
@@ -75,6 +83,7 @@ public class NewPullRequestActivity extends BaseActivity {
     private TextInputLayout titleLayout;
     private TextInputEditText titleEdit;
     @Nullable private String suggestedTitle;
+    @Nullable private String suggestedText;
     private MarkdownWritePreview description;
     private CheckBox draftCheck;
     private Button createBn;
@@ -263,8 +272,18 @@ public class NewPullRequestActivity extends BaseActivity {
         String[] target = targetFullName.split("/", 2);
         String basehead = RepoCommitter.encode(base) + "..."
                 + (isCrossRepository() ? owner + ":" : "") + RepoCommitter.encode(head);
-        comparing = Single.fromCallable(() -> GitHubApi.call(GitHubApi.service(PullService.class)
-                        .compare(target[0], target[1], basehead)))
+        comparing = Single.fromCallable(() -> {
+                    // a branch made a moment ago: GitHub may not know it everywhere yet
+                    for (int tries = 1; ; tries++) {
+                        try {
+                            return GitHubApi.call(GitHubApi.service(PullService.class)
+                                    .compare(target[0], target[1], basehead));
+                        } catch (GitHubApi.ApiException e) {
+                            if (e.code != 404 || tries >= 3) throw e;
+                            Thread.sleep(2000);
+                        }
+                    }
+                })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(result -> {
@@ -287,6 +306,11 @@ public class NewPullRequestActivity extends BaseActivity {
                         suggestedTitle = suggestTitle(result, ahead);
                         titleEdit.setText(suggestedTitle);
                     }
+                    String text = description.getText();
+                    if (text.isEmpty() || text.equals(suggestedText)) {
+                        suggestedText = suggestText(result, ahead);
+                        if (!text.equals(suggestedText)) description.getEditText().setText(suggestedText);
+                    }
                     canCreate = true;
                     createBn.setEnabled(true);
                 }, error -> compareText.setText(ErrorTexts.of(error)));
@@ -303,6 +327,15 @@ public class NewPullRequestActivity extends BaseActivity {
         }
         String name = head.replace('-', ' ').replace('_', ' ');
         return name.isEmpty() ? head : Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    }
+
+    /** The rest of the message of a single commit, like github.com. */
+    @NonNull
+    private static String suggestText(@NonNull JsonObject compare, int ahead) {
+        if (ahead != 1 || !compare.has("commits") || compare.getAsJsonArray("commits").size() != 1) return "";
+        String message = Json.str(compare.getAsJsonArray("commits").get(0).getAsJsonObject(), "commit.message");
+        int newline = message.indexOf('\n');
+        return newline > 0 ? message.substring(newline).trim() : "";
     }
 
     private void create() {

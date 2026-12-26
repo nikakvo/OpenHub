@@ -108,6 +108,11 @@ public final class RepoCommitter {
          * moved meanwhile nothing is committed. Null: no check.
          */
         @Nullable public String expectedHead;
+        /**
+         * With a new branch: the commit it starts from, which may be one of the repository this
+         * one was forked from. Null: the newest commit of the current branch.
+         */
+        @Nullable public String startFrom;
 
         public Options(@NonNull String message, @Nullable String description,
                        @Nullable String newBranch, boolean openPullRequest) {
@@ -155,7 +160,8 @@ public final class RepoCommitter {
         GitDataService git = GitHubApi.service(GitDataService.class);
         String head;
         try {
-            head = branchHead(git, owner, repo, branch);
+            head = options.startFrom != null && options.newBranch != null
+                    ? options.startFrom : branchHead(git, owner, repo, branch);
         } catch (GitHubApi.ApiException e) {
             // 409 "Git Repository is empty": the Git Data API cannot commit there yet
             if (e.code == 409) {
@@ -226,7 +232,15 @@ public final class RepoCommitter {
             Map<String, Object> ref = new HashMap<>();
             ref.put("ref", "refs/heads/" + options.newBranch);
             ref.put("sha", newCommit);
-            GitHubApi.call(git.createRef(owner, repo, ref));
+            try {
+                GitHubApi.call(git.createRef(owner, repo, ref));
+            } catch (GitHubApi.ApiException e) {
+                if (e.code == 422 && String.valueOf(e.getMessage()).contains("already exists")) {
+                    throw new GitHubApi.ApiException(422, "The branch " + options.newBranch + " already exists in "
+                            + owner + "/" + repo + ". Choose another name.");
+                }
+                throw e;
+            }
         } else {
             Map<String, Object> ref = new HashMap<>();
             ref.put("sha", newCommit);

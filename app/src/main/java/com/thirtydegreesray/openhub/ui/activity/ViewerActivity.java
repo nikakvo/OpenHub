@@ -158,6 +158,8 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
     /** owner, repo, path, branch of a repository file, from its contents API url */
     @Nullable private String[] fileRef;
     private boolean canEdit;
+    /** Somebody else's repository: the pencil proposes the change through a fork. */
+    private boolean canPropose;
     @Nullable private io.reactivex.rxjava3.disposables.Disposable permissionCheck;
 
     @Nullable
@@ -233,6 +235,7 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
                 .observeOn(io.reactivex.rxjava3.android.schedulers.AndroidSchedulers.mainThread())
                 .subscribe(repository -> {
                     canEdit = RepoAccess.canPush(repository);
+                    canPropose = RepoAccess.canPropose(repository);
                     if (fileRef[3] == null) fileRef[3] = repository.getDefaultBranch();
                     invalidateOptionsMenu();
                     // opened from a link: the list of files knows the id, a link does not
@@ -245,7 +248,8 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
         boolean missing = getFragment() != null && getFragment().isMissing();
         boolean edit = canEdit && !missing && isOnBranch();
         MenuItem item = menu.findItem(R.id.action_edit_file);
-        if (item != null) item.setVisible(edit);
+        if (item != null) item.setVisible(edit || canPropose && !missing && isOnBranch()
+                && !com.thirtydegreesray.openhub.util.GitHubHelper.isImage(fileRef[2]));
         item = menu.findItem(R.id.action_rename_file);
         if (item != null) item.setVisible(edit && fileModel.getSha() != null);
         item = menu.findItem(R.id.action_delete_file);
@@ -309,7 +313,9 @@ public class ViewerActivity extends SingleFragmentActivity<ViewerFragment> {
             return true;
         }
         if (fileRef != null && item.getItemId() == R.id.action_edit_file) {
-            editor.launch(EditFileActivity.editIntent(this, fileRef[0], fileRef[1], fileRef[3], fileRef[2]));
+            editor.launch(canEdit
+                    ? EditFileActivity.editIntent(this, fileRef[0], fileRef[1], fileRef[3], fileRef[2])
+                    : EditFileActivity.proposeIntent(this, fileRef[0], fileRef[1], fileRef[3], fileRef[2]));
             return true;
         } else if (fileRef != null && item.getItemId() == R.id.action_rename_file) {
             com.thirtydegreesray.openhub.ui.widget.RepoFileActions.rename(this, fileRef[0], fileRef[1],

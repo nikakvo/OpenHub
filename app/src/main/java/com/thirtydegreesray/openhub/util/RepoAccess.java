@@ -16,4 +16,12 @@ public final class RepoAccess {
         RepositoryPermissions may = repository == null ? null : repository.getPermissions();
         return may != null && (may.isPush() || may.isAdmin());
     }
+
+    /**
+     * Known, but not to be written to: files are edited through a fork. Whether GitHub takes the
+     * pull request (archived, turned off...) is asked and explained by the editor.
+     */
+    public static boolean canPropose(@Nullable Repository repository) {
+        return repository != null && repository.getPermissions() != null && !canPush(repository);
+    }
 }

@@ -33,6 +33,7 @@ import com.thirtydegreesray.openhub.ui.widget.ScreenDialog;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.ErrorTexts;
+import com.thirtydegreesray.openhub.util.ForkProposal;
 import com.thirtydegreesray.openhub.util.RepoChanges;
 import com.thirtydegreesray.openhub.util.RepoCommitter;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -79,9 +80,24 @@ public class EditFileActivity extends BaseActivity {
                 .put("path", path).build());
     }
 
+    /**
+     * Edit a file of a repository the user cannot write to: the change goes to a new branch of
+     * his fork, and the next screen opens the pull request.
+     */
+    @NonNull
+    public static Intent proposeIntent(@NonNull Context context, @NonNull String owner, @NonNull String repo,
+                                       @NonNull String branch, @NonNull String path) {
+        return editIntent(context, owner, repo, branch, path).putExtra("propose", true);
+    }
+
     @AutoAccess String owner;
     @AutoAccess String repo;
     @AutoAccess String branch;
+    @AutoAccess boolean propose;
+    /** the commit of the branch the text was read at (propose) */
+    @AutoAccess String baseSha;
+    /** the file's id as loaded: another one now means that somebody else changed it */
+    @AutoAccess String blobSha;
     /** existing file, null for a new one */
     @AutoAccess String path;
     @AutoAccess String dir;
@@ -103,6 +119,10 @@ public class EditFileActivity extends BaseActivity {
 
     private final CompositeDisposable disposables = new CompositeDisposable();
     private boolean committing;
+    @Nullable private ForkProposal.Plan plan;
+    /** Commit was tapped before the plan was there. */
+    private boolean askAfterPlan;
+    private boolean saidWhy;
 
     @Override
     protected int getContentView() {
@@ -119,7 +139,12 @@ public class EditFileActivity extends BaseActivity {
         setToolbarBackEnable();
         setToolbarTitle(getString(isNew() ? R.string.file_new : R.string.file_edit), owner + "/" + repo);
         showBranch();
-        if (defaultBranch == null) loadDefaultBranch();
+        if (propose) {
+            commitBn.setText(R.string.propose_changes);
+            loadPlan();
+        } else if (defaultBranch == null) {
+            loadDefaultBranch();
+        }
         contentEdit.setTypeface(Typeface.MONOSPACE);
         contentEdit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -203,20 +228,39 @@ public class EditFileActivity extends BaseActivity {
                     showText(text);
                 }, error -> {
                     loader.setVisibility(View.GONE);
-                    new ScreenDialog.Builder(this)
-                            .setTitle(R.string.file_cannot_edit)
-                            .setMessage(ErrorTexts.of(error))
-                            .setPositiveButton(R.string.ok, (d, w) -> finish())
-                            .setOnCancelListener(d -> finish())
-                            .show();
+                    cannotEdit(ErrorTexts.of(error));
                 }));
     }
 
-    /** The file's text on {@code from}; throws with a readable message when it cannot be edited. */
+    /** A file as it was read, with what is needed to commit against exactly that. */
+    private static final class Loaded {
+        final String text;
+        final String blob;
+        @Nullable final String commit;
+
+        Loaded(@NonNull String text, @NonNull String blob, @Nullable String commit) {
+            this.text = text;
+            this.blob = blob;
+            this.commit = commit;
+        }
+    }
+
+    /** The file's text on the branch {@code from}; throws with a readable message when it cannot be edited. */
     @NonNull
-    private String fetchText(@NonNull String from) throws java.io.IOException {
-        JsonObject file = GitHubApi.call(GitHubApi.service(GitDataService.class)
-                .getContent(owner, repo, RepoCommitter.encode(path), from));
+    private Loaded fetchText(@NonNull String from) throws java.io.IOException {
+        GitDataService git = GitHubApi.service(GitDataService.class);
+        String commit = null;
+        if (propose) {
+            try {
+                commit = GitHubApi.call(git.getBranchRef(owner, repo, RepoCommitter.encode(from)))
+                        .getAsJsonObject("object").get("sha").getAsString();
+            } catch (GitHubApi.ApiException e) {
+                if (e.code != 404) throw e;
+                throw new java.io.IOException(getString(R.string.file_only_on_branch, from));
+            }
+        }
+        JsonObject file = GitHubApi.call(git.getContent(owner, repo, RepoCommitter.encode(path),
+                commit != null ? commit : from));
         if (file == null || !"file".equals(string(file, "type"))) {
             throw new java.io.IOException(getString(R.string.file_not_a_file));
         }
@@ -227,10 +271,63 @@ public class EditFileActivity extends BaseActivity {
         for (byte b : bytes) {
             if (b == 0) throw new java.io.IOException(getString(R.string.file_binary));
         }
-        return new String(bytes, StandardCharsets.UTF_8);
+        return new Loaded(new String(bytes, StandardCharsets.UTF_8), String.valueOf(string(file, "sha")), commit);
     }
 
-    private void showText(@NonNull String text) {
+    /** Somebody else changed the file while it was edited here: his change must not be lost. */
+    private void checkUnchanged() throws java.io.IOException {
+        if (path == null || blobSha == null) return;
+        JsonObject now = GitHubApi.call(GitHubApi.service(GitDataService.class)
+                .getContent(owner, repo, RepoCommitter.encode(path), branch));
+        String sha = now == null ? null : string(now, "sha");
+        if (sha != null && !sha.equals(blobSha)) {
+            throw new GitHubApi.ApiException(409, getString(R.string.file_changed_meanwhile, path, branch));
+        }
+    }
+
+    /** Whether the repository takes a pull request, and which fork the change goes to. */
+    private void loadPlan() {
+        com.thirtydegreesray.openhub.mvp.model.User me = com.thirtydegreesray.openhub.AppData.INSTANCE.getLoggedUser();
+        if (me == null) return;
+        disposables.add(Single.fromCallable(() -> ForkProposal.plan(owner, repo, me.getLogin()))
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(answer -> {
+                    if (answer.refusal != 0) {
+                        cannotEdit(getString(answer.refusal, owner + "/" + repo));
+                        return;
+                    }
+                    plan = answer;
+                    if (askAfterPlan) onCommitClick();
+                    askAfterPlan = false;
+                }, error -> {
+                    // with a changed text on the screen the next tap asks again
+                    if (dirty) showErrorToast(ErrorTexts.of(error));
+                    else cannotEdit(ErrorTexts.of(error));
+                    askAfterPlan = false;
+                }));
+    }
+
+    /** The reason; a text that was already changed stays on the screen to be copied. */
+    private void cannotEdit(@NonNull String reason) {
+        if (isFinishing() || saidWhy && !dirty) return;
+        saidWhy = true;
+        new ScreenDialog.Builder(this)
+                .setTitle(R.string.file_cannot_edit)
+                .setMessage(reason)
+                .setPositiveButton(R.string.ok, (d, w) -> {
+                    if (!dirty) finish();
+                })
+                .setOnCancelListener(d -> {
+                    if (!dirty) finish();
+                })
+                .show();
+    }
+
+    private void showText(@NonNull Loaded file) {
+        String text = file.text;
+        blobSha = file.blob;
+        baseSha = file.commit;
         loaded = false;
         originalHash = text.hashCode();
         originalLength = text.length();
@@ -381,7 +478,54 @@ public class EditFileActivity extends BaseActivity {
         } else {
             changes.add(RepoCommitter.Change.text(newPath, text));
         }
+        if (propose) {
+            if (baseSha == null) return;
+            if (plan == null) {
+                askAfterPlan = true;
+                loadPlan();
+                return;
+            }
+            String note = plan.fork != null ? getString(R.string.propose_note, owner + "/" + repo, plan.fork)
+                    : getString(R.string.propose_note_fork, owner + "/" + repo);
+            CommitDialog.propose(this, branch, note, message, options -> propose(changes, options, plan.fork));
+            return;
+        }
         CommitDialog.show(this, branch, defaultBranch, message, options -> commit(changes, options, newPath));
+    }
+
+    /** The commit in the fork, then "New pull request" with both branches chosen. */
+    private void propose(@NonNull List<RepoCommitter.Change> changes, @NonNull RepoCommitter.Options options,
+                         @Nullable String fork) {
+        committing = true;
+        invalidateBack();
+        commitBn.setEnabled(false);
+        showProgressDialog(getString(fork == null ? R.string.propose_forking : R.string.commit_working));
+        String from = baseSha;
+        disposables.add(Single.fromCallable(() -> ForkProposal.commit(getApplicationContext(), owner, repo, branch,
+                        from, fork, changes, options))
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(full -> {
+                    dismissProgressDialog();
+                    RepoChanges.markChanged();
+                    dirty = false;
+                    showSuccessToast(getString(R.string.commit_done, full + ":" + options.newBranch));
+                    String[] name = full.split("/", 2);
+                    startActivity(NewPullRequestActivity.createIntent(this, name[0], name[1],
+                            owner + "/" + repo, branch, options.newBranch));
+                    finish();
+                }, error -> {
+                    dismissProgressDialog();
+                    committing = false;
+                    commitBn.setEnabled(true);
+                    invalidateBack();
+                    showErrorToast(ErrorTexts.of(error));
+                    // the fork may exist by now: found again, so that no second one is asked for
+                    if (fork == null) {
+                        plan = null;
+                        loadPlan();
+                    }
+                }));
     }
 
     private void commit(@NonNull List<RepoCommitter.Change> changes, @NonNull RepoCommitter.Options options,
@@ -390,8 +534,10 @@ public class EditFileActivity extends BaseActivity {
         invalidateBack();
         commitBn.setEnabled(false);
         showProgressDialog(getString(R.string.commit_working));
-        disposables.add(Single.fromCallable(() ->
-                RepoCommitter.commit(getApplicationContext(), owner, repo, branch, changes, options, null))
+        disposables.add(Single.fromCallable(() -> {
+                    checkUnchanged();
+                    return RepoCommitter.commit(getApplicationContext(), owner, repo, branch, changes, options, null);
+                })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(result -> {

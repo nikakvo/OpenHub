@@ -12,6 +12,16 @@
         android:paddingEnd="@dimen/spacing_x_large"
         android:paddingTop="@dimen/spacing_small">
 
+        <!-- where the change goes, when that is not this repository -->
+        <TextView
+            android:id="@+id/commit_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_normal"
+            android:textSize="@dimen/text_normal"
+            android:textColor="?android:textColorSecondary"
+            android:visibility="gone"/>
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/message_layout"
             android:layout_width="match_parent"

@@ -235,7 +235,9 @@ public class RepoFilesFragment extends PagedListFragment<FileModel, RepoFilesAda
         PopupMenu popup = new ScreenPopupMenu(requireContext(), anchor, android.view.Gravity.NO_GRAVITY,
                 R.attr.popup_menu_theme, 0);
         boolean edit = canEdit() && !file.isDir();
-        if (edit) popup.getMenu().add(0, 1, 0, R.string.file_edit);
+        // in somebody else's repository the change goes through a fork
+        boolean propose = RepoAccess.canPropose(repo) && !file.isDir() && !GitHubHelper.isImage(file.getName());
+        if (edit || propose) popup.getMenu().add(0, 1, 0, R.string.file_edit);
         if (edit) popup.getMenu().add(0, 2, 1, R.string.file_rename);
         if (edit) popup.getMenu().add(0, 3, 2, R.string.file_delete);
         if (!file.isDir() && file.getDownloadUrl() != null) popup.getMenu().add(0, 4, 3, R.string.download);
@@ -248,8 +250,9 @@ public class RepoFilesFragment extends PagedListFragment<FileModel, RepoFilesAda
         popup.setOnMenuItemClickListener(item -> {
             String branch = branch();
             if (item.getItemId() == 1) {
-                startActivity(EditFileActivity.editIntent(requireContext(), owner(), repoName(),
-                        branch, file.getPath()));
+                startActivity(edit
+                        ? EditFileActivity.editIntent(requireContext(), owner(), repoName(), branch, file.getPath())
+                        : EditFileActivity.proposeIntent(requireContext(), owner(), repoName(), branch, file.getPath()));
             } else if (item.getItemId() == 2) {
                 RepoFileActions.rename(requireActivity(), owner(), repoName(), branch, file.getPath(),
                         file.getSha(), this::reloadAfterChange);

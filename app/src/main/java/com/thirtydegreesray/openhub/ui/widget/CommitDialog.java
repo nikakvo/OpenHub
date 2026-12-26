@@ -4,8 +4,10 @@ import android.content.Context;
 import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.RadioButton;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -42,6 +44,21 @@ public final class CommitDialog {
      */
     public static void show(@NonNull Context context, @NonNull String branch, @Nullable String defaultBranch,
                             @NonNull String defaultMessage, @NonNull Callback callback) {
+        show(context, branch, defaultBranch, null, defaultMessage, callback);
+    }
+
+    /**
+     * "Propose changes": always a new branch, in the user's fork.
+     *
+     * @param note says where the change goes
+     */
+    public static void propose(@NonNull Context context, @NonNull String branch, @NonNull String note,
+                               @NonNull String defaultMessage, @NonNull Callback callback) {
+        show(context, branch, null, note, defaultMessage, callback);
+    }
+
+    private static void show(@NonNull Context context, @NonNull String branch, @Nullable String defaultBranch,
+                             @Nullable String note, @NonNull String defaultMessage, @NonNull Callback callback) {
         View view = LayoutInflater.from(new ScreenDialog.Builder(context).getContext()).inflate(R.layout.dialog_commit, null);
         TextInputLayout messageLayout = view.findViewById(R.id.message_layout);
         TextInputEditText messageEdit = view.findViewById(R.id.message_edit);
@@ -72,10 +89,22 @@ public final class CommitDialog {
             pullCurrentCheck.setVisibility(offerPull && !checked ? View.VISIBLE : View.GONE);
         });
 
+        if (note != null) {
+            TextView noteText = view.findViewById(R.id.commit_note);
+            noteText.setText(note);
+            noteText.setVisibility(View.VISIBLE);
+            newBranch.setChecked(true);
+            view.findViewById(R.id.target_group).setVisibility(View.GONE);
+            // the pull request is written on the next screen
+            pullCheck.setChecked(false);
+            pullCheck.setVisibility(View.GONE);
+            ((ViewGroup.MarginLayoutParams) newBranchSection.getLayoutParams()).setMarginStart(0);
+        }
+
         AlertDialog dialog = new ScreenDialog.Builder(context)
-                .setTitle(R.string.commit_title)
+                .setTitle(note == null ? R.string.commit_title : R.string.propose_title)
                 .setView(view)
-                .setPositiveButton(R.string.commit_button, null)
+                .setPositiveButton(note == null ? R.string.commit_button : R.string.propose_button, null)
                 .setNegativeButton(R.string.cancel, null)
                 .create();
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {

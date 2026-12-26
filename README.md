@@ -147,7 +147,8 @@ app goes to them; see [Credits](#credits).
 * **Compare** two branches or tags: commits ahead and behind, changed files and diffs, and
   a pull request from there
 * Create, upload, edit, rename and delete files as real commits, to the branch you
-  choose or a new branch with a pull request; files shared from other apps can be
+  choose or a new branch with a pull request; the pencil also works in other people's
+  repositories: the change goes to a new branch of your fork, ready for a pull request; files shared from other apps can be
   committed to a folder of a repository; submodules open the repository they point to
 * **History** of a file or folder, and **blame**: who last changed each line and when,
   with age colors
