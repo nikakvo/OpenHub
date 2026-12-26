@@ -37,7 +37,7 @@
         android:layout_height="match_parent">
 
         <!-- Conversation -->
-        <androidx.core.widget.NestedScrollView
+        <com.thirtydegreesray.openhub.ui.widget.TouchScrollView
             android:id="@+id/conversation_scroll"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -239,7 +239,7 @@
                         android:text="@string/pull_comment"/>
                 </LinearLayout>
             </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
+        </com.thirtydegreesray.openhub.ui.widget.TouchScrollView>
 
         <!-- Commits -->
         <androidx.core.widget.NestedScrollView

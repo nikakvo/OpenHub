@@ -18,7 +18,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <androidx.core.widget.NestedScrollView
+            <com.thirtydegreesray.openhub.ui.widget.TouchScrollView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
 
@@ -95,7 +95,7 @@
                         android:text="@string/gist_add_comment"
                         android:visibility="gone"/>
                 </LinearLayout>
-            </androidx.core.widget.NestedScrollView>
+            </com.thirtydegreesray.openhub.ui.widget.TouchScrollView>
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
