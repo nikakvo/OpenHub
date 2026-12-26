@@ -51,7 +51,7 @@
             android:maxLines="2"
             android:ellipsize="end"
             android:textSize="@dimen/text_small"
-            android:textColor="?subtitle_color"/>
+            android:textColor="?android:textColorSecondary"/>
 
         <TextView
             android:id="@+id/gist_time"

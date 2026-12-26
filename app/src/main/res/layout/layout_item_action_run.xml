@@ -41,7 +41,7 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:textSize="@dimen/text_small"
-                android:textColor="?subtitle_color"/>
+                android:textColor="?android:textColorSecondary"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
