@@ -23,6 +23,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.common.GlideApp;
 import com.thirtydegreesray.openhub.http.GistService;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
@@ -38,9 +39,11 @@ import com.thirtydegreesray.openhub.util.GistChanges;
 import com.thirtydegreesray.openhub.util.GitHubHelper;
 import com.thirtydegreesray.openhub.util.Json;
 import com.thirtydegreesray.openhub.util.MarkdownHtml;
+import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.PullRefresh;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
+import com.thirtydegreesray.openhub.util.richtext.RichText;
 import com.thirtydegreesray.openhub.util.state.AutoAccess;
 
 import java.util.ArrayList;
@@ -267,10 +270,13 @@ public class GistActivity extends BaseActivity {
                 : getResources().getQuantityString(R.plurals.gist_comments, comments.size(), comments.size()));
         LayoutInflater inflater = LayoutInflater.from(this);
         for (JsonObject comment : comments) {
-            View row = inflater.inflate(R.layout.layout_item_gist_comment, commentsList, false);
+            View row = inflater.inflate(R.layout.layout_item_pr_comment, commentsList, false);
             String login = Json.str(comment, "user.login");
             Date created = Json.date(comment, "created_at");
             Date updated = Json.date(comment, "updated_at");
+            GlideApp.with(this).load(Json.str(comment, "user.avatar_url"))
+                    .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
+                    .into((ImageView) row.findViewById(R.id.comment_avatar));
             StringBuilder header = new StringBuilder(login);
             if (created != null) header.append(" · ").append(StringUtils.getNewsTimeStr(this, created));
             if (created != null && updated != null && updated.getTime() - created.getTime() > 60_000) {
@@ -278,14 +284,7 @@ public class GistActivity extends BaseActivity {
             }
             ((TextView) row.findViewById(R.id.comment_header)).setText(header);
             TextView body = row.findViewById(R.id.comment_body);
-            String html = Json.str(comment, "body_html");
-            if (StringUtils.isBlank(html)) {
-                body.setText(Json.str(comment, "body"));
-            } else {
-                body.setText(com.thirtydegreesray.openhub.util.QuoteStyle.apply(this,
-                        linksInApp(android.text.Html.fromHtml(html, android.text.Html.FROM_HTML_MODE_COMPACT))));
-                body.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
-            }
+            RichText.show(body, Json.str(comment, "body_html"), Json.str(comment, "body"));
             View.OnLongClickListener menu = v -> {
                 showCommentMenu(row, comment);
                 return true;
@@ -295,29 +294,6 @@ public class GistActivity extends BaseActivity {
             body.setOnLongClickListener(menu);
             commentsList.addView(row);
         }
-    }
-
-    /** Links in a comment open like links anywhere in the app (GitHub pages in OpenHub). */
-    @NonNull
-    private CharSequence linksInApp(@NonNull CharSequence text) {
-        android.text.SpannableStringBuilder spannable = new android.text.SpannableStringBuilder(text);
-        for (android.text.style.URLSpan span : spannable.getSpans(0, spannable.length(),
-                android.text.style.URLSpan.class)) {
-            int start = spannable.getSpanStart(span);
-            int end = spannable.getSpanEnd(span);
-            String url = span.getURL();
-            spannable.removeSpan(span);
-            spannable.setSpan(new android.text.style.ClickableSpan() {
-                @Override
-                public void onClick(@NonNull View widget) {
-                    AppOpener.launchUrl(GistActivity.this, android.net.Uri.parse(url));
-                }
-            }, start, end, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        // trailing new lines of the last paragraph
-        int length = spannable.length();
-        while (length > 0 && spannable.charAt(length - 1) == '\n') length--;
-        return spannable.subSequence(0, length);
     }
 
     private void showCommentMenu(@NonNull View anchor, @NonNull JsonObject comment) {
