@@ -137,13 +137,17 @@ public final class RichText {
         return false;
     }
 
-    /** The width the text can use; before the first layout an estimate from the screen. */
+    /**
+     * The width the text can use; before the first layout an estimate from the screen. It is
+     * rather too small: a table row wider than the text pushes its line end to a line of its
+     * own, a gap below every row until the text is laid out again.
+     */
     private static int contentWidth(@NonNull TextView view) {
         int width = view.getWidth() - view.getTotalPaddingLeft() - view.getTotalPaddingRight();
         if (width > 0) return width;
         int screen = view.getResources().getDisplayMetrics().widthPixels;
         float density = view.getResources().getDisplayMetrics().density;
-        return Math.max(1, screen - Math.round(48 * density));
+        return Math.max(1, screen - Math.round(96 * density));
     }
 
     /** Pictures and tables are fitted to the real width once the text view has it. */
