@@ -5,7 +5,6 @@ import android.net.Uri;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.model.UploadItem;
@@ -15,13 +14,13 @@ import com.thirtydegreesray.openhub.util.ErrorTexts;
 import com.thirtydegreesray.openhub.util.RepoChanges;
 import com.thirtydegreesray.openhub.util.RepoCommitter;
 import com.thirtydegreesray.openhub.util.StringUtils;
+import com.thirtydegreesray.openhub.util.Toasts;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.thirtydegreesray.openhub.util.Toasts;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
@@ -144,8 +143,17 @@ public final class RepoFileActions {
                     }
                     if (done != null) done.onDone();
                 }, error -> {
-                    if (!activity.isFinishing()) dialog.dismiss();
-                    Toasts.error(activity.getApplicationContext(), ErrorTexts.of(error)).show();
+                    if (activity.isFinishing() || activity.isDestroyed()) {
+                        Toasts.error(activity.getApplicationContext(), ErrorTexts.of(error)).show();
+                        return;
+                    }
+                    dialog.dismiss();
+                    // in a dialog: a toast shows two lines only, and the end says what to do now
+                    new ScreenDialog.Builder(activity)
+                            .setTitle(R.string.commit_failed)
+                            .setMessage(ErrorTexts.of(error))
+                            .setPositiveButton(R.string.ok, null)
+                            .show();
                 });
     }
 }
