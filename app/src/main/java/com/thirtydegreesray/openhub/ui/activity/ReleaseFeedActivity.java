@@ -115,9 +115,9 @@ public class ReleaseFeedActivity extends BaseActivity {
     protected void onDestroy() {
         disposables.clear();
         if (isFinishing()) {
-            long newest = newestPublished();
+            // an old list (no network) did not show what is new now: nothing was seen
+            long newest = loaded ? newestPublished() : 0;
             if (newest > ReleaseFeed.lastSeen(this)) ReleaseFeed.markSeen(this, newest);
-            // an old list (no network) did not show what the side menu counts
             if (loaded) ReleaseFeed.clearNewCount(this);
         }
         super.onDestroy();

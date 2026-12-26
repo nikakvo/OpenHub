@@ -25,6 +25,8 @@ public final class InboxStore {
     static final String PREFS = "inbox_snapshot";
     private static final String KEY_DATA = "data";
     private static final String KEY_TRIED = "tried";
+    /** The last try got no answer at all (no network), unlike an error of GitHub. */
+    private static final String KEY_UNREACHED = "unreached";
 
     /** Threads kept for the widget; GitHub is asked for {@link #PAGE}. */
     static final int MAX_ITEMS = 12;
@@ -102,7 +104,8 @@ public final class InboxStore {
 
     /** GitHub's answer to GET /notifications (unread threads, newest first). */
     public static void saveThreads(@NonNull Context context, @NonNull JsonArray threads) {
-        prefs(context).edit().putString(KEY_DATA, write(threads, System.currentTimeMillis())).apply();
+        prefs(context).edit().putString(KEY_DATA, write(threads, System.currentTimeMillis()))
+                .remove(KEY_UNREACHED).apply();
     }
 
     /** SIGNED_OUT, NO_ACCESS or EMPTY: nothing of an earlier answer stays. */
@@ -110,14 +113,22 @@ public final class InboxStore {
         JsonObject json = new JsonObject();
         json.addProperty("state", state.name());
         json.addProperty("time", System.currentTimeMillis());
-        prefs(context).edit().putString(KEY_DATA, json.toString()).apply();
+        prefs(context).edit().putString(KEY_DATA, json.toString()).remove(KEY_UNREACHED).apply();
     }
 
-    /** GitHub was not reached: the earlier answer stays and is shown with its time. */
-    public static void saveFailed(@NonNull Context context) {
+    /**
+     * No list from GitHub: the earlier answer stays and is shown with its time.
+     *
+     * @param unreached no answer at all, so it is worth asking again when the network is back
+     */
+    public static void saveFailed(@NonNull Context context, boolean unreached) {
         JsonObject json = parse(prefs(context).getString(KEY_DATA, null));
         json.addProperty("failed", true);
-        prefs(context).edit().putString(KEY_DATA, json.toString()).apply();
+        prefs(context).edit().putString(KEY_DATA, json.toString()).putBoolean(KEY_UNREACHED, unreached).apply();
+    }
+
+    static boolean unreached(@NonNull Context context) {
+        return prefs(context).getBoolean(KEY_UNREACHED, false);
     }
 
     static long lastTry(@NonNull Context context) {

@@ -123,9 +123,10 @@ public final class ReleaseFeed {
                 if (login == null || !login.equals(login())) return; // another account by now
                 prefs(app).edit().putInt(KEY_NEW, countNew(repos, newSince(app), showPreReleases(app))).apply();
             } catch (Exception e) {
-                // the old number stays; tried again soon
+                // the old number stays; without an answer (no network) tried again very soon
+                long pause = e instanceof GitHubApi.ApiException ? COUNT_RETRY_MS : MenuCounts.UNREACHED_PAUSE_MS;
                 if (login != null && login.equals(login())) {
-                    prefs(app).edit().putLong(KEY_COUNTED, now - maxAgeMs + COUNT_RETRY_MS).apply();
+                    prefs(app).edit().putLong(KEY_COUNTED, now - maxAgeMs + pause).apply();
                 }
             }
         }, "release-count").start();

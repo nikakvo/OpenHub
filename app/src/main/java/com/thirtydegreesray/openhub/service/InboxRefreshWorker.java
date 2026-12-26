@@ -36,10 +36,12 @@ public class InboxRefreshWorker extends Worker {
         }
         JsonArray threads = null;
         boolean refused = false;
+        boolean answered = false;
         try (Response response = BackgroundApi.client().newCall(BackgroundApi.get(
                 BackgroundApi.url("notifications")
                         .addQueryParameter("per_page", String.valueOf(InboxStore.PAGE)).build(),
                 user.getAccessToken())).execute()) {
+            answered = true;
             ResponseBody body = response.body();
             if (response.isSuccessful() && body != null) {
                 threads = JsonParser.parseString(body.string()).getAsJsonArray();
@@ -56,7 +58,7 @@ public class InboxRefreshWorker extends Worker {
         if (isStopped() || !sameAccount(user, ReleaseCheckWorker.loadUser())) return Result.success();
         if (threads != null) InboxStore.saveThreads(context, threads);
         else if (refused) InboxStore.saveState(context, InboxStore.State.NO_ACCESS);
-        else InboxStore.saveFailed(context);
+        else InboxStore.saveFailed(context, !answered);
         InboxSurfaces.redraw(context);
         return Result.success();
     }

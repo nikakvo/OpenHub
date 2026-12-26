@@ -29,11 +29,14 @@ public final class MenuCounts implements LifecycleEventObserver {
 
     private static final long INBOX_MAX_AGE_MS = 10 * 60 * 1000L;
     private static final long RELEASES_MAX_AGE_MS = 60 * 60 * 1000L;
+    /** After a question that did not reach GitHub; longer than such a question takes. */
+    static final long UNREACHED_PAUSE_MS = 20 * 1000L;
 
     private final AppCompatActivity activity;
     private final NavigationView nav;
     /** A field: preferences keep only a weak reference to their listeners. */
     private final SharedPreferences.OnSharedPreferenceChangeListener changed = (prefs, key) -> show();
+    private final Runnable whenOnline = this::ask;
     private boolean listening;
 
     private MenuCounts(@NonNull AppCompatActivity activity, @NonNull NavigationView nav) {
@@ -72,14 +75,21 @@ public final class MenuCounts implements LifecycleEventObserver {
             listening = true;
             InboxStore.listen(activity, changed);
             ReleaseFeed.listen(activity, changed);
+            NetHelper.INSTANCE.addOnline(whenOnline);
         }
-        InboxSurfaces.refreshIfOlder(activity, INBOX_MAX_AGE_MS);
+        ask();
+    }
+
+    private void ask() {
+        InboxSurfaces.refreshIfOlder(activity,
+                InboxStore.unreached(activity) ? UNREACHED_PAUSE_MS : INBOX_MAX_AGE_MS);
         ReleaseFeed.countIfOlder(activity, RELEASES_MAX_AGE_MS);
     }
 
     private void stop() {
         if (!listening) return;
         listening = false;
+        NetHelper.INSTANCE.removeOnline(whenOnline);
         InboxStore.stopListening(activity, changed);
         ReleaseFeed.stopListening(activity, changed);
     }

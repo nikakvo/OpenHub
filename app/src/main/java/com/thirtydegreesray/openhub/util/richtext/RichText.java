@@ -1,7 +1,7 @@
 package com.thirtydegreesray.openhub.util.richtext;
 
-import android.content.Context;
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
 import android.view.MotionEvent;
@@ -77,12 +77,28 @@ public final class RichText {
     @SuppressLint("ClickableViewAccessibility")
     private static final View.OnTouchListener COPY_TOUCH = (v, event) -> onCopyTouch((TextView) v, event);
 
+    /** The finger went down on a copy mark or a summary line: the whole gesture belongs to it. */
+    private static boolean gestureTaken;
+
     /**
+     * A gesture that starts elsewhere is never touched, also when the finger passes a mark: the
+     * text view would miss the end of it (a scroll is a cancel) and take it for a long press.
+     *
      * A tap on the copy mark of a code block copies the code; a tap on the summary line of
      * a {@code <details>} opens or closes it. Views that need their own touch listener call
      * this first and stop when it returns true (the tap then does not open the comment).
      */
     public static boolean onCopyTouch(@NonNull TextView view, @NonNull MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            gestureTaken = onMark(view, event);
+        } else if (gestureTaken) {
+            onMark(view, event); // the finger may have left the mark: then nothing happens
+        }
+        return gestureTaken;
+    }
+
+    /** Whether the finger is on a copy mark or a summary line; a tap that ends there does its work. */
+    private static boolean onMark(@NonNull TextView view, @NonNull MotionEvent event) {
         CharSequence text = view.getText();
         if (!(text instanceof Spanned) || view.getLayout() == null) return false;
         Spanned spanned = (Spanned) text;
