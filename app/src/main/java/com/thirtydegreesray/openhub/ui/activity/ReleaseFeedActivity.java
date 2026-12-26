@@ -77,6 +77,8 @@ public class ReleaseFeedActivity extends BaseActivity {
     private long seenAt;
     private boolean withPreReleases;
     private boolean loading;
+    /** The list is GitHub's answer of this visit. */
+    private boolean loaded;
 
     @Override
     protected int getContentView() {
@@ -91,9 +93,7 @@ public class ReleaseFeedActivity extends BaseActivity {
         withPreReleases = ReleaseFeed.showPreReleases(this);
         seenAt = savedInstanceState != null ? savedInstanceState.getLong("seenAt") : 0;
         if (seenAt == 0) {
-            seenAt = ReleaseFeed.lastSeen(this);
-            // First visit: the last week counts as new.
-            if (seenAt == 0) seenAt = System.currentTimeMillis() - 7 * DAY;
+            seenAt = ReleaseFeed.newSince(this);
         }
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
@@ -117,6 +117,8 @@ public class ReleaseFeedActivity extends BaseActivity {
         if (isFinishing()) {
             long newest = newestPublished();
             if (newest > ReleaseFeed.lastSeen(this)) ReleaseFeed.markSeen(this, newest);
+            // an old list (no network) did not show what the side menu counts
+            if (loaded) ReleaseFeed.clearNewCount(this);
         }
         super.onDestroy();
     }
@@ -151,6 +153,7 @@ public class ReleaseFeedActivity extends BaseActivity {
             if (newest > 0) {
                 seenAt = Math.max(seenAt, newest);
                 ReleaseFeed.markSeen(this, seenAt);
+                if (loaded) ReleaseFeed.clearNewCount(this);
                 render();
             }
             return true;
@@ -175,6 +178,7 @@ public class ReleaseFeedActivity extends BaseActivity {
                     loading = false;
                     refreshLayout.setRefreshing(false);
                     feed = result;
+                    loaded = true;
                     render();
                 }, error -> {
                     loading = false;

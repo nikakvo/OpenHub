@@ -71,9 +71,9 @@ public final class InboxSurfaces {
         if (age < 0 || age > maxAgeMs) refresh(context);
     }
 
-    /** Threads were read in the app or from a notification: the widget shows it soon. */
+    /** Threads were read in the app or from a notification: the widget and the side menu show it soon. */
     public static void inboxChanged(@Nullable Context context) {
-        if (context != null && InboxWidget.exists(context)) refresh(context);
+        if (context != null && (InboxWidget.exists(context) || MenuCounts.isOn(context))) refresh(context);
     }
 
     /** Signed in, signed out or another account: nothing of the earlier account stays. */
@@ -81,6 +81,7 @@ public final class InboxSurfaces {
         try {
             Context context = AppApplication.get();
             InboxStore.saveState(context, InboxStore.State.EMPTY);
+            ReleaseFeed.forget(context);
             redraw(context);
             InboxStore.setLastTry(context, 0); // the tile asks when it is looked at
             if (InboxWidget.exists(context)) refresh(context);

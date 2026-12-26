@@ -10,6 +10,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.thirtydegreesray.openhub.AppData;
+import com.thirtydegreesray.openhub.dao.AuthUser;
 import com.thirtydegreesray.openhub.http.GitHubApi;
 import com.thirtydegreesray.openhub.http.PullService;
 
@@ -39,19 +41,30 @@ public final class ReleaseFeed {
     private static final String PREFS = "release_feed";
     private static final String KEY_SEEN = "seen_at";
     private static final String KEY_PRE = "show_prereleases";
+    /** Releases published since the last visit, and when GitHub was last asked for them. */
+    private static final String KEY_NEW = "new_count";
+    private static final String KEY_COUNTED = "counted_at";
+    private static final long COUNT_RETRY_MS = 10 * 60 * 1000L;
+    private static final long FIRST_VISIT_MS = 7L * 24 * 60 * 60 * 1000;
     private static final int PAGE_SIZE = 50;
     /** At most 1000 starred repositories. */
     private static final int MAX_PAGES = 20;
 
     private static final String RELEASE_FIELDS = "tagName name publishedAt isPrerelease isDraft url"
             + " releaseAssets(first:30){nodes{name size downloadCount downloadUrl digest}}";
-    private static final String QUERY = "query($after:String){viewer{starredRepositories(first:"
-            + PAGE_SIZE + ",after:$after,orderBy:{field:STARRED_AT,direction:DESC}){"
-            + "pageInfo{hasNextPage endCursor}"
-            + "nodes{nameWithOwner owner{login avatarUrl(size:80)}"
-            + " latestRelease{" + RELEASE_FIELDS + "}"
-            + " releases(first:3,orderBy:{field:CREATED_AT,direction:DESC}){nodes{" + RELEASE_FIELDS + "}}"
-            + "}}}}";
+    /** Enough to count: no names, texts or files. */
+    private static final String COUNT_FIELDS = "publishedAt isPrerelease isDraft";
+
+    @NonNull
+    private static String query(@NonNull String releaseFields) {
+        return "query($after:String){viewer{starredRepositories(first:"
+                + PAGE_SIZE + ",after:$after,orderBy:{field:STARRED_AT,direction:DESC}){"
+                + "pageInfo{hasNextPage endCursor}"
+                + "nodes{nameWithOwner owner{login avatarUrl(size:80)}"
+                + " latestRelease{" + releaseFields + "}"
+                + " releases(first:3,orderBy:{field:CREATED_AT,direction:DESC}){nodes{" + releaseFields + "}}"
+                + "}}}}";
+    }
 
     private ReleaseFeed() {
     }
@@ -67,6 +80,76 @@ public final class ReleaseFeed {
 
     public static void markSeen(@NonNull Context context, long time) {
         prefs(context).edit().putLong(KEY_SEEN, time).apply();
+    }
+
+    /** Releases published after this are new: since the last visit, before the first one the last week. */
+    public static long newSince(@NonNull Context context) {
+        long seen = lastSeen(context);
+        return seen > 0 ? seen : System.currentTimeMillis() - FIRST_VISIT_MS;
+    }
+
+    // ---- the number in the side menu
+
+    public static int newCount(@NonNull Context context) {
+        return prefs(context).getInt(KEY_NEW, 0);
+    }
+
+    /** The user has seen the list as GitHub gives it now. */
+    public static void clearNewCount(@NonNull Context context) {
+        prefs(context).edit().putInt(KEY_NEW, 0).putLong(KEY_COUNTED, System.currentTimeMillis()).apply();
+    }
+
+    public static void listen(@NonNull Context context,
+                              @NonNull SharedPreferences.OnSharedPreferenceChangeListener listener) {
+        prefs(context).registerOnSharedPreferenceChangeListener(listener);
+    }
+
+    public static void stopListening(@NonNull Context context,
+                                     @NonNull SharedPreferences.OnSharedPreferenceChangeListener listener) {
+        prefs(context).unregisterOnSharedPreferenceChangeListener(listener);
+    }
+
+    /** Counts the new releases in the background, unless that was done less than {@code maxAgeMs} ago. */
+    public static void countIfOlder(@NonNull Context context, long maxAgeMs) {
+        Context app = context.getApplicationContext();
+        long now = System.currentTimeMillis();
+        long age = now - prefs(app).getLong(KEY_COUNTED, 0);
+        if (age >= 0 && age < maxAgeMs) return;
+        prefs(app).edit().putLong(KEY_COUNTED, now).apply();
+        String login = login();
+        new Thread(() -> {
+            try {
+                JsonArray repos = read(query(COUNT_FIELDS));
+                if (login == null || !login.equals(login())) return; // another account by now
+                prefs(app).edit().putInt(KEY_NEW, countNew(repos, newSince(app), showPreReleases(app))).apply();
+            } catch (Exception e) {
+                // the old number stays; tried again soon
+                if (login != null && login.equals(login())) {
+                    prefs(app).edit().putLong(KEY_COUNTED, now - maxAgeMs + COUNT_RETRY_MS).apply();
+                }
+            }
+        }, "release-count").start();
+    }
+
+    static int countNew(@NonNull JsonArray repos, long since, boolean withPreReleases) {
+        int count = 0;
+        for (JsonElement repo : repos) {
+            if (published(shown(repo.getAsJsonObject(), withPreReleases)) > since) count++;
+        }
+        return count;
+    }
+
+    /** Signed out or another account: its list (private repositories too) does not stay on the phone. */
+    static synchronized void forget(@NonNull Context context) {
+        prefs(context).edit().remove(KEY_NEW).remove(KEY_COUNTED).apply();
+        //noinspection ResultOfMethodCallIgnored
+        new File(context.getFilesDir(), FILE).delete();
+    }
+
+    @Nullable
+    private static String login() {
+        AuthUser user = AppData.INSTANCE.getAuthUser();
+        return user == null ? null : user.getLoginId();
     }
 
     public static boolean showPreReleases(@NonNull Context context) {
@@ -111,6 +194,18 @@ public final class ReleaseFeed {
     /** Blocking: reads all pages, saves and returns the feed. */
     @NonNull
     public static JsonObject fetch(@NonNull Context context) throws IOException {
+        String login = login();
+        JsonObject feed = new JsonObject();
+        JsonArray repos = read(query(RELEASE_FIELDS));
+        feed.addProperty("updated", System.currentTimeMillis());
+        feed.add("repos", repos);
+        if (login != null && login.equals(login())) saveCache(context, feed);
+        return feed;
+    }
+
+    /** All pages of the starred repositories that have a release. */
+    @NonNull
+    private static JsonArray read(@NonNull String query) throws IOException {
         PullService service = GitHubApi.service(PullService.class);
         JsonArray repos = new JsonArray();
         String after = null;
@@ -118,7 +213,7 @@ public final class ReleaseFeed {
             Map<String, Object> variables = new HashMap<>();
             variables.put("after", after);
             Map<String, Object> body = new HashMap<>();
-            body.put("query", QUERY);
+            body.put("query", query);
             body.put("variables", variables);
             JsonObject answer = GitHubApi.call(service.graphql(body));
             if (answer == null) break;
@@ -142,11 +237,7 @@ public final class ReleaseFeed {
             after = Json.str(starred, "pageInfo.endCursor");
             if (after.isEmpty()) break;
         }
-        JsonObject feed = new JsonObject();
-        feed.addProperty("updated", System.currentTimeMillis());
-        feed.add("repos", repos);
-        saveCache(context, feed);
-        return feed;
+        return repos;
     }
 
     @Nullable

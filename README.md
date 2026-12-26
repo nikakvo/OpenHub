@@ -83,6 +83,8 @@ app goes to them; see [Credits](#credits).
   addresses with the ones that are on and says
   which app really opens github.com links (another app with github.com, such as the official
   GitHub app, wins) and opens that app's Open by default page
+* Counts beside Notifications (unread) and Releases (new since your last visit) in the side
+  menu, with a switch in the settings
 * The side menu on every screen (≡ always at the top left, Back right next to it), to jump
   anywhere without pressing Back many times
 * **Matrix rain** side menu: slowly falling characters behind your account and down

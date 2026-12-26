@@ -122,6 +122,9 @@
     <string name="menu_icons_title">Menu icons</string>
     <string name="menu_icons_colored">Colored</string>
     <string name="menu_icons_plain">Plain</string>
+    <string name="menu_counts_title">Counts in the side menu</string>
+    <string name="menu_counts_summary">Unread notifications, and new releases of your starred repositories</string>
+    <string name="menu_count_unread">%1$s unread</string>
     <string name="menu_header_title">Menu header</string>
     <string name="menu_header_matrix">Matrix rain</string>
     <string name="menu_header_theme">Theme color</string>

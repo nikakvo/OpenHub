@@ -45,6 +45,13 @@
             android:title="@string/menu_header_title"
             android:key="menuHeaderStyle"/>
 
+        <SwitchPreferenceCompat
+            android:icon="@drawable/ic_pref_tag"
+            android:title="@string/menu_counts_title"
+            android:summary="@string/menu_counts_summary"
+            android:key="menuCounts"
+            android:defaultValue="true"/>
+
         <Preference
             android:icon="@drawable/ic_menu_person"
             android:title="@string/profile_header_title"

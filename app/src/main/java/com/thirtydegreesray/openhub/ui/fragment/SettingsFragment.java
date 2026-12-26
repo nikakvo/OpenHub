@@ -51,6 +51,7 @@ import com.thirtydegreesray.openhub.util.InsightsHistory;
 import com.thirtydegreesray.openhub.util.Look;
 import com.thirtydegreesray.openhub.util.MatrixColor;
 import com.thirtydegreesray.openhub.util.MatrixScreen;
+import com.thirtydegreesray.openhub.util.MenuCounts;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.ProfileHeader;
 import com.thirtydegreesray.openhub.util.ReleaseWatcher;
@@ -777,6 +778,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
         icon(MatrixColor.RAIN, 0xFF3FB950, 0xFF1A7F37);
         icon(DrawerIcons.PREF, 0xFFE3B341, 0xFF9A6700);
         icon(DrawerHeader.PREF, 0xFF3FB950, 0xFF1A7F37);
+        icon(MenuCounts.PREF, 0xFFF0883E, 0xFFBC4C00);
         icon(Look.PREF, 0xFF56D4DD, 0xFF1B7C83);
         icon(ProfileHeader.PREF, 0xFF58A6FF, 0xFF0969DA);
         icon(AppIcons.PREF, 0xFFDB61A2, 0xFFBF3989);

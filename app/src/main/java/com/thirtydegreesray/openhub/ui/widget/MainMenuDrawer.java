@@ -39,6 +39,7 @@ import com.thirtydegreesray.openhub.dao.AuthUser;
 import com.thirtydegreesray.openhub.util.AccountActions;
 import com.thirtydegreesray.openhub.util.DrawerHeader;
 import com.thirtydegreesray.openhub.util.DrawerIcons;
+import com.thirtydegreesray.openhub.util.MenuCounts;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
@@ -122,7 +123,11 @@ public final class MainMenuDrawer {
             if (event == Lifecycle.Event.ON_DESTROY && dialog.isShowing()) dialog.dismiss();
         };
         activity.getLifecycle().addObserver(closer);
-        dialog.setOnDismissListener(d -> activity.getLifecycle().removeObserver(closer));
+        MenuCounts counts = MenuCounts.attach(activity, nav);
+        dialog.setOnDismissListener(d -> {
+            activity.getLifecycle().removeObserver(closer);
+            counts.detach();
+        });
         dialog.show();
     }
 

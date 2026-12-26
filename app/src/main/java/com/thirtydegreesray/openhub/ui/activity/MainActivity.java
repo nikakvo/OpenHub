@@ -148,6 +148,7 @@ public class MainActivity extends BaseDrawerActivity {
         navViewStart.setCheckedItem(selectedPage);
         com.thirtydegreesray.openhub.util.DrawerIcons.apply(navViewStart);
         com.thirtydegreesray.openhub.util.DrawerHeader.apply(navViewStart);
+        com.thirtydegreesray.openhub.util.MenuCounts.attach(this, navViewStart);
 
         ImageView avatar = navViewStart.getHeaderView(0).findViewById(R.id.avatar);
         TextView name = navViewStart.getHeaderView(0).findViewById(R.id.name);
