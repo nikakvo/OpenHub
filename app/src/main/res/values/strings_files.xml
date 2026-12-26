@@ -52,6 +52,7 @@
     <string name="file_switch_branch_title">Switch branch?</string>
     <string name="file_switch_branch_message">The file is loaded again from %1$s. Your changes are lost.</string>
     <string name="file_switch_branch">Switch</string>
+    <string name="commit_failed">Commit failed</string>
     <string name="file_changed_meanwhile">%1$s was changed on %2$s while you were editing it. Copy your text, open the file again and put your change in, so that the other one is not lost.</string>
     <string name="file_only_on_branch">%1$s is not a branch. Only the files of a branch can be changed.</string>
     <string name="propose_title">Propose changes</string>

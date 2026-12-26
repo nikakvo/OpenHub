@@ -519,13 +519,23 @@ public class EditFileActivity extends BaseActivity {
                     committing = false;
                     commitBn.setEnabled(true);
                     invalidateBack();
-                    showErrorToast(ErrorTexts.of(error));
+                    commitFailed(error);
                     // the fork may exist by now: found again, so that no second one is asked for
                     if (fork == null) {
                         plan = null;
                         loadPlan();
                     }
                 }));
+    }
+
+    /** In a dialog: a toast shows two lines only, and the end says what to do now. */
+    private void commitFailed(@NonNull Throwable error) {
+        if (isFinishing()) return;
+        new ScreenDialog.Builder(this)
+                .setTitle(R.string.commit_failed)
+                .setMessage(ErrorTexts.of(error))
+                .setPositiveButton(R.string.ok, null)
+                .show();
     }
 
     private void commit(@NonNull List<RepoCommitter.Change> changes, @NonNull RepoCommitter.Options options,
@@ -558,7 +568,7 @@ public class EditFileActivity extends BaseActivity {
                     committing = false;
                     commitBn.setEnabled(true);
                     invalidateBack();
-                    showErrorToast(ErrorTexts.of(error));
+                    commitFailed(error);
                 }));
     }
 
