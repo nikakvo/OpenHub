@@ -41,15 +41,15 @@ final class ImageSpan extends ReplacementSpan {
         this.emoji = emoji;
     }
 
-    /** {width, height} in pixels for the text size of {@code paint}. */
+    /** {width, height} in pixels for the text size of {@code paint}, at most {@code room} wide. */
     @NonNull
-    private int[] size(@NonNull Paint paint) {
+    private int[] size(@NonNull Paint paint, int room) {
         if (emoji) {
             int s = Math.round(paint.getTextSize() * 1.2f);
             return new int[]{s, s};
         }
         float d = doc.style.density;
-        int max = maxWidth > 0 ? maxWidth : doc.width;
+        int max = maxWidth > 0 ? maxWidth : room;
         float w;
         float h;
         Drawable image = drawable;
@@ -82,7 +82,7 @@ final class ImageSpan extends ReplacementSpan {
     @Override
     public int getSize(@NonNull Paint paint, CharSequence text, int start, int end,
                        @Nullable Paint.FontMetricsInt fm) {
-        int[] s = size(paint);
+        int[] s = size(paint, doc.widthAt(text, start, end));
         if (fm != null && !emoji && s[1] > 0) {
             fm.ascent = -s[1];
             fm.descent = 0;
@@ -97,7 +97,7 @@ final class ImageSpan extends ReplacementSpan {
                      int top, int y, int bottom, @NonNull Paint paint) {
         Drawable image = drawable;
         if (image == null) return;
-        int[] s = size(paint);
+        int[] s = size(paint, doc.widthAt(text, start, end));
         canvas.save();
         float transY = emoji ? y - s[1] + paint.getFontMetrics().descent : bottom - s[1];
         canvas.translate(x, transY);

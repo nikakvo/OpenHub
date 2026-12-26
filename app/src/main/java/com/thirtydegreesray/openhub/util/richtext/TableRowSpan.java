@@ -78,7 +78,7 @@ final class TableRowSpan extends ReplacementSpan {
     @Override
     public int getSize(@NonNull Paint paint, CharSequence text, int start, int end,
                        @Nullable Paint.FontMetricsInt fm) {
-        int width = Math.max(1, doc.width);
+        int width = doc.widthAt(text, start, end);
         layout(paint, width);
         if (fm != null) {
             fm.ascent = -height;
@@ -92,7 +92,7 @@ final class TableRowSpan extends ReplacementSpan {
     @Override
     public void draw(@NonNull Canvas canvas, CharSequence text, int start, int end, float x,
                      int top, int y, int bottom, @NonNull Paint paint) {
-        int width = Math.max(1, doc.width);
+        int width = doc.widthAt(text, start, end);
         layout(paint, width);
         int column = width / columns;
         // the whole line: rows touch, the lines between them are single

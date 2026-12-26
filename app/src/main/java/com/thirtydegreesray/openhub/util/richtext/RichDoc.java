@@ -7,6 +7,8 @@ import android.graphics.drawable.Animatable;
 import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
 import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.LeadingMarginSpan;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -189,6 +191,20 @@ public final class RichDoc {
             if (old != null) old.setCallback(null);
             span.drawable = null;
         }
+    }
+
+    /**
+     * The width left for a table row or a picture at {@code start}: lists and quotes take a part.
+     * Anything wider is cut off, and its line end goes to a line of its own.
+     */
+    int widthAt(@Nullable CharSequence text, int start, int end) {
+        int left = width;
+        if (text instanceof Spanned) {
+            for (LeadingMarginSpan span : ((Spanned) text).getSpans(start, end, LeadingMarginSpan.class)) {
+                left -= Math.max(span.getLeadingMargin(true), span.getLeadingMargin(false));
+            }
+        }
+        return Math.max(1, left);
     }
 
     boolean dependsOnWidth() {
